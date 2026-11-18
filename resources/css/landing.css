@@ -27,3 +27,28 @@
         transform: translate(0, 0) scale(1);
     }
 }
+
+/* Navbar transparan di atas hero full-bleed; menjadi solid setelah halaman di-scroll (modules/landing.js) */
+header[data-hero-nav] {
+    transition:
+        background-color 0.25s ease,
+        border-color 0.25s ease,
+        backdrop-filter 0.25s ease;
+}
+
+header[data-hero-nav]:not(.is-scrolled) {
+    background-color: transparent;
+    border-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* Foto tetap utuh sampai tepi atas; hanya kelompok tautan yang diberi pil kaca tipis agar terbaca di atas foto */
+header[data-hero-nav]:not(.is-scrolled) nav[aria-label='Menu utama'],
+header[data-hero-nav]:not(.is-scrolled) .nav-actions {
+    background-color: rgb(var(--c-surface) / 0.62);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-radius: 9999px;
+    padding: 0.3rem 0.9rem;
+}
