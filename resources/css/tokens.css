@@ -1,0 +1,152 @@
+/* Nilai token (terang/gelap) + reset dasar. Warna dipakai lewat token Tailwind, bukan hex langsung. */
+
+/* --------------------------------------------------------------------------
+   2. NILAI TOKEN (channel RGB agar mendukung modifier opacity: bg-brand/10)
+   -------------------------------------------------------------------------- */
+@layer base {
+    :root {
+        color-scheme: light;
+
+        /* Permukaan & teks */
+        --c-canvas: 247 249 252;
+        --c-surface: 255 255 255;
+        --c-raised: 255 255 255;
+        --c-line: 229 234 242;
+        --c-ink: 15 23 42;
+        --c-muted: 100 116 139;
+        --c-subtle: 148 163 184;
+
+        /* Aksen biru */
+        --c-brand: 29 99 237;
+        --c-brand-hover: 21 82 204;
+        --c-brand-soft: 238 244 255;
+        --c-brand-ink: 255 255 255;
+        --c-accent: 56 189 248; /* biru langit pada logo — untuk gradien & highlight */
+
+        /* Semantik */
+        --c-success: 4 120 87;
+        --c-warning: 180 83 9;
+        --c-danger: 220 38 38;
+        --c-info: 29 99 237;
+
+        /* Status booking */
+        --c-status-confirmed: 29 99 237;
+        --c-status-checked: 245 158 11;
+        --c-status-completed: 16 185 129;
+        --c-status-noshow: 239 68 68;
+        --c-status-cancelled: 100 116 139;
+
+        /* Palet grafik */
+        --c-chart-1: 29 99 237;
+        --c-chart-2: 13 148 136;
+        --c-chart-3: 245 158 11;
+        --c-chart-4: 124 58 237;
+        --c-chart-5: 225 29 72;
+        --c-chart-6: 100 116 139;
+
+        /* Bayangan */
+        --sh-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 30px -14px rgb(15 23 42 / 0.1);
+        --sh-float: 0 20px 45px -15px rgb(29 99 237 / 0.18);
+        --sh-pop: 0 14px 34px -10px rgb(15 23 42 / 0.2);
+
+        /* Ukuran tetap layout admin */
+        --sidebar-w: 16.5rem;
+        --sidebar-w-collapsed: 4.75rem;
+        --topbar-h: 4rem;
+    }
+
+    [data-theme='dark'] {
+        color-scheme: dark;
+
+        --c-canvas: 11 17 32;
+        --c-surface: 17 26 46;
+        --c-raised: 23 34 59;
+        --c-line: 38 51 77;
+        --c-ink: 230 236 248;
+        --c-muted: 147 160 184;
+        --c-subtle: 100 116 139;
+
+        --c-brand: 79 139 248;
+        --c-brand-hover: 110 160 250;
+        --c-brand-soft: 20 36 74;
+        --c-brand-ink: 6 18 43;
+        --c-accent: 94 202 250;
+
+        --c-success: 52 211 153;
+        --c-warning: 251 191 36;
+        --c-danger: 248 113 113;
+        --c-info: 96 150 250;
+
+        --c-status-confirmed: 96 150 250;
+        --c-status-checked: 251 191 36;
+        --c-status-completed: 52 211 153;
+        --c-status-noshow: 248 113 113;
+        --c-status-cancelled: 148 163 184;
+
+        --c-chart-1: 96 150 250;
+        --c-chart-2: 45 212 191;
+        --c-chart-3: 251 191 36;
+        --c-chart-4: 167 139 250;
+        --c-chart-5: 251 113 133;
+        --c-chart-6: 148 163 184;
+
+        --sh-soft: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.65);
+        --sh-float: 0 20px 45px -15px rgb(0 0 0 / 0.7);
+        --sh-pop: 0 16px 40px -10px rgb(0 0 0 / 0.75);
+    }
+
+    /* Tailwind 4: warna border bawaan = currentColor; kembalikan ke token garis */
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: rgb(var(--c-line));
+    }
+
+    /* Tailwind 4: tombol tidak lagi berkursor pointer secara bawaan */
+    button:not(:disabled),
+    [role='button']:not(:disabled),
+    summary {
+        cursor: pointer;
+    }
+
+    html {
+        -webkit-text-size-adjust: 100%;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-feature-settings: 'cv11', 'ss01';
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background: rgb(var(--c-brand) / 0.22);
+    }
+
+    /* Fokus keyboard yang jelas & seragam */
+    :focus-visible {
+        outline: 2px solid rgb(var(--c-brand) / 0.7);
+        outline-offset: 2px;
+        border-radius: 0.375rem;
+    }
+
+    /* Scrollbar tipis */
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(var(--c-line)) transparent;
+    }
+
+    /* Hormati preferensi pengguna yang mengurangi gerakan */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
