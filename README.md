@@ -36,8 +36,27 @@ Buka `http://localhost:8000`.
 
 - Setiap **push / merge ke `main`** otomatis men-deploy ke produksi lewat GitHub Actions (`.github/workflows/deploy.yml`).
 - Deploy juga bisa dipicu manual: tab **Actions → Deploy to Production → Run workflow**.
-- **Branch protection TIDAK diaktifkan** (sesuai keputusan owner). Tim tetap disarankan kerja di branch + Pull Request agar perubahan bisa ditinjau, tetapi tidak ada paksaan mekanis dari GitHub.
 - ⚠️ Karena deploy otomatis, **hati-hati saat push ke `main`** — perubahan langsung tayang di produksi.
+
+### Aturan akses `main`
+
+Branch `main` **diproteksi**. Hak push langsung dibagi dua:
+
+| Hak | Siapa | Cara |
+| --- | --- | --- |
+| Owner | `@VICKYFIRNANSYAH` | push langsung ke `main` |
+| Developer | username yang didaftarkan owner di *Restrict who can push* (Settings → Branches → main) | push langsung ke `main` |
+| Kolaborator biasa | semua lainnya | wajib buat branch + **Pull Request**, lalu owner yang merge |
+
+> Catatan: repo ini adalah **user repository** (bukan Organization), sehingga tidak tersedia *Team / custom role "developer"*. Peran developer diwakili oleh **daftar push-allowlist** di branch protection. Owner menentukan sendiri siapa yang masuk daftar itu.
+
+Aturan proteksi yang aktif:
+- Push langsung hanya untuk owner + developer (allowlist).
+- **Pull Request wajib** untuk semua orang lain, minimal **1 approval** dari owner.
+- **Wajib up-to-date dengan `main`** sebelum merge.
+- **Status check wajib lolos** sebelum merge.
+- Branch tidak bisa dihapus dan tidak bisa di-force-push.
+- Aturan juga berlaku untuk admin (owner tetap bisa push lewat allowlist).
 
 ## Keamanan
 
