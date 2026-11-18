@@ -1,0 +1,64 @@
+/* Layout panel admin: sidebar (ciut/drawer) & area konten */
+
+/* --------------------------------------------------------------------------
+   4. LAYOUT ADMIN (sidebar bisa diciutkan di desktop, drawer di mobile)
+   -------------------------------------------------------------------------- */
+@layer components {
+    .admin-sidebar {
+        width: var(--sidebar-w);
+        transition:
+            transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+            width 300ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 1024px) {
+        [data-sidebar='collapsed'] .admin-sidebar {
+            width: var(--sidebar-w-collapsed);
+        }
+
+        [data-sidebar='collapsed'] .sidebar-label,
+        [data-sidebar='collapsed'] .sidebar-hide {
+            display: none;
+        }
+
+        [data-sidebar='collapsed'] .nav-link,
+        [data-sidebar='collapsed'] .sidebar-brand {
+            justify-content: center;
+        }
+
+        [data-sidebar='collapsed'] .nav-section {
+            visibility: hidden;
+            height: 0.5rem;
+            margin-block: 0.5rem;
+            overflow: hidden;
+        }
+
+        [data-sidebar='collapsed'] .nav-link[aria-current='page']::before {
+            left: -0.75rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .admin-main {
+            padding-left: var(--sidebar-w);
+            transition: padding-left 300ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        [data-sidebar='collapsed'] .admin-main {
+            padding-left: var(--sidebar-w-collapsed);
+        }
+    }
+
+    details.nav-group > summary {
+        list-style: none;
+        cursor: pointer;
+    }
+
+    details.nav-group > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    details.nav-group[open] > summary .nav-chevron {
+        transform: rotate(180deg);
+    }
+}

@@ -46,7 +46,7 @@
                     <img src="{{ asset('images/hero-arena.jpg') }}"
                          alt="Kompleks Venue Olahraga VenYou"
                          class="h-full w-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900/35 via-transparent to-transparent"></div>
+                    <div class="absolute inset-0 bg-linear-to-t from-slate-900/35 via-transparent to-transparent"></div>
                 </div>
 
                 {{-- Floating Badge Kiri Bawah Hero --}}
@@ -140,11 +140,11 @@
     <section id="katalog" class="mt-8 grid gap-6 lg:grid-cols-12">
         {{-- Kiri: Promo Card + Stats --}}
         <div class="lg:col-span-4 flex flex-col gap-5">
-            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1D63ED] via-[#1552CC] to-[#0E43B3] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
+            <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#1D63ED] via-[#1552CC] to-[#0E43B3] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
                 <img src="{{ asset('images/venue-futsal.jpg') }}"
                      alt="Lapangan Futsal"
                      class="absolute inset-y-0 right-0 h-full w-1/2 object-cover opacity-35 mix-blend-luminosity">
-                <div class="absolute inset-0 bg-gradient-to-r from-[#1D63ED] via-[#1D63ED]/90 to-transparent"></div>
+                <div class="absolute inset-0 bg-linear-to-r from-[#1D63ED] via-[#1D63ED]/90 to-transparent"></div>
 
                 <div class="relative z-10 max-w-[14rem]">
                     <span class="inline-block rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
@@ -209,13 +209,13 @@
                         <img src="{{ asset($venue['image']) }}"
                              alt="{{ $venue['name'] }}"
                              class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-900/20 to-slate-950/25"></div>
+                        <div class="absolute inset-0 bg-linear-to-t from-slate-950/85 via-slate-900/20 to-slate-950/25"></div>
 
                         <div class="relative z-10 flex items-center justify-between">
                             <span class="rounded-full bg-black/35 backdrop-blur px-2.5 py-0.5 text-[10px] font-semibold">
                                 {{ $venue['sport'] }}
                             </span>
-                            <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-ink shadow-sm">
+                            <span class="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-ink shadow-xs">
                                 <span class="text-amber-500">&#9733;</span> {{ $venue['rating'] }}
                             </span>
                         </div>
