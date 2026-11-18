@@ -3,8 +3,17 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-line">
             {{-- Brand & Deskripsi --}}
             <div class="lg:col-span-2 space-y-4">
-                <a href="{{ url('/') }}" class="inline-flex">
-                    <x-brand-logo size="h-10 w-10" sub="Venue For You" />
+                <a href="{{ url('/') }}" class="flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-brand-ink shadow-soft">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                        </svg>
+                    </span>
+                    <div class="leading-tight">
+                        <span class="block text-xl font-bold text-ink tracking-tight">VenYou</span>
+                        <span class="block text-xs font-medium text-muted">Book &amp; Play</span>
+                    </div>
                 </a>
                 <p class="text-xs text-muted leading-relaxed max-w-sm">
                     Platform reservasi venue dan fasilitas olahraga terbaik. Temukan lapangan di sekitarmu, cek jadwal kosong secara real-time, dan booking tanpa antre.
