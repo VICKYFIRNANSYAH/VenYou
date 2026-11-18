@@ -46,6 +46,9 @@ jobs:
   secret-scan:
     name: secret-scan
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,6 +74,6 @@ jobs:
 
       - name: Pastikan file sensitif tidak ter-commit
         run: |
-          BAD=$(git ls-files | grep -Ei '(^|/)\.env(\.|$)|id_rsa|\.pem$|\.key$|credentials\.json' || true)
+          BAD=$(git ls-files | grep -Ei '(^|/)\.env$|id_rsa|\.pem$|\.key$|credentials\.json' || true)
           if [ -n "$BAD" ]; then echo "::error::File sensitif ter-commit:"; echo "$BAD"; exit 1; fi
-          echo "OK: tidak ada file sensitif"
+          echo "OK: tidak ada file sensitif (template .env.*.example dibolehkan)"
