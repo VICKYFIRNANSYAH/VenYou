@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install NPM dependencies & Build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Check Code Style (Pint on changed files)
+        run: |
+          CHANGED_PHP=$(git diff --name-only --diff-filter=ACMRT origin/main...HEAD -- '*.php')
+          if [ -n "$CHANGED_PHP" ]; then
+            ./vendor/bin/pint --test $CHANGED_PHP
+          fi
+
+      - name: Run Tests
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+          touch database/database.sqlite
+          php artisan migrate --no-interaction
+          php artisan test
+

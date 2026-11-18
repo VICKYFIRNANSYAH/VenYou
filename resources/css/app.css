@@ -1,64 +1,24 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* ==========================================================================
+   VenYou Design System — token, komponen, dan animasi (Tailwind CSS 4)
+   Dokumentasi: docs/DESIGN-SYSTEM.md
+   Berkas CSS dipecah: theme.css (token->Tailwind) · tokens.css (nilai terang/gelap)
+   · components.css · admin.css (layout admin) · utilities.css · landing.css
+   Aturan: JANGAN menulis warna hex langsung di view. Pakai token Tailwind
+   (bg-surface, text-ink, bg-brand, ...) supaya mode terang/gelap otomatis.
+   ========================================================================== */
 
-@layer base {
-    html {
-        scroll-behavior: smooth;
-        scroll-padding-top: 5rem;
-    }
+@import 'tailwindcss';
+@import './theme.css';
+@import './tokens.css';
+@import './components.css';
+@import './admin.css';
+@import './utilities.css';
+@import './landing.css';
 
-    :root {
-        --color-canvas: #F7F9FC;
-        --color-surface: #FFFFFF;
-        --color-raised: #FFFFFF;
-        --color-line: #E5EAF2;
-        --color-ink: #0F172A;
-        --color-muted: #64748B;
-    }
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
 
-    .theme-dark {
-        --color-canvas: #0B1120;
-        --color-surface: #111827;
-        --color-raised: #1E293B;
-        --color-line: #1F2937;
-        --color-ink: #F8FAFC;
-        --color-muted: #94A3B8;
-    }
-}
-
-@layer components {
-    .status-label {
-        @apply inline-flex items-center gap-2 text-xs font-medium text-ink;
-    }
-
-    .status-dot {
-        @apply inline-block h-2 w-2 shrink-0 rounded-full;
-    }
-}
-
-@layer utilities {
-    .reveal-on-scroll {
-        opacity: 0;
-        transform: translateY(30px);
-        transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-        will-change: opacity, transform;
-    }
-
-    .reveal-on-scroll.reveal-left {
-        transform: translateX(-35px);
-    }
-
-    .reveal-on-scroll.reveal-right {
-        transform: translateX(35px);
-    }
-
-    .reveal-on-scroll.reveal-scale {
-        transform: scale(0.95) translateY(20px);
-    }
-
-    .reveal-on-scroll.is-revealed {
-        opacity: 1;
-        transform: translate(0, 0) scale(1);
-    }
-}
+/* Mode gelap ditentukan atribut data-theme="dark" pada <html> (lihat resources/js/modules/theme.js) */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
