@@ -5,6 +5,7 @@
         ['label' => 'Cara Booking', 'href' => url('/#cara-booking'), 'on' => false],
     ];
     if (auth()->check()) {
+        $links[] = ['label' => 'Dashboard', 'href' => Route::has('dashboard') ? route('dashboard') : '#', 'on' => request()->routeIs('dashboard')];
         $links[] = ['label' => 'Riwayat Booking', 'href' => Route::has('bookings.index') ? route('bookings.index') : '#', 'on' => request()->routeIs('bookings.*')];
     }
 @endphp
@@ -17,14 +18,11 @@
                 <x-brand-logo size="h-10 w-10" sub="Venue For You" />
             </a>
 
-            <nav class="hidden items-center gap-8 text-sm font-medium text-muted md:flex" aria-label="Menu utama">
+            <nav class="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Menu utama">
                 @foreach ($links as $link)
                     <a href="{{ $link['href'] }}"
-                       class="relative py-1 transition-colors duration-fast {{ $link['on'] ? 'font-semibold text-ink' : 'hover:text-ink' }}">
+                       class="rounded-full px-4 py-1.5 transition-all duration-fast {{ $link['on'] ? 'bg-brand text-brand-ink font-semibold shadow-sm' : 'text-muted hover:text-ink hover:bg-ink/5 dark:hover:bg-white/5' }}">
                         {{ $link['label'] }}
-                        @if ($link['on'])
-                            <span class="absolute -bottom-1.5 left-1/2 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-brand"></span>
-                        @endif
                     </a>
                 @endforeach
             </nav>
