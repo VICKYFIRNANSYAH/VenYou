@@ -9,7 +9,7 @@
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
             @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -27,11 +27,7 @@
             </div>
         </main>
 
-        <footer class="bg-surface border-t border-line py-6 text-center text-sm text-muted">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                &copy; {{ date('Y') }} {{ config('app.name', 'VenYou') }} &mdash; Platform Reservasi Venue Olahraga.
-            </div>
-        </footer>
+        @include('partials.footer')
 
         @stack('scripts')
     </body>
