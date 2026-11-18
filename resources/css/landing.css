@@ -1,0 +1,29 @@
+/* Landing page: animasi muncul saat di-scroll (dipicu resources/js/modules/landing.js) */
+
+@layer utilities {
+    .reveal-on-scroll {
+        opacity: 0;
+        transform: translateY(30px);
+        transition:
+            opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+            transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        will-change: opacity, transform;
+    }
+
+    .reveal-on-scroll.reveal-left {
+        transform: translateX(-35px);
+    }
+
+    .reveal-on-scroll.reveal-right {
+        transform: translateX(35px);
+    }
+
+    .reveal-on-scroll.reveal-scale {
+        transform: scale(0.95) translateY(20px);
+    }
+
+    .reveal-on-scroll.is-revealed {
+        opacity: 1;
+        transform: translate(0, 0) scale(1);
+    }
+}
