@@ -2,7 +2,7 @@
    VenYou Design System — token, komponen, dan animasi (Tailwind CSS 4)
    Dokumentasi: docs/DESIGN-SYSTEM.md
    Berkas CSS dipecah: theme.css (token->Tailwind) · tokens.css (nilai terang/gelap)
-   · components.css · admin.css (layout admin) · utilities.css · landing.css
+   · components.css · admin.css (layout admin) · utilities.css
    Aturan: JANGAN menulis warna hex langsung di view. Pakai token Tailwind
    (bg-surface, text-ink, bg-brand, ...) supaya mode terang/gelap otomatis.
    ========================================================================== */
@@ -13,7 +13,6 @@
 @import './components.css';
 @import './admin.css';
 @import './utilities.css';
-@import './landing.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

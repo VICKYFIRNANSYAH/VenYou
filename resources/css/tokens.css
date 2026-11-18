@@ -114,7 +114,6 @@
     html {
         -webkit-text-size-adjust: 100%;
         scroll-behavior: smooth;
-        scroll-padding-top: 5rem; /* ruang untuk navbar sticky saat lompat ke #anchor */
     }
 
     body {

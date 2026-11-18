@@ -16,7 +16,11 @@
             </div>
         </main>
 
-        @include('partials.footer')
+        <footer class="border-t border-line bg-surface py-6 text-center text-sm text-muted">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                &copy; {{ date('Y') }} {{ config('app.name', 'VenYou') }} &mdash; Venue For You. Platform Reservasi Venue Olahraga.
+            </div>
+        </footer>
 
         @stack('scripts')
     </body>

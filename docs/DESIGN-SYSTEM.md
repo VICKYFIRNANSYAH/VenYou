@@ -63,7 +63,6 @@ Semua warna adalah CSS variable (`--c-*`, format channel RGB) yang dipetakan ke 
 |---|---|---|---|
 | UI & isi | **Plus Jakarta Sans** (variable 200–800) | `font-sans` (default `<body>`) | Angka tabel/uang: tambah `tabular` |
 | Judul editorial (landing) | **Playfair Display** (variable, + italic) | `font-serif` | Hanya untuk headline hero/landing, bukan UI admin |
-| Judul landing page | **Outfit** (variable 100–900) | `font-display` | Hanya untuk headline hero/section landing (tebal & sporty); UI admin tetap Plus Jakarta Sans |
 
 Skala yang dipakai konsisten:
 
