@@ -74,20 +74,6 @@
                         <path d="M8 5v14l11-7z" />
                     </svg>
                 </a>
-
-                {{-- Floating Card Kanan Atas --}}
-                <div class="hidden sm:block absolute top-6 right-6 lg:top-28 lg:right-12 z-20 rounded-2xl bg-surface/95 backdrop-blur p-4 shadow-soft border border-line w-44">
-                    <div class="flex items-center justify-between">
-                        <div class="flex -space-x-2">
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand/15 text-[10px] font-bold text-brand ring-2 ring-surface">AR</span>
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-success/10 text-[10px] font-bold text-success ring-2 ring-surface">DM</span>
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-warning/10 text-[10px] font-bold text-warning ring-2 ring-surface">FA</span>
-                        </div>
-                        <span class="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-brand-ink">2.4K+</span>
-                    </div>
-                    <p class="mt-2.5 text-xs font-semibold text-ink">Pemain Aktif</p>
-                    <p class="text-[11px] text-muted">Booking bulan ini</p>
-                </div>
         </div>
 
         {{-- Kolom pencarian melayang --}}
