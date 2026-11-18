@@ -52,14 +52,13 @@ Branch `main` **diproteksi**. Hak push langsung dibagi dua:
 | Hak | Siapa | Cara |
 | --- | --- | --- |
 | Owner | `@VICKYFIRNANSYAH` + Hermes (PAT owner) | push langsung ke `main` (lewat *bypass actors* ruleset) |
-| Semua kolaborator lain | termasuk `aldiokhasy`, `el-mas-dev`, dan tim lainnya | wajib buat branch + **Pull Request**, lalu owner yang approve & merge |
+| Semua kolaborator lain | termasuk `aldiokhasy`, `el-mas-dev`, dan tim lainnya | wajib buat branch + **Pull Request**, lalu merge (tanpa perlu approval) |
 
 > Catatan: repo ini adalah **user repository** (bukan Organization), sehingga tidak tersedia *Team / custom role "developer"*. Akses push langsung diatur lewat **bypass actors** pada Ruleset (`Settings → Rules → Protect main`). Saat ini hanya owner + Hermes yang masuk bypass. Owner menentukan sendiri siapa yang boleh ditambahkan kemudian.
 
 Aturan proteksi yang aktif:
 - Push langsung hanya untuk owner + Hermes (bypass actors ruleset).
-- **Pull Request wajib** untuk semua kolaborator lain, minimal **1 approval** dari owner.
-- **Wajib up-to-date dengan `main`** sebelum merge (strict).
+- **Pull Request wajib** untuk semua kolaborator lain, tapi **tidak perlu approval** — siapa pun bisa merge PR yang sudah terbuka.
 - Branch tidak bisa dihapus dan tidak bisa di-force-push.
 - Aturan juga berlaku untuk admin (kecuali owner/Hermes lewat bypass).
 
