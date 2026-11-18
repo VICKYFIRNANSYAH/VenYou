@@ -1,0 +1,76 @@
+name: Security
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 3 * * 1'   # Senin 03:00 UTC — audit rutin dependency
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    name: dependency-audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Composer audit (locked)
+        run: composer audit --locked
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: NPM install
+        run: npm ci --no-audit --no-fund
+
+      - name: NPM audit (production deps)
+        run: npm audit --omit=dev --audit-level=high
+
+  secret-scan:
+    name: secret-scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  hygiene:
+    name: hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pastikan .env tidak ter-commit
+        run: |
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "::error::.env ter-commit di repository!"; exit 1
+          fi
+          echo "OK: .env tidak ada di Git"
+
+      - name: Pastikan file sensitif tidak ter-commit
+        run: |
+          BAD=$(git ls-files | grep -Ei '(^|/)\.env(\.|$)|id_rsa|\.pem$|\.key$|credentials\.json' || true)
+          if [ -n "$BAD" ]; then echo "::error::File sensitif ter-commit:"; echo "$BAD"; exit 1; fi
+          echo "OK: tidak ada file sensitif"
