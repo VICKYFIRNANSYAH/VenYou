@@ -1,8 +1,8 @@
 # VenYou
 
-Platform reservasi venue/lapangan berbasis Laravel 11 + Blade.
+Platform reservasi venue/lapangan berbasis Laravel 12 + Blade.
 
-> Status: **tahap awal (fresh Laravel 11 + Blade)**. Siap dikembangkan dari awal sesuai materi PBP.
+> Status: **tahap awal (Laravel 12 + Blade)**. Siap dikembangkan dari awal sesuai materi PBP.
 
 ## Akses
 
@@ -11,8 +11,8 @@ Platform reservasi venue/lapangan berbasis Laravel 11 + Blade.
 
 ## Stack
 
-- PHP 8.2+ / Laravel 11
-- Blade + Tailwind CSS (Vite)
+- PHP 8.2+ / Laravel 12 (sama dengan versi materi Tugas 6)
+- Blade + Tailwind CSS 4 (Vite, konfigurasi berbasis CSS di `resources/css/app.css`)
 - MySQL
 
 ## Setup lokal (tim)
@@ -31,6 +31,13 @@ php artisan serve
 ```
 
 Buka `http://localhost:8000`.
+
+## Panduan Tim
+
+- Aturan engineering & Git: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- Struktur folder & cara menambah menu admin: [`docs/STRUCTURE.md`](docs/STRUCTURE.md)
+- Design system (warna terang/gelap, font, animasi, komponen): [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md)
+- Pratinjau panel admin dengan data contoh: set `VENYOU_DEMO_DATA=true` di `.env` lokal, lalu buka `/admin`.
 
 ## Alur Kontribusi & Deploy
 
