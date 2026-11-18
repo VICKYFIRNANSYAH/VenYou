@@ -1,9 +1,18 @@
 <header class="bg-surface/95 backdrop-blur-md border-b border-line/50 sticky top-0 z-30 transition-all">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex h-16 items-center justify-between">
-            {{-- Brand Logo (logo resmi VenYou) --}}
-            <a href="{{ url('/') }}" class="group flex items-center">
-                <x-brand-logo size="h-9 w-9" sub="Venue For You" class="transition-transform group-hover:scale-[1.02]" />
+            {{-- Brand Logo --}}
+            <a href="{{ url('/') }}" class="flex items-center gap-2.5 group">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-brand text-brand-ink shadow-xs group-hover:scale-105 transition-transform">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+                    </svg>
+                </span>
+                <div class="leading-none">
+                    <span class="block text-base font-bold text-ink tracking-tight">VenYou</span>
+                    <span class="block text-[10px] font-medium text-muted mt-0.5">Book &amp; Play</span>
+                </div>
             </a>
 
             {{-- Menu Tengah Desktop (Compact & Minimalist) --}}
@@ -33,8 +42,6 @@
 
             {{-- Area Auth Desktop & Tombol Mobile --}}
             <div class="flex items-center gap-2.5">
-                <x-theme-toggle />
-
                 <div class="hidden sm:flex items-center gap-2 text-xs sm:text-sm">
                     @auth
                         @if (auth()->user()->role === 'admin' && Route::has('admin.dashboard'))
@@ -64,7 +71,7 @@
                             Masuk
                         </a>
                         <a href="{{ Route::has('register') ? route('register') : '#' }}"
-                           class="rounded-full bg-brand px-4 py-1.5 font-semibold text-brand-ink shadow-sm hover:bg-brand-hover transition-colors">
+                           class="rounded-full bg-brand px-4 py-1.5 font-semibold text-brand-ink shadow-xs hover:bg-brand-hover transition-colors">
                             Daftar
                         </a>
                     @endauth
@@ -132,7 +139,7 @@
                             Masuk
                         </a>
                         <a href="{{ Route::has('register') ? route('register') : '#' }}"
-                           class="text-center rounded-xl bg-brand py-2 text-xs font-semibold text-brand-ink shadow-sm hover:bg-brand-hover">
+                           class="text-center rounded-xl bg-brand py-2 text-xs font-semibold text-brand-ink shadow-xs hover:bg-brand-hover">
                             Daftar
                         </a>
                     </div>
