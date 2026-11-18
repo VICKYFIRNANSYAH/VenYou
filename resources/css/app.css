@@ -1,3 +1,33 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    :root {
+        --color-canvas: #F7F9FC;
+        --color-surface: #FFFFFF;
+        --color-raised: #FFFFFF;
+        --color-line: #E5EAF2;
+        --color-ink: #0F172A;
+        --color-muted: #64748B;
+    }
+
+    .theme-dark {
+        --color-canvas: #0B1120;
+        --color-surface: #111827;
+        --color-raised: #1E293B;
+        --color-line: #1F2937;
+        --color-ink: #F8FAFC;
+        --color-muted: #94A3B8;
+    }
+}
+
+@layer components {
+    .status-label {
+        @apply inline-flex items-center gap-2 text-xs font-medium text-ink;
+    }
+
+    .status-dot {
+        @apply inline-block h-2 w-2 shrink-0 rounded-full;
+    }
+}
