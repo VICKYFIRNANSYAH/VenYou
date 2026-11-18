@@ -7,6 +7,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Panel admin punya navigasi sendiri; modul ini hanya untuk halaman publik.
     if (document.getElementById('admin-sidebar')) return;
 
+    // 0. Navbar transparan di atas hero -> solid saat di-scroll
+    const heroNav = document.querySelector('header[data-hero-nav]');
+    if (heroNav) {
+        const syncNav = () => heroNav.classList.toggle('is-scrolled', window.scrollY > 24);
+        syncNav();
+        window.addEventListener('scroll', syncNav, { passive: true });
+    }
+
     // 1. Menu mobile (hamburger)
     const btn = document.getElementById('mobile-menu-btn');
     const menu = document.getElementById('mobile-menu');

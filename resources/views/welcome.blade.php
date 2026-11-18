@@ -2,10 +2,21 @@
 
 @section('title', 'VenYou - Temukan & Booking Lapangan Terbaik')
 
-@section('content')
-    {{-- Hero Section --}}
-    <section class="relative pt-2 pb-10">
-        <div class="grid items-center gap-10 lg:grid-cols-12">
+{{-- Hero full-bleed: foto organik menempel ke tepi atas & kanan layar dan tembus ke belakang navbar --}}
+@section('hero')
+    <section class="relative pb-10 pt-[6.5rem] lg:pb-14 lg:pt-32">
+        {{-- Bentuk organik (clip-path SVG, skala otomatis mengikuti ukuran kontainer): sisi kiri melengkung seperti ombak --}}
+        <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
+            <defs>
+                <clipPath id="hero-blob" clipPathUnits="objectBoundingBox">
+                    <path d="M0.30,0 L0.95,0 Q1,0 1,0.06 L1,0.46 C0.97,0.58 0.90,0.68 0.78,0.76 C0.62,0.87 0.44,0.94 0.28,0.88 C0.10,0.82 0,0.62 0,0.42 C0,0.20 0.12,0.04 0.30,0 Z" />
+                </clipPath>
+            </defs>
+        </svg>
+
+        {{-- Teks & CTA --}}
+        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid items-center gap-10 lg:min-h-[28rem] lg:grid-cols-12">
             {{-- Kiri: Copywriting & CTA --}}
             <div class="lg:col-span-5 space-y-5">
                 <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-brand">
@@ -39,41 +50,33 @@
                     @endguest
                 </div>
             </div>
+            </div>
+        </div>
 
-            {{-- Kanan: foto berbentuk organik (melebar sampai tepi layar di desktop) --}}
-            <div class="lg:col-span-7 relative lg:-mr-8">
-                {{-- Bentuk organik (clip-path SVG, skala otomatis mengikuti ukuran): sisi kiri melengkung seperti ombak --}}
-                <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
-                    <defs>
-                        <clipPath id="hero-blob" clipPathUnits="objectBoundingBox">
-                            <path d="M0.26,0 L0.95,0 Q1,0 1,0.06 L1,0.46 C0.97,0.58 0.90,0.68 0.78,0.76 C0.62,0.87 0.44,0.94 0.28,0.88 C0.10,0.82 0,0.62 0,0.42 C0,0.20 0.10,0.04 0.26,0 Z" />
-                        </clipPath>
-                    </defs>
-                </svg>
+        {{-- Foto: desktop = kanvas penuh di kanan (mulai dari tepi atas layar); mobile = di bawah teks --}}
+        <div class="relative z-0 mx-4 mt-10 h-80 sm:mx-6 sm:h-[26rem] lg:absolute lg:inset-y-auto lg:bottom-20 lg:right-0 lg:top-0 lg:mx-0 lg:mt-0 lg:h-auto lg:w-[58%]">
+            {{-- Bayangan bentuk (lapisan tipis di belakang foto) --}}
+            <div class="absolute -left-5 top-5 h-full w-full bg-brand/10 lg:top-8" style="clip-path: url(#hero-blob)"></div>
 
-                <div class="relative h-80 sm:h-[26rem] lg:h-[30rem] w-full">
-                    {{-- Bayangan bentuk (lapisan tipis di belakang foto) --}}
-                    <div class="absolute -left-5 top-5 h-full w-full bg-brand/10" style="clip-path: url(#hero-blob)"></div>
-
-                    <div class="relative h-full w-full overflow-hidden bg-line" style="clip-path: url(#hero-blob)">
-                        <img src="{{ asset('images/hero-arena.jpg') }}"
-                             alt="Kompleks Venue Olahraga VenYou"
-                             class="h-full w-full object-cover">
-                        <div class="absolute inset-0 bg-linear-to-t from-brand-950/35 via-transparent to-transparent"></div>
-                    </div>
-                </div>
+            <div class="relative h-full w-full overflow-hidden bg-line" style="clip-path: url(#hero-blob)">
+                {{-- Ganti src dengan gambar dinamis kapan saja; bentuk mengikuti kontainer --}}
+                <img src="{{ asset('images/hero-arena.jpg') }}"
+                     alt="Kompleks Venue Olahraga VenYou"
+                     class="h-full w-full object-cover">
+                <div class="absolute inset-0 bg-linear-to-t from-brand-950/35 via-transparent to-transparent"></div>
+            </div>
 
                 {{-- Floating Badge Kiri Bawah Hero --}}
                 <a href="{{ Route::has('venues.index') ? route('venues.index') : '#katalog' }}"
                    aria-label="Lihat Katalog Lapangan"
-                   class="hidden sm:flex absolute left-[2%] top-[60%] z-20 h-16 w-16 items-center justify-center rounded-full bg-surface shadow-float border border-line text-brand hover:scale-105 transition-transform">
+                   class="hidden sm:flex absolute left-[2%] top-[58%] z-20 h-16 w-16 items-center justify-center rounded-full bg-surface shadow-float border border-line text-brand hover:scale-105 transition-transform">
                     <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
                         <path d="M8 5v14l11-7z" />
                     </svg>
                 </a>
 
                 {{-- Floating Card Kanan Atas --}}
-                <div class="hidden sm:block absolute top-6 right-6 z-20 rounded-2xl bg-surface/95 backdrop-blur p-4 shadow-soft border border-line w-44">
+                <div class="hidden sm:block absolute top-6 right-6 lg:top-28 lg:right-12 z-20 rounded-2xl bg-surface/95 backdrop-blur p-4 shadow-soft border border-line w-44">
                     <div class="flex items-center justify-between">
                         <div class="flex -space-x-2">
                             <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand/15 text-[10px] font-bold text-brand ring-2 ring-surface">AR</span>
@@ -85,12 +88,13 @@
                     <p class="mt-2.5 text-xs font-semibold text-ink">Pemain Aktif</p>
                     <p class="text-[11px] text-muted">Booking bulan ini</p>
                 </div>
-            </div>
         </div>
 
+        {{-- Kolom pencarian melayang --}}
+        <div class="relative z-20 mx-auto mt-0 max-w-7xl px-4 sm:px-6 lg:px-8">
         {{-- Floating Search Bar --}}
         <form action="{{ Route::has('venues.index') ? route('venues.index') : '#' }}" method="GET"
-              class="relative z-20 mx-auto -mt-6 lg:-mt-10 max-w-5xl rounded-2xl lg:rounded-full bg-surface p-3 sm:px-6 sm:py-3.5 shadow-float border border-line">
+              class="relative mx-auto -mt-6 lg:mt-6 max-w-5xl rounded-2xl lg:rounded-full bg-surface p-3 sm:px-6 sm:py-3.5 shadow-float border border-line">
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
                 <div class="lg:col-span-4 flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
@@ -148,8 +152,11 @@
                 </div>
             </div>
         </form>
+        </div>
     </section>
+@endsection
 
+@section('content')
     {{-- Lower Showcase: Promo + Stats & Venue Populer --}}
     <section id="katalog" class="mt-8 grid gap-6 lg:grid-cols-12">
         {{-- Kiri: Promo Card + Stats --}}
