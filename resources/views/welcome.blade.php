@@ -26,7 +26,7 @@
                     <a href="{{ Route::has('venues.index') ? route('venues.index') : '#katalog' }}"
                        class="inline-flex items-center gap-3 rounded-full bg-brand pl-6 pr-2.5 py-2.5 text-sm font-semibold text-brand-ink shadow-float hover:bg-brand-hover transition-colors">
                         <span>Mulai Booking</span>
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-white text-brand">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-brand">
                             &rarr;
                         </span>
                     </a>
@@ -62,9 +62,9 @@
                 <div class="hidden sm:block absolute top-6 right-6 z-20 rounded-2xl bg-surface/95 backdrop-blur p-4 shadow-soft border border-line w-44">
                     <div class="flex items-center justify-between">
                         <div class="flex -space-x-2">
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-blue-100 text-[10px] font-bold text-brand ring-2 ring-white">AR</span>
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700 ring-2 ring-white">DM</span>
-                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-amber-100 text-[10px] font-bold text-amber-700 ring-2 ring-white">FA</span>
+                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand/15 text-[10px] font-bold text-brand ring-2 ring-white">AR</span>
+                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-success/10 text-[10px] font-bold text-success ring-2 ring-white">DM</span>
+                            <span class="inline-flex h-7 w-7 items-center justify-center rounded-full bg-warning/10 text-[10px] font-bold text-warning ring-2 ring-white">FA</span>
                         </div>
                         <span class="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold text-brand-ink">2.4K+</span>
                     </div>
@@ -136,151 +136,99 @@
         </form>
     </section>
 
-    {{-- Katalog Rekomendasi Venue Populer --}}
-    <section id="katalog" class="mt-12">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6 reveal-on-scroll">
-            <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-brand">Venue Unggulan</span>
-                <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-ink tracking-tight">
-                    Paling Sering Dibooking Minggu Ini
-                </h2>
-                <p class="text-xs sm:text-sm text-muted mt-1">Lapangan berkualitas dengan ulasan terbaik dari komunitas olahraga lokal.</p>
+    {{-- Lower Showcase: Promo + Stats & Venue Populer --}}
+    <section id="katalog" class="mt-8 grid gap-6 lg:grid-cols-12">
+        {{-- Kiri: Promo Card + Stats --}}
+        <div class="lg:col-span-4 flex flex-col gap-5">
+            <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#1D63ED] via-[#1552CC] to-[#0E43B3] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
+                <img src="{{ asset('images/venue-futsal.jpg') }}"
+                     alt="Lapangan Futsal"
+                     class="absolute inset-y-0 right-0 h-full w-1/2 object-cover opacity-35 mix-blend-luminosity">
+                <div class="absolute inset-0 bg-linear-to-r from-[#1D63ED] via-[#1D63ED]/90 to-transparent"></div>
+
+                <div class="relative z-10 max-w-[14rem]">
+                    <span class="inline-block rounded-full bg-surface/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
+                        Booking Tanpa Antre
+                    </span>
+                    <h2 class="mt-3 text-xl font-bold leading-snug">
+                        Jadwal Langsung &amp; Tiket Otomatis
+                    </h2>
+                    <p class="mt-1 text-xs text-white/80">
+                        Pilih jam main, upload bukti bayar, dan tunjukkan kode booking saat tiba.
+                    </p>
+                </div>
+
+                <div class="relative z-10 pt-4">
+                    <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
+                       class="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-xs font-semibold text-brand hover:bg-brand-soft transition-colors">
+                        <span>Jelajahi Venue</span>
+                        <span>&rarr;</span>
+                    </a>
+                </div>
             </div>
-            <a href="{{ Route::has('venues.index') ? route('venues.index') : '#katalog' }}"
-               class="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:text-brand-hover">
-                <span>Lihat Semua Venue</span>
-                <span>&rarr;</span>
-            </a>
+
+            <div class="grid grid-cols-3 gap-3 rounded-2xl bg-surface p-4 border border-line shadow-soft text-center">
+                <div>
+                    <p class="text-lg font-bold text-ink">50+</p>
+                    <p class="text-[11px] text-muted">Venue</p>
+                </div>
+                <div class="border-x border-line">
+                    <p class="text-lg font-bold text-ink">120+</p>
+                    <p class="text-[11px] text-muted">Lapangan</p>
+                </div>
+                <div>
+                    <p class="text-lg font-bold text-ink">4.9</p>
+                    <p class="text-[11px] text-muted">Rating</p>
+                </div>
+            </div>
         </div>
 
-        @php
-            $venues = [
-                [
-                    'name' => 'Champion Futsal Arena',
-                    'sport' => 'Futsal',
-                    'type' => 'Rumput Sintetis Monofilament',
-                    'location' => 'Kebon Jeruk, Jakarta Barat',
-                    'price' => 'Rp 140.000',
-                    'rating' => '4.9',
-                    'reviews' => 142,
-                    'badge' => 'Sisa 3 Slot Malam',
-                    'badge_color' => 'text-success border-status-completed/30',
-                    'facilities' => ['Parkir Luas', 'Kamar Mandi', 'Kantin'],
-                    'image' => 'images/venue-futsal.jpg'
-                ],
-                [
-                    'name' => 'Smash Point Badminton Hall',
-                    'sport' => 'Badminton',
-                    'type' => '6 Lapangan Karpet Vinyl BWF',
-                    'location' => 'Mulyorejo, Surabaya',
-                    'price' => 'Rp 55.000',
-                    'rating' => '4.8',
-                    'reviews' => 98,
-                    'badge' => 'Tersedia Sore Ini',
-                    'badge_color' => 'text-brand border-brand/25',
-                    'facilities' => ['Sewa Raket', 'Sirkulasi Dingin', 'Musholla'],
-                    'image' => 'images/venue-badminton.jpg'
-                ],
-                [
-                    'name' => 'The Court Basket & Fitness',
-                    'sport' => 'Basket',
-                    'type' => 'Lantai Kayu Parquet Standar FIBA',
-                    'location' => 'Antapani, Bandung',
-                    'price' => 'Rp 160.000',
-                    'rating' => '4.9',
-                    'reviews' => 210,
-                    'badge' => 'Sisa 1 Slot Jam 19:00',
-                    'badge_color' => 'text-warning border-status-checked/30',
-                    'facilities' => ['Lampu LED', 'Kamar Mandi', 'Akses Mobil'],
-                    'image' => 'images/venue-basket.jpg'
-                ],
-                [
-                    'name' => 'Galaxy Mini Soccer Park',
-                    'sport' => 'Mini Soccer',
-                    'type' => 'Rumput Standar FIFA + Kamera Tribun',
-                    'location' => 'Lowokwaru, Malang',
-                    'price' => 'Rp 280.000',
-                    'rating' => '4.9',
-                    'reviews' => 320,
-                    'badge' => 'Favorit Komunitas',
-                    'badge_color' => 'text-chart-4 border-chart-4/30',
-                    'facilities' => ['Kamera Tribun', 'Kafe Tribun', 'Ruang Ganti'],
-                    'image' => 'images/venue-minisoccer.jpg'
-                ],
-            ];
-        @endphp
+        {{-- Kanan: Venue Populer --}}
+        <div class="lg:col-span-8">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-ink">Venue Populer</h2>
+                <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
+                   class="text-xs font-semibold text-brand hover:text-brand-hover">
+                    Lihat semua &gt;
+                </a>
+            </div>
 
-        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach ($venues as $venue)
-                <div class="group flex flex-col rounded-2xl bg-surface border border-line shadow-soft overflow-hidden hover:shadow-xl hover:border-brand/40 transition-all reveal-on-scroll"
-                     style="transition-delay: {{ $loop->index * 100 + 100 }}ms;">
-                    {{-- Foto Venue & Badge --}}
-                    <div class="relative h-48 w-full overflow-hidden bg-brand-950">
+            @php
+                $sampleVenues = [
+                    ['name' => 'Arena Futsal Pro', 'sport' => 'Futsal', 'price' => 'Rp 120rb/jam', 'rating' => '4.9', 'image' => 'images/venue-futsal.jpg'],
+                    ['name' => 'GOR Badminton Jaya', 'sport' => 'Badminton', 'price' => 'Rp 65rb/jam', 'rating' => '4.8', 'image' => 'images/venue-badminton.jpg'],
+                    ['name' => 'Hoops Court Hub', 'sport' => 'Basket', 'price' => 'Rp 150rb/jam', 'rating' => '4.9', 'image' => 'images/venue-basket.jpg'],
+                    ['name' => 'Mini Soccer Park', 'sport' => 'Mini Soccer', 'price' => 'Rp 250rb/jam', 'rating' => '4.7', 'image' => 'images/venue-minisoccer.jpg'],
+                ];
+            @endphp
+
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach ($sampleVenues as $venue)
+                    <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
+                       class="group relative h-60 overflow-hidden rounded-2xl shadow-soft flex flex-col justify-between p-4 text-white bg-slate-800">
                         <img src="{{ asset($venue['image']) }}"
                              alt="{{ $venue['name'] }}"
-                             class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
-                        <div class="absolute inset-0 bg-linear-to-t from-brand-950/70 via-transparent to-transparent"></div>
+                             class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-linear-to-t from-brand-950/85 via-brand-900/20 to-brand-950/25"></div>
 
-                        <div class="absolute top-3 left-3 flex items-center gap-1.5">
-                            <span class="rounded-lg bg-black/60 backdrop-blur px-2.5 py-1 text-[11px] font-bold text-white">
+                        <div class="relative z-10 flex items-center justify-between">
+                            <span class="rounded-full bg-black/35 backdrop-blur px-2.5 py-0.5 text-[10px] font-semibold">
                                 {{ $venue['sport'] }}
                             </span>
-                        </div>
-
-                        <div class="absolute top-3 right-3">
-                            <span class="inline-flex items-center gap-1 rounded-lg bg-surface/95 backdrop-blur px-2 py-0.5 text-xs font-bold text-ink shadow-xs">
+                            <span class="rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-ink shadow-xs">
                                 <span class="text-status-checked">&#9733;</span> {{ $venue['rating'] }}
-                                <span class="text-[10px] text-muted font-normal">({{ $venue['reviews'] }})</span>
                             </span>
                         </div>
 
-                        <div class="absolute bottom-3 left-3">
-                            <span class="inline-block rounded-md border px-2 py-0.5 text-[10px] font-bold {{ $venue['badge_color'] }} bg-surface/95">
-                                {{ $venue['badge'] }}
-                            </span>
-                        </div>
-                    </div>
-
-                    {{-- Informasi Venue --}}
-                    <div class="flex-1 p-5 flex flex-col justify-between space-y-4">
-                        <div>
-                            <h3 class="font-display font-bold text-base text-ink group-hover:text-brand transition-colors line-clamp-1">
+                        <div class="relative z-10">
+                            <h3 class="font-bold text-sm leading-snug group-hover:underline">
                                 {{ $venue['name'] }}
                             </h3>
-                            <p class="text-xs font-medium text-muted mt-0.5 line-clamp-1">{{ $venue['type'] }}</p>
-
-                            <p class="mt-2 text-xs text-muted flex items-center gap-1.5">
-                                <svg class="h-3.5 w-3.5 shrink-0 text-white/60" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                                </svg>
-                                <span class="truncate">{{ $venue['location'] }}</span>
-                            </p>
-
-                            {{-- Chips Fasilitas --}}
-                            <div class="mt-3 flex flex-wrap gap-1.5">
-                                @foreach ($venue['facilities'] as $fac)
-                                    <span class="text-[10px] bg-canvas text-muted px-2 py-0.5 rounded border border-line">
-                                        {{ $fac }}
-                                    </span>
-                                @endforeach
-                            </div>
+                            <p class="mt-0.5 text-xs text-white/85">Mulai {{ $venue['price'] }}</p>
                         </div>
-
-                        {{-- Footer Kartu: Harga & Tombol --}}
-                        <div class="pt-3 border-t border-line/70 flex items-center justify-between">
-                            <div>
-                                <p class="text-[10px] text-muted font-medium">Mulai dari</p>
-                                <p class="text-sm font-extrabold text-brand font-display">{{ $venue['price'] }}<span class="text-[11px] font-normal text-muted">/jam</span></p>
-                            </div>
-                            <a href="{{ Route::has('venues.index') ? route('venues.index') : '#katalog' }}"
-                               class="rounded-xl bg-brand px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-brand-hover transition-colors">
-                                Cek Jadwal &rarr;
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
+                    </a>
+                @endforeach
+            </div>
         </div>
     </section>
 
