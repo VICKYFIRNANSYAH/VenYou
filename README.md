@@ -1,8 +1,8 @@
 # VenYou
 
-Platform reservasi venue/lapangan berbasis Laravel 11 + Filament 3 + Inertia/Vue.
+Platform reservasi venue/lapangan berbasis Laravel 11 + Blade.
 
-> Status: **tahap persiapan / scaffold**. Belum ada fitur bisnis (reservasi, QR check-in, payment).
+> Status: **tahap awal (fresh Laravel 11 + Blade)**. Siap dikembangkan dari awal sesuai materi PBP.
 
 ## Akses
 
@@ -11,11 +11,8 @@ Platform reservasi venue/lapangan berbasis Laravel 11 + Filament 3 + Inertia/Vue
 
 ## Stack
 
-- PHP 8.4 / Laravel 11
-- Filament 3 — admin panel di `/admin`
-- Inertia + Vue 3 (Breeze starter kit)
-- Spatie permission / activitylog / sluggable / tags
-- simple-qrcode + dompdf (disiapkan untuk fitur check-in & tiket)
+- PHP 8.2+ / Laravel 11
+- Blade + Tailwind CSS (Vite)
 - MySQL
 
 ## Setup lokal (tim)
@@ -33,8 +30,7 @@ npm run build
 php artisan serve
 ```
 
-Buka `http://localhost:8000` dan `/admin` untuk panel admin.
-Seeder admin: `php artisan db:seed --class=AdminUserSeeder` (baca `ADMIN_SEED_PASSWORD` dari `.env`).
+Buka `http://localhost:8000`.
 
 ## Alur Kontribusi & Deploy
 
