@@ -2,6 +2,7 @@
     $links = [
         ['label' => 'Beranda', 'href' => url('/'), 'on' => request()->is('/')],
         ['label' => 'Katalog Venue', 'href' => Route::has('venues.index') ? route('venues.index') : '#', 'on' => request()->routeIs('venues.*')],
+        ['label' => 'Cara Booking', 'href' => url('/#cara-booking'), 'on' => false],
     ];
     if (auth()->check()) {
         $links[] = ['label' => 'Riwayat Booking', 'href' => Route::has('bookings.index') ? route('bookings.index') : '#', 'on' => request()->routeIs('bookings.*')];
