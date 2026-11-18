@@ -1,0 +1,73 @@
+name: Quality
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: Composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Pint (file PHP yang berubah)
+        run: |
+          CHANGED=$(git diff --name-only --diff-filter=ACMRT origin/main...HEAD -- '*.php')
+          if [ -n "$CHANGED" ]; then
+            php vendor/laravel/pint/builds/pint --test $CHANGED
+          else
+            echo "Tidak ada file PHP yang berubah"
+          fi
+
+      - name: PHP syntax lint (semua file yang berubah)
+        run: |
+          CHANGED=$(git diff --name-only --diff-filter=ACMRT origin/main...HEAD -- '*.php')
+          if [ -n "$CHANGED" ]; then
+            for f in $CHANGED; do php -l "$f"; done
+          fi
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Composer install
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: NPM ci and build
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Pastikan build artifact ada
+        run: test -f public/build/manifest.json
