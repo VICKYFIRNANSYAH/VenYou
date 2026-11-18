@@ -63,6 +63,17 @@ Aturan proteksi yang aktif:
 - Aturan juga berlaku untuk admin (kecuali owner/Hermes lewat bypass).
 - CI menjalankan: Composer install, NPM build, Pint (file PHP yang berubah), migrate + PHPUnit.
 
+### Workflow GitHub Actions
+
+| Workflow | Trigger | Isi |
+| --- | --- | --- |
+| `CI` | Pull request ke `main` | Composer, NPM build, Pint, migrate + PHPUnit. **Check `checks` wajib lolos sebelum merge.** |
+| `Security` | PR + push `main` + jadwal Senin 03:00 UTC | `composer audit`, `npm audit --omit=dev`, gitleaks secret scan, hygiene (tidak ada `.env`/key ter-commit). |
+| `Quality` | Pull request ke `main` | Pint + PHP syntax lint pada file yang berubah, verifikasi build artifact. |
+| `Deploy to Production` | Push `main` | Deploy ke server produksi (lihat atas). |
+
+> `Security` dan `Quality` saat ini **informasional** (belum jadi required check). Jika ingin keduanya ikut mengunci merge, tambahkan context job-nya ke *Required status checks* pada ruleset.
+
 ## Keamanan
 
 - Deploy key Actions dibatasi `forced-command`: kunci hanya bisa menjalankan `/usr/local/bin/venyou-deploy`, bukan shell bebas.
