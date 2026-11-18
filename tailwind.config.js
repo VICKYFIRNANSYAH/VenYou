@@ -12,7 +12,7 @@ export default {
         extend: {
             fontFamily: {
                 sans: ['"Plus Jakarta Sans"', ...defaultTheme.fontFamily.sans],
-                serif: ['"Playfair Display"', ...defaultTheme.fontFamily.serif],
+                display: ['"Outfit"', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 brand: {
