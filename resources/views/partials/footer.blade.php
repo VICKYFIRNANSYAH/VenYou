@@ -9,12 +9,6 @@
                 <p class="text-xs text-muted leading-relaxed max-w-sm">
                     Platform reservasi venue dan fasilitas olahraga terbaik. Temukan lapangan di sekitarmu, cek jadwal kosong secara real-time, dan booking tanpa antre.
                 </p>
-                <div class="pt-1 flex items-center gap-3 text-muted">
-                    <span class="inline-flex items-center gap-1.5 text-xs font-medium text-ink bg-canvas px-3 py-1.5 rounded-full border border-line">
-                        <span class="h-2 w-2 rounded-full bg-status-completed animate-pulse"></span>
-                        Sistem Online 24/7
-                    </span>
-                </div>
             </div>
 
             {{-- Kolom 1: Navigasi --}}
