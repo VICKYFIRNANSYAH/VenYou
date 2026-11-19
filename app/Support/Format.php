@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use Carbon\Carbon;
+use Carbon\CarbonInterface;
+
 /**
  * Helper format tampilan yang dipakai bersama oleh semua halaman.
  * Menjaga format angka/uang/tanggal tetap seragam antar anggota tim.
@@ -26,6 +29,24 @@ class Format
             $abs >= 1_000 => 'Rp '.self::trim($value / 1_000).' rb',
             default => 'Rp '.number_format($value, 0, ',', '.'),
         };
+    }
+
+    /** Kamis, 19 November 2026 (selalu bahasa Indonesia, tidak bergantung APP_LOCALE). */
+    public static function dateLong(CarbonInterface|string $date): string
+    {
+        return Carbon::parse($date)->locale('id')->isoFormat('dddd, D MMMM Y');
+    }
+
+    /** 19 Nov */
+    public static function dateShort(CarbonInterface|string $date): string
+    {
+        return Carbon::parse($date)->locale('id')->isoFormat('D MMM');
+    }
+
+    /** 19 -> "19:00" */
+    public static function hour(int $hour): string
+    {
+        return sprintf('%02d:00', $hour);
     }
 
     /** 1.248 */
