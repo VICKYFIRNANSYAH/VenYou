@@ -176,4 +176,30 @@
         transform-origin: bottom center;
         @apply animate-grow-y;
     }
+
+    /* Sel tabel jadwal lapangan (jam x lapangan) */
+    .tt-cell {
+        @apply flex h-11 min-w-[3.1rem] items-center justify-center rounded-lg border px-1 text-[11px] font-semibold tabular transition duration-fast ease-smooth;
+    }
+
+    .tt-available {
+        @apply border-line bg-surface text-muted;
+    }
+
+    a.tt-available:hover {
+        @apply border-brand bg-brand-soft text-brand;
+    }
+
+    .tt-selected,
+    a.tt-selected:hover {
+        @apply border-brand bg-brand text-brand-ink shadow-soft;
+    }
+
+    .tt-booked {
+        @apply cursor-not-allowed border-dashed border-line bg-canvas text-[10px] text-subtle;
+    }
+
+    .tt-disabled {
+        @apply cursor-not-allowed border-line bg-canvas/60 text-subtle opacity-50;
+    }
 }

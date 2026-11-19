@@ -37,7 +37,11 @@ app/
 │           ├── ProfileController.php     # Pengaturan › Profil
 │           ├── UserController.php        # Pengaturan › Pengguna
 │           └── RoleController.php        # Pengaturan › Peran & Akses
-├── Services/Admin/DashboardService.php   # logika bisnis Overview (CONTRIBUTING §2)
+├── Models/                               # User · Venue · Court · Booking
+├── Services/
+│   ├── BookingService.php                # ketersediaan slot, buat/batalkan booking (anti dobel-pesan)
+│   ├── VenueCatalogService.php           # pencarian & filter katalog
+│   └── Admin/DashboardService.php        # logika bisnis Overview (CONTRIBUTING §2)
 └── Support/
     ├── Format.php                        # helper format tampilan
     └── Demo/DemoData.php                 # data contoh (hanya lokal)

@@ -1,8 +1,9 @@
 @php
     $links = [
         ['label' => 'Beranda', 'href' => url('/'), 'on' => request()->is('/')],
-        ['label' => 'Katalog Venue', 'href' => Route::has('venues.index') ? route('venues.index') : '#', 'on' => request()->routeIs('venues.*')],
-        ['label' => 'Cara Booking', 'href' => url('/#cara-booking'), 'on' => false],
+        ['label' => 'Venue', 'href' => Route::has('venues.index') ? route('venues.index') : '#', 'on' => request()->routeIs('venues.*')],
+        ['label' => 'FAQ', 'href' => url('/#faq'), 'on' => false],
+        ['label' => 'Kontak', 'href' => Route::has('contact.index') ? route('contact.index') : url('/kontak'), 'on' => request()->routeIs('contact.*')],
     ];
     if (auth()->check()) {
         $links[] = ['label' => 'Dashboard', 'href' => Route::has('dashboard') ? route('dashboard') : '#', 'on' => request()->routeIs('dashboard')];

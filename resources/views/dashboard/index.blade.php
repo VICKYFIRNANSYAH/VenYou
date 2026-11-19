@@ -193,7 +193,7 @@
                 <div class="mt-4 space-y-2.5 text-sm">
                     @php
                         $quickActions = [
-                            ['label' => 'Katalog Venue', 'desc' => 'Cari lapangan & cek harga', 'route' => 'venues.index', 'fallback' => url('/#katalog')],
+                            ['label' => 'Venue', 'desc' => 'Cari lapangan & cek harga', 'route' => 'venues.index', 'fallback' => url('/#katalog')],
                             ['label' => 'Riwayat Booking', 'desc' => 'Cek tiket & status bayar', 'route' => 'bookings.index', 'fallback' => '#'],
                             ['label' => 'Profil Saya', 'desc' => 'Ubah nama, HP, & password', 'route' => 'profile.edit', 'fallback' => '#'],
                         ];

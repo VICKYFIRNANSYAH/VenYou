@@ -1,11 +1,30 @@
 <?php
 
+use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\UserDashboardController;
+use App\Http\Controllers\VenueCatalogController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+// Katalog venue
+Route::get('/venues', [VenueCatalogController::class, 'index'])->name('venues.index');
+Route::get('/venues/{venue:slug}', [VenueCatalogController::class, 'show'])->name('venues.show');
+
+// Halaman Kontak & Bantuan
+Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index');
+Route::post('/kontak', [ContactController::class, 'send'])->middleware('throttle:5,1')->name('contact.send');
+
+// Pemesanan (pemesan tamu tidak perlu login; halaman status memakai signed URL)
+Route::get('/booking/checkout', [BookingController::class, 'checkout'])->name('booking.checkout');
+Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('booking.store');
+Route::get('/booking/{booking:code}', [BookingController::class, 'show'])->middleware('signed')->name('booking.show');
+Route::post('/booking/{booking:code}/cancel', [BookingController::class, 'cancel'])->middleware('signed')->name('booking.cancel');
+Route::get('/cek-pesanan', [BookingController::class, 'lookup'])->name('booking.lookup');
+Route::post('/cek-pesanan', [BookingController::class, 'find'])->middleware('throttle:10,1')->name('booking.find');
 
 // TODO: Tambahkan middleware ['auth'] setelah fitur Auth & Role selesai
 Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
