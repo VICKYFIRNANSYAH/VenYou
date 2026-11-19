@@ -17,4 +17,26 @@ return [
     */
     'demo_data' => (bool) env('VENYOU_DEMO_DATA', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Batas waktu bayar
+    |--------------------------------------------------------------------------
+    |
+    | Setelah memesan, slot ditahan selama sekian menit. Jika belum dibayar,
+    | pesanan otomatis kedaluwarsa dan slotnya terbuka kembali untuk orang lain.
+    |
+    */
+    'booking_hold_minutes' => (int) env('BOOKING_HOLD_MINUTES', 30),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Jendela pemesanan
+    |--------------------------------------------------------------------------
+    |
+    | Jumlah hari ke depan yang bisa dipesan, dihitung dari hari ini.
+    | 7 = hari ini sampai 6 hari berikutnya.
+    |
+    */
+    'booking_window_days' => (int) env('BOOKING_WINDOW_DAYS', 7),
+
 ];
