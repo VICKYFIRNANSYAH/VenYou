@@ -43,12 +43,48 @@ header[data-hero-nav]:not(.is-scrolled) {
     backdrop-filter: none;
 }
 
-/* Foto tetap utuh sampai tepi atas; hanya kelompok tautan yang diberi pil kaca tipis agar terbaca di atas foto */
-header[data-hero-nav]:not(.is-scrolled) nav[aria-label='Menu utama'],
-header[data-hero-nav]:not(.is-scrolled) .nav-actions {
-    background-color: rgb(var(--c-surface) / 0.62);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+header[data-hero-nav].is-scrolled {
+    background-color: rgb(var(--c-surface) / 0.94);
+    border-color: rgb(var(--c-line) / 0.9);
+    box-shadow: 0 6px 20px -8px rgb(var(--c-ink) / 0.1);
+}
+
+/* Foto tetap utuh sampai tepi atas; kelompok navigasi & aksi berbentuk pil melayang dengan kontras tinggi */
+header[data-hero-nav]:not(.is-scrolled) nav[aria-label='Menu utama'] {
+    background-color: rgb(var(--c-surface) / 0.95);
+    border: 1px solid rgb(var(--c-ink) / 0.14);
+    box-shadow:
+        0 10px 25px -4px rgb(var(--c-ink) / 0.14),
+        0 4px 10px -2px rgb(var(--c-ink) / 0.08),
+        inset 0 1px 0 0 rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
     border-radius: 9999px;
-    padding: 0.3rem 0.9rem;
+    padding: 0.25rem 0.35rem;
+    transition: all 0.25s ease;
+}
+
+header[data-hero-nav]:not(.is-scrolled) .nav-actions {
+    background-color: rgb(var(--c-surface) / 0.95);
+    border: 1px solid rgb(var(--c-ink) / 0.14);
+    box-shadow:
+        0 10px 25px -4px rgb(var(--c-ink) / 0.14),
+        0 4px 10px -2px rgb(var(--c-ink) / 0.08),
+        inset 0 1px 0 0 rgb(255 255 255 / 0.9);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border-radius: 9999px;
+    padding: 0.25rem 0.35rem 0.25rem 0.75rem;
+    transition: all 0.25s ease;
+}
+
+/* Mode gelap: border terang & bayangan pekat */
+[data-theme='dark'] header[data-hero-nav]:not(.is-scrolled) nav[aria-label='Menu utama'],
+[data-theme='dark'] header[data-hero-nav]:not(.is-scrolled) .nav-actions {
+    background-color: rgb(var(--c-surface) / 0.9);
+    border: 1px solid rgb(255 255 255 / 0.18);
+    box-shadow:
+        0 12px 30px -4px rgb(0 0 0 / 0.6),
+        0 4px 10px -2px rgb(0 0 0 / 0.4),
+        inset 0 1px 0 0 rgb(255 255 255 / 0.1);
 }
