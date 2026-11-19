@@ -19,11 +19,6 @@
             <div class="grid items-center gap-10 lg:min-h-[28rem] lg:grid-cols-12">
             {{-- Kiri: Copywriting & CTA --}}
             <div class="lg:col-span-5 space-y-5">
-                <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-brand">
-                    <span>Explore. Book. Play.</span>
-                    <span class="h-px w-10 border-t border-dashed border-brand/60"></span>
-                </div>
-
                 <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-bold leading-[1.08] text-ink">
                     Lapangan terbaik
                     <span class="block italic font-semibold text-brand">untuk mainmu.</span>
@@ -82,7 +77,7 @@
         <form action="{{ Route::has('venues.index') ? route('venues.index') : '#' }}" method="GET"
               class="relative mx-auto -mt-6 lg:mt-6 max-w-5xl rounded-2xl lg:rounded-full bg-surface p-3 sm:px-6 sm:py-3.5 shadow-float border border-line">
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
-                <div class="lg:col-span-4 flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
+                <div class="lg:col-span-3 flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
@@ -104,12 +99,12 @@
                     </span>
                     <div class="min-w-0 flex-1">
                         <label class="block text-[11px] font-semibold text-muted">Tanggal Main</label>
-                        <input type="date" name="date"
+                        <input type="date" name="date" value="{{ now()->toDateString() }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(max(1, (int) config('venyou.booking_window_days', 7)) - 1)->toDateString() }}"
                                class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
                     </div>
                 </div>
 
-                <div class="lg:col-span-4 flex items-center gap-3">
+                <div class="lg:col-span-3 flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
@@ -124,6 +119,24 @@
                             <option value="badminton">Badminton</option>
                             <option value="basket">Basket</option>
                             <option value="mini-soccer">Mini Soccer</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 flex items-center gap-3">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="9" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+                        </svg>
+                    </span>
+                    <div class="min-w-0 flex-1">
+                        <label for="hero-duration" class="block text-[11px] font-semibold text-muted">Durasi</label>
+                        <select id="hero-duration" name="duration"
+                                class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
+                            @foreach ([1, 2, 3, 4] as $d)
+                                <option value="{{ $d }}">{{ $d }} jam</option>
+                            @endforeach
                         </select>
                     </div>
                 </div>
@@ -154,10 +167,7 @@
                 <div class="absolute inset-0 bg-linear-to-r from-[#1D63ED] via-[#1D63ED]/90 to-transparent"></div>
 
                 <div class="relative z-10 max-w-[14rem]">
-                    <span class="inline-block rounded-full bg-surface/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider">
-                        Booking Tanpa Antre
-                    </span>
-                    <h2 class="mt-3 text-xl font-bold leading-snug">
+                    <h2 class="text-xl font-bold leading-snug">
                         Jadwal Langsung &amp; Tiket Otomatis
                     </h2>
                     <p class="mt-1 text-xs text-white/80">
@@ -242,7 +252,6 @@
     {{-- Section: Cara Booking Praktis (Tanpa Teori Berbelit) --}}
     <section id="cara-booking" class="mt-20 pt-6">
         <div class="text-center max-w-2xl mx-auto space-y-2 reveal-on-scroll">
-            <span class="text-xs font-bold uppercase tracking-wider text-brand">Alur Pemesanan</span>
             <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-ink tracking-tight">
                 3 Langkah Praktis Booking Lapangan
             </h2>
@@ -293,7 +302,6 @@
     {{-- Section: FAQ / Tanya Jawab Nyata --}}
     <section id="faq" class="mt-20 pt-6">
         <div class="text-center max-w-2xl mx-auto space-y-2 reveal-on-scroll">
-            <span class="text-xs font-bold uppercase tracking-wider text-brand">Pusat Informasi</span>
             <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-ink tracking-tight">
                 Pertanyaan yang Sering Diajukan
             </h2>
@@ -369,9 +377,6 @@
     <section id="gabung-mitra" class="mt-20 reveal-on-scroll reveal-scale">
         <div class="rounded-3xl bg-brand-950 border border-white/10 p-8 sm:p-12 text-white shadow-float relative overflow-hidden">
             <div class="relative z-10 max-w-2xl space-y-4">
-                <span class="inline-block rounded-lg bg-brand/20 border border-brand/40 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-brand-accent">
-                    Kemitraan Pemilik Lapangan
-                </span>
                 <h2 class="text-2xl sm:text-3xl font-display font-black leading-tight">
                     Punya Lapangan Futsal, Badminton, atau Mini Soccer?
                 </h2>

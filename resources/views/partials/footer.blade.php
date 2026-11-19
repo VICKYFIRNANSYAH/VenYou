@@ -16,9 +16,9 @@
                 <p class="font-bold text-ink text-xs uppercase tracking-wider mb-4">Navigasi</p>
                 <ul class="space-y-2.5 text-xs">
                     <li><a href="{{ url('/') }}" class="hover:text-brand transition-colors">Beranda</a></li>
-                    <li><a href="{{ Route::has('venues.index') ? route('venues.index') : '#katalog' }}" class="hover:text-brand transition-colors">Katalog Venue</a></li>
-                    <li><a href="#cara-booking" class="hover:text-brand transition-colors">Cara Booking</a></li>
-                    <li><a href="#gabung-mitra" class="hover:text-brand transition-colors">Daftar Jadi Mitra</a></li>
+                    <li><a href="{{ Route::has('venues.index') ? route('venues.index') : '#katalog' }}" class="hover:text-brand transition-colors">Venue</a></li>
+                    <li><a href="{{ url('/#faq') }}" class="hover:text-brand transition-colors">FAQ</a></li>
+                    <li><a href="{{ Route::has('contact.index') ? route('contact.index') : url('/kontak') }}" class="hover:text-brand transition-colors">Kontak</a></li>
                 </ul>
             </div>
 

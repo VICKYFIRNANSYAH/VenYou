@@ -23,7 +23,9 @@ class DashboardService
     public function getOverview(int $range = 30): array
     {
         $range = in_array($range, self::RANGES, true) ? $range : 30;
-        $demo = (bool) config('venyou.demo_data') && ! Schema::hasTable('bookings');
+        // Data contoh hanya untuk pratinjau lokal dan hanya selama belum ada booking sama sekali.
+        $demo = (bool) config('venyou.demo_data')
+            && (! Schema::hasTable('bookings') || ! DB::table('bookings')->exists());
 
         if ($demo) {
             return ['demo' => true, 'range' => $range] + DemoData::overview($range);
@@ -85,7 +87,10 @@ class DashboardService
             return 0;
         }
 
-        return DB::table('bookings')->whereDate('booking_date', now()->toDateString())->count();
+        return DB::table('bookings')
+            ->whereDate('booking_date', now()->toDateString())
+            ->where('status', '!=', 'cancelled')
+            ->count();
     }
 
     /**
@@ -102,6 +107,7 @@ class DashboardService
         if (Schema::hasTable('bookings') && Schema::hasColumn('bookings', 'booking_date') && Schema::hasColumn('bookings', 'total_amount')) {
             $totals = DB::table('bookings')
                 ->selectRaw('DATE(booking_date) as day, SUM(total_amount) as total')
+                ->whereIn('status', ['confirmed', 'checked', 'completed'])
                 ->whereDate('booking_date', '>=', now()->subDays($range - 1)->toDateString())
                 ->groupBy('day')
                 ->pluck('total', 'day')
@@ -129,9 +135,9 @@ class DashboardService
         $map = [
             'completed' => ['Selesai', 'status-completed'],
             'confirmed' => ['Terkonfirmasi', 'status-confirmed'],
-            'checked_in' => ['Check-in', 'status-checked'],
+            'checked' => ['Check-in', 'status-checked'],
             'cancelled' => ['Batal', 'status-cancelled'],
-            'no_show' => ['No-show', 'status-noshow'],
+            'noshow' => ['No-show', 'status-noshow'],
         ];
 
         $rows = DB::table('bookings')->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
@@ -155,15 +161,23 @@ class DashboardService
             return [];
         }
 
-        return DB::table('bookings')->latest('id')->limit(6)->get()->map(fn ($b) => [
+        $query = DB::table('bookings')->select('bookings.*')->latest('bookings.id')->limit(6);
+
+        if (Schema::hasTable('courts') && Schema::hasTable('venues')) {
+            $query->leftJoin('courts', 'bookings.court_id', '=', 'courts.id')
+                ->leftJoin('venues', 'courts.venue_id', '=', 'venues.id')
+                ->addSelect('courts.name as court_name', 'venues.name as venue_name');
+        }
+
+        return $query->get()->map(fn ($b) => [
             'code' => $b->code ?? '#'.$b->id,
             'customer' => $b->customer_name ?? '-',
             'venue' => $b->venue_name ?? '-',
             'court' => $b->court_name ?? '',
             'date' => $b->booking_date ?? '-',
-            'time' => '',
+            'time' => isset($b->start_time) ? substr($b->start_time, 0, 5).' – '.substr((string) $b->end_time, 0, 5) : '',
             'total' => (float) ($b->total_amount ?? 0),
-            'status' => $b->status ?? 'confirmed',
+            'status' => $b->status ?? 'pending',
         ])->all();
     }
 }
