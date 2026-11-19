@@ -105,6 +105,7 @@
     </div>
 @endsection
 
+@push('scripts')
 @if ($isPending)
 <script src="{{ config('vinsiapay.snap_js') }}"
         data-client-key="{{ config('vinsiapay.client_key') }}"></script>
@@ -125,7 +126,7 @@
         btn.textContent = 'Menyiapkan pembayaran…';
         err && err.classList.add('hidden');
         try {
-            const res = await fetch(@json(route('payment.create', ['booking' => $booking->code], true)), {
+            const res = await fetch(@json(URL::signedRoute('payment.create', ['booking' => $booking->code])), {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -158,3 +159,4 @@
 })();
 </script>
 @endif
+@endpush
