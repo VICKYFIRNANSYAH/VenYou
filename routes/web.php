@@ -26,6 +26,15 @@ Route::post('/booking/{booking:code}/cancel', [BookingController::class, 'cancel
 Route::get('/cek-pesanan', [BookingController::class, 'lookup'])->name('booking.lookup');
 Route::post('/cek-pesanan', [BookingController::class, 'find'])->middleware('throttle:10,1')->name('booking.find');
 
+// Pembayaran via VINSIA PAY (route bertanda tangan, dipanggil dari halaman status booking)
+Route::post('/payment/{booking:code}/create', [App\Http\Controllers\PaymentController::class, 'create'])
+    ->middleware('signed')->name('payment.create');
+Route::get('/payment/{booking:code}/status', [App\Http\Controllers\PaymentController::class, 'status'])
+    ->middleware('signed')->name('payment.status');
+// Webhook gateway: tanpa session/CSRF, diverifikasi lewat signature_key
+Route::post('/payment/webhook', [App\Http\Controllers\PaymentController::class, 'webhook'])
+    ->name('payment.webhook');
+
 // TODO: Tambahkan middleware ['auth'] setelah fitur Auth & Role selesai
 Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
 
