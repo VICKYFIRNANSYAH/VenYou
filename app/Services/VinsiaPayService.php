@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -12,6 +15,20 @@ use RuntimeException;
  */
 class VinsiaPayService
 {
+    /** Batas umur timestamp webhook (detik). */
+    public const WEBHOOK_TOLERANCE_SECONDS = 300;
+
+    /**
+     * Klien HTTP ke gateway. Gateway meminta Basic Auth dengan Server Key sebagai username
+     * dan password kosong (gaya Midtrans), BUKAN header "Bearer".
+     */
+    private function client(int $timeout): PendingRequest
+    {
+        return Http::withBasicAuth((string) config('vinsiapay.server_key'), '')
+            ->acceptJson()
+            ->timeout($timeout);
+    }
+
     public function isConfigured(): bool
     {
         return ! empty(config('vinsiapay.server_key')) && ! empty(config('vinsiapay.client_key'));
@@ -46,11 +63,12 @@ class VinsiaPayService
             ]],
         ];
 
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer '.config('vinsiapay.server_key'),
-            'Accept' => 'application/json',
-            'Content-Type' => 'application/json',
-        ])->timeout(20)->post(rtrim(config('vinsiapay.base_url'), '/').'/snap/v1/transactions', $payload);
+        try {
+            $response = $this->client(20)->asJson()->withHeaders(['Idempotency-Key' => $orderId])->post(config('vinsiapay.base_url').'/snap/v1/transactions', $payload);
+        } catch (ConnectionException $e) {
+            Log::error('VINSIA PAY tidak dapat dihubungi', ['order_id' => $orderId, 'error' => $e->getMessage()]);
+            throw new RuntimeException('Gateway pembayaran tidak dapat dihubungi. Coba lagi beberapa saat.', 0, $e);
+        }
 
         if (! $response->successful()) {
             Log::warning('VINSIA PAY create transaction failed', [
@@ -58,7 +76,10 @@ class VinsiaPayService
                 'status' => $response->status(),
                 'body' => $response->body(),
             ]);
-            throw new RuntimeException('Gagal membuat transaksi VINSIA PAY (HTTP '.$response->status().').');
+            throw new RuntimeException(match ($response->status()) {
+                401, 403 => 'Kredensial VINSIA PAY ditolak (HTTP '.$response->status().'). Periksa VINSIA_PAY_SERVER_KEY dan VINSIA_PAY_CLIENT_KEY.',
+                default => 'Gagal membuat transaksi VINSIA PAY (HTTP '.$response->status().').',
+            });
         }
 
         $data = $response->json();
@@ -80,25 +101,48 @@ class VinsiaPayService
             return null;
         }
 
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer '.config('vinsiapay.server_key'),
-            'Accept' => 'application/json',
-        ])->timeout(15)->get(rtrim(config('vinsiapay.base_url'), '/').'/v2/'.$orderId.'/status');
+        try {
+            $response = $this->client(15)->get(config('vinsiapay.base_url').'/v2/'.$orderId.'/status');
+        } catch (ConnectionException) {
+            return null;
+        }
 
         return $response->successful() ? $response->json() : null;
     }
 
-    /** Verifikasi signature webhook (Midtrans-style: sha512(order_id|status_code|gross_amount|server_key)). */
-    public function verifySignature(array $payload): bool
+    /**
+     * Verifikasi webhook sesuai dokumentasi VINSIA Pay (dashboard: Merchant > Webhook, dan /docs):
+     *
+     *  - X-Vinsia-Pay-Signature-V2 = HMAC-SHA256("{timestamp}.{body mentah}", Client Secret)
+     *  - X-Vinsia-Pay-Timestamp   : tolak bila lebih tua dari 5 menit (mencegah kiriman yang disadap diputar ulang)
+     *  - X-Vinsia-Pay-Signature   : HMAC-SHA256(body mentah, Client Secret); hanya dipakai bila V2 tidak ada (merchant lama)
+     *
+     * Kuncinya adalah Client Secret, BUKAN Server Key, dan tidak ada `signature_key` ala Midtrans di badan permintaan.
+     */
+    public function verifyWebhook(Request $request): bool
     {
-        $expected = $payload['signature_key'] ?? '';
-        $orderId = $payload['order_id'] ?? '';
-        $statusCode = $payload['status_code'] ?? '';
-        $gross = $payload['gross_amount'] ?? '';
-        $key = config('vinsiapay.server_key');
+        $secret = (string) config('vinsiapay.client_secret');
 
-        $computed = hash('sha512', $orderId.'|'.$statusCode.'|'.$gross.'|'.$key);
+        if ($secret === '') {
+            Log::error('VINSIA PAY webhook ditolak: VINSIA_PAY_CLIENT_SECRET belum diisi.');
 
-        return hash_equals($computed, (string) $expected);
+            return false;
+        }
+
+        $body = $request->getContent();
+        $v2 = (string) $request->header('X-Vinsia-Pay-Signature-V2', '');
+        $timestamp = (string) $request->header('X-Vinsia-Pay-Timestamp', '');
+
+        if ($v2 !== '') {
+            if (! ctype_digit($timestamp) || abs(time() - (int) $timestamp) > self::WEBHOOK_TOLERANCE_SECONDS) {
+                return false;
+            }
+
+            return hash_equals(hash_hmac('sha256', $timestamp.'.'.$body, $secret), $v2);
+        }
+
+        $legacy = (string) $request->header('X-Vinsia-Pay-Signature', '');
+
+        return $legacy !== '' && hash_equals(hash_hmac('sha256', $body, $secret), $legacy);
     }
 }
