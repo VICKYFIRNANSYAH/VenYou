@@ -7,6 +7,7 @@ use App\Models\Payment;
 use App\Services\VinsiaPayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -20,11 +21,17 @@ class PaymentController extends Controller
     public function create(Booking $booking): JsonResponse
     {
         if ($booking->status !== Booking::STATUS_PENDING) {
-            throw new RuntimeException('Pesanan ini tidak menunggu pembayaran.');
+            return response()->json(['message' => 'Pesanan ini tidak menunggu pembayaran.'], 422);
         }
 
         if ($booking->isExpired()) {
-            throw new RuntimeException('Batas waktu pembayaran sudah terlewat.');
+            return response()->json(['message' => 'Batas waktu pembayaran sudah terlewat. Silakan buat pesanan baru.'], 422);
+        }
+
+        if (! $this->vinsiaPay->isConfigured()) {
+            Log::error('VINSIA PAY belum dikonfigurasi: VINSIA_PAY_SERVER_KEY / VINSIA_PAY_CLIENT_KEY kosong.');
+
+            return response()->json(['message' => 'Pembayaran online belum dikonfigurasi. Hubungi pengelola.'], 503);
         }
 
         // Idempotensi: pakai payment pending yang sudah ada untuk booking ini.
@@ -42,15 +49,26 @@ class PaymentController extends Controller
 
         $orderId = 'VY-'.$booking->code.'-'.strtoupper(Str::random(6));
 
-        $result = $this->vinsiaPay->createTransaction(
-            $orderId,
-            (int) $booking->total_amount,
-            [
-                'name' => $booking->customer_name,
-                'email' => $booking->customer_email,
-                'phone' => $booking->customer_phone,
-            ],
-        );
+        try {
+            $result = $this->vinsiaPay->createTransaction(
+                $orderId,
+                (int) $booking->total_amount,
+                [
+                    'name' => $booking->customer_name,
+                    'email' => $booking->customer_email,
+                    'phone' => $booking->customer_phone,
+                ],
+            );
+        } catch (RuntimeException $e) {
+            // Detail teknis sudah masuk log; pengguna hanya melihat pesan yang bisa ditindaklanjuti.
+            Log::error('VINSIA PAY: gagal membuat transaksi', ['booking' => $booking->code, 'error' => $e->getMessage()]);
+
+            return response()->json([
+                'message' => app()->hasDebugModeEnabled()
+                    ? $e->getMessage()
+                    : 'Pembayaran belum dapat diproses saat ini. Silakan coba lagi sebentar lagi.',
+            ], 502);
+        }
 
         Payment::create([
             'booking_id' => $booking->id,
@@ -71,11 +89,26 @@ class PaymentController extends Controller
     /** Webhook notifikasi VINSIA PAY. Wajib balas 200 agar gateway tidak retry. */
     public function webhook(Request $request): JsonResponse
     {
+        // Tanda tangan dihitung dari badan MENTAH, jadi diverifikasi sebelum payload dipakai.
+        if (! $this->vinsiaPay->verifyWebhook($request)) {
+            Log::warning('VINSIA PAY webhook signature invalid', ['order_id' => $request->input('order_id')]);
+
+            return response()->json(['status' => 'invalid_signature'], 403);
+        }
+
+        // Id kiriman unik: kiriman ganda (retry) cukup dijawab 200 tanpa diproses ulang.
+        $deliveryId = (string) $request->header('X-Vinsia-Pay-Delivery', '');
+        if ($deliveryId !== '' && ! Cache::add('vinsiapay:delivery:'.$deliveryId, true, now()->addDay())) {
+            return response()->json(['status' => 'duplicate']);
+        }
+
         $payload = $request->all();
 
-        if (! $this->vinsiaPay->verifySignature($payload)) {
-            Log::warning('VINSIA PAY webhook signature invalid', ['order_id' => $payload['order_id'] ?? null]);
-            return response()->json(['status' => 'invalid_signature'], 403);
+        // Event selain pembaruan pembayaran (mis. payment.refunded) dicatat saja; penanganannya belum ada.
+        if (($payload['event'] ?? 'payment.updated') !== 'payment.updated') {
+            Log::info('VINSIA PAY webhook event diabaikan', ['event' => $payload['event'] ?? null, 'order_id' => $payload['order_id'] ?? null]);
+
+            return response()->json(['status' => 'ok']);
         }
 
         $orderId = $payload['order_id'] ?? null;
@@ -83,6 +116,7 @@ class PaymentController extends Controller
 
         if (! $payment) {
             Log::warning('VINSIA PAY webhook unknown order', ['order_id' => $orderId]);
+
             return response()->json(['status' => 'ok']); // tetap 200 supaya tidak retry
         }
 
@@ -90,7 +124,7 @@ class PaymentController extends Controller
         $isPaid = in_array($status, ['settlement', 'capture'], true);
         $isFailed = in_array($status, ['expire', 'cancel', 'deny'], true);
 
-        DB::transaction(function () use ($payment, $payload, $status, $isPaid, $isFailed) {
+        DB::transaction(function () use ($payment, $payload, $isPaid, $isFailed) {
             $payment->update([
                 'status' => $isPaid ? Payment::STATUS_PAID : ($isFailed ? Payment::STATUS_FAILED : Payment::STATUS_PENDING),
                 'payment_type' => $payload['payment_type'] ?? null,
@@ -118,6 +152,7 @@ class PaymentController extends Controller
         }
 
         $remote = $this->vinsiaPay->getStatus($payment->order_id);
+
         return response()->json(['local' => $payment->status, 'remote' => $remote]);
     }
 }
