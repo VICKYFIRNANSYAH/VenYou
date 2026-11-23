@@ -1,25 +1,71 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
     <head>
         @include('partials.head')
         <title>@yield('title', 'Autentikasi') - {{ config('app.name', 'VenYou') }}</title>
 
-        <link rel="icon" type="image/jpeg" href="{{ asset('images/venyou-logo.jpg') }}">
+        <link rel="icon" type="image/png" href="{{ asset('images/venyou-mark.png') }}">
     </head>
-    <body class="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-8 font-sans text-ink antialiased">
-        <div class="absolute right-4 top-4">
-            <x-theme-toggle />
-        </div>
+    <body class="min-h-screen bg-canvas font-sans text-ink antialiased lg:h-screen lg:overflow-hidden">
+        <div class="flex min-h-screen lg:h-screen">
+            {{-- Panel kiri: sengaja hanya logo dan slogan --}}
+            <aside class="relative hidden w-5/12 flex-col items-center justify-center overflow-hidden bg-linear-to-br from-brand-950 via-brand-900 to-brand-800 p-8 text-white lg:flex xl:p-12">
+                {{-- Ambient glow dekoratif --}}
+                <div class="pointer-events-none absolute -left-20 -top-20 h-96 w-96 rounded-full bg-brand-500/25 blur-3xl"></div>
+                <div class="pointer-events-none absolute -bottom-20 -right-20 h-96 w-96 rounded-full bg-brand-400/20 blur-3xl"></div>
 
-        <div class="mb-6 text-center animate-fade-up">
-            <a href="{{ url('/') }}" class="inline-flex">
-                <x-brand-logo size="h-10 w-10" />
-            </a>
-        </div>
+                {{-- Logo, Nama Brand "VenYou", dan Slogan "VENUE FOR YOU" --}}
+                <div class="relative z-10 text-center">
+                    <a href="{{ url('/') }}" class="inline-block transition-transform duration-fast hover:scale-105" title="Kembali ke Beranda">
+                        <img src="{{ asset('images/venyou-mark.png') }}"
+                             alt="VenYou Logo"
+                             width="128"
+                             height="128"
+                             class="mx-auto h-24 w-24 rounded-3xl object-contain shadow-2xl ring-1 ring-white/20 xl:h-28 xl:w-28">
+                    </a>
 
-        <div class="card w-full max-w-md animate-fade-up p-6 sm:p-8" style="animation-delay: 60ms">
-            @include('partials.alerts')
-            @yield('content')
+                    <div class="mt-5">
+                        <span class="block font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                            Ven<span class="text-emerald-400">You</span>
+                        </span>
+                        <h1 class="mt-2 font-display text-xs font-bold uppercase tracking-widest text-emerald-300/80 sm:text-sm">
+                            VENUE FOR YOU
+                        </h1>
+                    </div>
+                </div>
+            </aside>
+
+            {{-- Panel Kanan: Form Konten --}}
+            <main class="flex min-w-0 flex-1 flex-col justify-between overflow-x-hidden overflow-y-auto px-4 py-4 sm:px-8 sm:py-6 lg:px-8 lg:py-5">
+                {{-- Top Navigation: Back button & Theme toggle --}}
+                <div class="flex items-center justify-between shrink-0">
+                    <a href="{{ url('/') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink transition-colors">
+                        <x-icon name="arrow-left" class="h-4 w-4" />
+                        <span>Kembali ke Beranda</span>
+                    </a>
+                    <x-theme-toggle />
+                </div>
+
+                {{-- Form Center Wrapper --}}
+                <div class="mx-auto my-auto w-full py-2 @yield('wrapper-width', 'max-w-md')">
+                    {{-- Mobile logo branding (tampil saat layar kecil) --}}
+                    <div class="mb-4 flex justify-center lg:hidden">
+                        <a href="{{ url('/') }}" class="inline-flex">
+                            <x-brand-logo size="h-9 w-9" sub="Venue For You" />
+                        </a>
+                    </div>
+
+                    <div class="card p-6 shadow-soft animate-fade-up sm:p-8 short:p-5">
+                        @include('partials.alerts')
+                        @yield('content')
+                    </div>
+                </div>
+
+                {{-- Bottom Mobile Copyright --}}
+                <div class="shrink-0 py-2 text-center text-xs text-muted lg:hidden">
+                    &copy; {{ date('Y') }} VenYou. All rights reserved.
+                </div>
+            </main>
         </div>
 
         @stack('scripts')
