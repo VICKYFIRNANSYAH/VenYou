@@ -45,6 +45,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
         Route::get('/profil', [ProfileController::class, 'index'])->name('profile');
         Route::post('/profil', [ProfileController::class, 'update'])->name('profile.update');
         Route::get('/pengguna', [UserController::class, 'index'])->name('users');
+        Route::patch('/pengguna/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
         Route::get('/peran', [RoleController::class, 'index'])->name('roles');
     });
 });
