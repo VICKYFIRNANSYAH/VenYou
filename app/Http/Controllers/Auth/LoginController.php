@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -50,10 +51,23 @@ class LoginController extends Controller
         }
 
         if ($authenticated) {
+            /** @var User $user */
+            $user = Auth::user();
+
+            if (! $user->isActive()) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'login' => 'Akun Anda sedang dinonaktifkan. Silakan hubungi administrator.',
+                ])->onlyInput('login', 'email');
+            }
+
             $request->session()->regenerate();
 
             // Jika user adalah admin, arahkan ke dashboard admin
-            if (Auth::user()->role === 'admin') {
+            if ($user->role === 'admin') {
                 return redirect()->intended(route('admin.dashboard'));
             }
 
