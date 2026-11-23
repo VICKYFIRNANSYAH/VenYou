@@ -12,26 +12,26 @@
     <form action="{{ route('login.store') }}" method="POST" class="space-y-4 short:space-y-3">
         @csrf
 
-        {{-- Email --}}
+        {{-- Email atau Username --}}
         <div>
-            <label for="email" class="label">Alamat Email</label>
+            <label for="login" class="label">Email atau Username</label>
             <input
-                type="email"
-                name="email"
-                id="email"
-                value="{{ old('email') }}"
-                placeholder="nama@email.com"
-                class="input w-full @error('email') !border-danger focus:!ring-danger/25 @enderror"
+                type="text"
+                name="login"
+                id="login"
+                value="{{ old('login', old('email')) }}"
+                placeholder="nama@email.com atau username"
+                class="input w-full @if($errors->has('login') || $errors->has('email')) !border-danger focus:!ring-danger/25 @endif"
                 required
                 autofocus
                 autocomplete="username"
             >
-            @error('email')
+            @if ($errors->has('login') || $errors->has('email'))
                 <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
                     <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
-                    <span>{{ $message }}</span>
+                    <span>{{ $errors->first('login') ?: $errors->first('email') }}</span>
                 </p>
-            @enderror
+            @endif
         </div>
 
         {{-- Password --}}
