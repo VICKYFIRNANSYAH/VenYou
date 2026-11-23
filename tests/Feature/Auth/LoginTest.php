@@ -23,12 +23,31 @@ class LoginTest extends TestCase
     {
         $user = User::factory()->create([
             'email' => 'customer@example.com',
+            'name' => 'Customer Satu',
             'password' => 'password123',
             'role' => User::ROLE_CUSTOMER,
         ]);
 
         $response = $this->post('/login', [
-            'email' => 'customer@example.com',
+            'login' => 'customer@example.com',
+            'password' => 'password123',
+        ]);
+
+        $this->assertAuthenticatedAs($user);
+        $response->assertRedirect(route('dashboard'));
+    }
+
+    public function test_user_dapat_login_menggunakan_username_atau_nama(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'aldiopratama',
+            'email' => 'aldio@example.com',
+            'password' => 'password123',
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+
+        $response = $this->post('/login', [
+            'login' => 'aldiopratama',
             'password' => 'password123',
         ]);
 
