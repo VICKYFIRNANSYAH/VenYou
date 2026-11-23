@@ -6,7 +6,10 @@
     @php use App\Support\Format; @endphp
 
     <x-admin.page-header title="Venue & Lapangan" subtitle="Kelola lokasi, jenis olahraga, jumlah lapangan, tarif, dan ketersediaan." :crumbs="['Operasional']">
-        <button type="button" class="btn btn-primary" disabled title="Segera hadir"><x-icon name="plus" class="h-4 w-4" />Tambah Venue</button>
+        <a href="{{ route('venues.index') }}" target="_blank" class="btn btn-secondary">
+            <x-icon name="external" class="h-4 w-4" />
+            <span>Buka Katalog Publik</span>
+        </a>
     </x-admin.page-header>
 
     @if (count($venues))
@@ -41,7 +44,14 @@
                         </dl>
 
                         <div class="mt-4 flex gap-2">
-                            <button type="button" class="btn btn-secondary btn-sm flex-1" disabled>Atur Lapangan</button>
+                            @if (! empty($v['slug']))
+                                <a href="{{ route('venues.show', $v['slug']) }}" target="_blank" class="btn btn-secondary btn-sm flex-1">
+                                    <x-icon name="external" class="h-3.5 w-3.5" />
+                                    <span>Lihat di Katalog</span>
+                                </a>
+                            @else
+                                <button type="button" class="btn btn-secondary btn-sm flex-1" disabled>Atur Lapangan</button>
+                            @endif
                             <button type="button" class="btn btn-ghost btn-sm btn-icon" disabled aria-label="Lainnya"><x-icon name="dots" class="h-4 w-4" /></button>
                         </div>
                     </div>

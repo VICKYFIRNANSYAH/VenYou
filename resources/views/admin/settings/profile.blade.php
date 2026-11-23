@@ -10,6 +10,8 @@
         $user = auth()->user();
         $name = $user?->name ?? 'Administrator';
         $email = $user?->email ?? 'admin@venyou.test';
+        $phone = $user?->phone ?? '';
+        $role = $user?->role ?? 'admin';
     @endphp
 
     <div class="grid gap-6 lg:grid-cols-12">
@@ -17,29 +19,71 @@
             <div class="card-header">
                 <div>
                     <h3 class="card-title">Informasi Profil</h3>
-                    <p class="card-subtitle">Data ini tampil di panel admin dan Activity Log</p>
+                    <p class="card-subtitle">Data ini tampil di panel admin dan riwayat aktivitas</p>
                 </div>
             </div>
 
-            <form class="space-y-5 p-5" onsubmit="return false">
+            <form action="{{ route('admin.settings.profile.update') }}" method="POST" class="space-y-5 p-5">
+                @csrf
                 <div class="flex items-center gap-4">
-                    <span class="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-ink">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span>
+                    <span class="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-ink">
+                        {{ mb_strtoupper(mb_substr($name, 0, 1)) }}
+                    </span>
                     <div>
-                        <button type="button" class="btn btn-secondary btn-sm" disabled><x-icon name="image" class="h-4 w-4" />Ganti foto</button>
-                        <p class="hint">JPG atau PNG, maksimal 2 MB.</p>
+                        <p class="font-bold text-ink">{{ $name }}</p>
+                        <p class="text-xs text-muted">Akun resmi Administrator VenYou</p>
                     </div>
                 </div>
 
                 <div class="grid gap-5 sm:grid-cols-2">
-                    <div><label class="label" for="nama">Nama lengkap</label><input id="nama" class="input" value="{{ $name }}" disabled></div>
-                    <div><label class="label" for="email">Email</label><input id="email" type="email" class="input" value="{{ $email }}" disabled></div>
-                    <div><label class="label" for="telp">Nomor telepon</label><input id="telp" class="input" placeholder="08xx-xxxx-xxxx" disabled></div>
-                    <div><label class="label" for="peran">Peran</label><input id="peran" class="input" value="Admin" disabled></div>
+                    <div>
+                        <label class="label" for="name">Nama lengkap</label>
+                        <input id="name" name="name" type="text" class="input w-full @error('name') !border-danger @enderror" value="{{ old('name', $name) }}" required>
+                        @error('name')
+                            <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label class="label" for="email">Alamat Email</label>
+                        <input id="email" name="email" type="email" class="input w-full @error('email') !border-danger @enderror" value="{{ old('email', $email) }}" required>
+                        @error('email')
+                            <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label class="label" for="phone">Nomor Telepon / WhatsApp</label>
+                        <input id="phone" name="phone" type="text" class="input w-full @error('phone') !border-danger @enderror" value="{{ old('phone', $phone) }}" placeholder="08xxxxxxxxxx">
+                        @error('phone')
+                            <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div>
+                        <label class="label" for="peran">Peran</label>
+                        <input id="peran" class="input w-full bg-canvas/70 cursor-not-allowed text-muted" value="{{ ucfirst($role) }}" readonly disabled>
+                    </div>
+                </div>
+
+                <div class="border-t border-line pt-5">
+                    <h4 class="text-sm font-bold text-ink">Ganti Kata Sandi (Opsional)</h4>
+                    <p class="mt-0.5 text-xs text-muted">Kosongkan jika tidak ingin mengubah kata sandi akun.</p>
+
+                    <div class="mt-4 grid gap-5 sm:grid-cols-2">
+                        <div>
+                            <label class="label" for="password">Kata Sandi Baru</label>
+                            <input id="password" name="password" type="password" placeholder="Minimal 8 karakter" class="input w-full @error('password') !border-danger @enderror" autocomplete="new-password">
+                            @error('password')
+                                <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <div>
+                            <label class="label" for="password_confirmation">Konfirmasi Kata Sandi Baru</label>
+                            <input id="password_confirmation" name="password_confirmation" type="password" placeholder="Ulangi kata sandi baru" class="input w-full" autocomplete="new-password">
+                        </div>
+                    </div>
                 </div>
 
                 <div class="flex justify-end gap-2 border-t border-line pt-5">
-                    <button type="button" class="btn btn-secondary" disabled>Batal</button>
-                    <button type="submit" class="btn btn-primary" disabled>Simpan perubahan</button>
+                    <button type="submit" class="btn btn-primary">Simpan perubahan</button>
                 </div>
             </form>
         </section>
@@ -52,15 +96,27 @@
                     <span class="text-sm font-medium text-ink">Mode gelap</span>
                     <x-theme-toggle class="!border !border-line !bg-surface" />
                 </div>
-                <p class="hint">Pilihan disimpan di browser ini dan mengikuti pengaturan perangkat jika belum diubah.</p>
+                <p class="hint">Pilihan disimpan di browser ini dan mengikuti preferensi perangkat jika belum diubah.</p>
             </section>
 
             <section class="card animate-fade-up p-5" style="animation-delay: 140ms">
                 <h3 class="card-title">Keamanan</h3>
-                <p class="card-subtitle">Lindungi akses akun admin</p>
+                <p class="card-subtitle">Informasi autentikasi panel</p>
                 <ul class="mt-4 space-y-3 text-sm">
-                    <li class="flex items-center justify-between"><span class="inline-flex items-center gap-2 text-ink"><x-icon name="lock" class="h-4 w-4 text-muted" />Kata sandi</span><span class="badge badge-neutral">Segera</span></li>
-                    <li class="flex items-center justify-between"><span class="inline-flex items-center gap-2 text-ink"><x-icon name="shield" class="h-4 w-4 text-muted" />Verifikasi 2 langkah</span><span class="badge badge-neutral">Segera</span></li>
+                    <li class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-2 text-ink">
+                            <x-icon name="shield" class="h-4 w-4 text-brand" />
+                            <span>Status Akun</span>
+                        </span>
+                        <span class="badge badge-brand">Terverifikasi</span>
+                    </li>
+                    <li class="flex items-center justify-between">
+                        <span class="inline-flex items-center gap-2 text-ink">
+                            <x-icon name="lock" class="h-4 w-4 text-muted" />
+                            <span>Enkripsi Sandi</span>
+                        </span>
+                        <span class="text-xs font-semibold text-muted">Bcrypt (12 rounds)</span>
+                    </li>
                 </ul>
             </section>
         </aside>
