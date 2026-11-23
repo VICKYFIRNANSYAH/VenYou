@@ -2,7 +2,7 @@
     $links = [
         ['label' => 'Beranda', 'href' => url('/'), 'on' => request()->is('/')],
         ['label' => 'Venue', 'href' => Route::has('venues.index') ? route('venues.index') : '#', 'on' => request()->routeIs('venues.*')],
-        ['label' => 'FAQ', 'href' => url('/#faq'), 'on' => false],
+        ['label' => 'FAQ', 'href' => Route::has('faq.index') ? route('faq.index') : url('/faq'), 'on' => request()->routeIs('faq.*')],
         ['label' => 'Kontak', 'href' => Route::has('contact.index') ? route('contact.index') : url('/kontak'), 'on' => request()->routeIs('contact.*')],
     ];
     if (auth()->check()) {
