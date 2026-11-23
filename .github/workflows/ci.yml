@@ -40,6 +40,9 @@ jobs:
           fi
 
       - name: Run Tests
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: database/database.sqlite
         run: |
           cp .env.example .env
           php artisan key:generate
