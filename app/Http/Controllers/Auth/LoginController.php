@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class LoginController extends Controller
@@ -19,18 +20,36 @@ class LoginController extends Controller
     }
 
     /**
-     * Proses autentikasi login
+     * Proses autentikasi login (mendukung email atau username)
      */
     public function store(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'string', 'email'],
+        $loginInput = $request->input('login') ?? $request->input('email');
+
+        $request->merge(['login' => $loginInput]);
+
+        $request->validate([
+            'login' => ['required', 'string'],
             'password' => ['required', 'string'],
+        ], [
+            'login.required' => 'Email atau username wajib diisi.',
+            'password.required' => 'Kata sandi wajib diisi.',
         ]);
 
+        $password = $request->input('password');
         $remember = $request->boolean('remember');
 
-        if (Auth::attempt($credentials, $remember)) {
+        // Tentukan field autentikasi: email atau nama/username
+        $fieldType = filter_var($loginInput, FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
+
+        $authenticated = Auth::attempt([$fieldType => $loginInput, 'password' => $password], $remember);
+
+        // Jika belum berhasil dan fieldType bukan email, coba juga jika ada kolom username
+        if (! $authenticated && $fieldType === 'name' && Schema::hasColumn('users', 'username')) {
+            $authenticated = Auth::attempt(['username' => $loginInput, 'password' => $password], $remember);
+        }
+
+        if ($authenticated) {
             $request->session()->regenerate();
 
             // Jika user adalah admin, arahkan ke dashboard admin
@@ -43,8 +62,9 @@ class LoginController extends Controller
         }
 
         return back()->withErrors([
-            'email' => 'Email atau kata sandi yang kamu masukkan salah.',
-        ])->onlyInput('email');
+            'login' => 'Email/username atau kata sandi yang kamu masukkan salah.',
+            'email' => 'Email/username atau kata sandi yang kamu masukkan salah.',
+        ])->onlyInput('login', 'email');
     }
 
     /**
