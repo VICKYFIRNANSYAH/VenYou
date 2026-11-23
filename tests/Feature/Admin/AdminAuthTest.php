@@ -6,6 +6,8 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminAuthTest extends TestCase
@@ -63,16 +65,21 @@ class AdminAuthTest extends TestCase
 
     public function test_admin_can_update_profile(): void
     {
+        Storage::fake('public');
+
         $admin = User::factory()->create([
             'name' => 'Admin Awal',
             'email' => 'admin@awal.com',
             'role' => User::ROLE_ADMIN,
         ]);
 
+        $file = UploadedFile::fake()->image('avatar.jpg');
+
         $response = $this->actingAs($admin)->post(route('admin.settings.profile.update'), [
             'name' => 'Admin Baru',
             'email' => 'admin@baru.com',
             'phone' => '081234567899',
+            'avatar' => $file,
         ]);
 
         $response->assertRedirect();
@@ -82,6 +89,19 @@ class AdminAuthTest extends TestCase
         $this->assertSame('Admin Baru', $admin->name);
         $this->assertSame('admin@baru.com', $admin->email);
         $this->assertSame('081234567899', $admin->phone);
+        $this->assertNotNull($admin->avatar);
+        Storage::disk('public')->assertExists($admin->avatar);
+
+        // Test hapus avatar
+        $removeResponse = $this->actingAs($admin)->post(route('admin.settings.profile.update'), [
+            'name' => 'Admin Baru',
+            'email' => 'admin@baru.com',
+            'phone' => '081234567899',
+            'remove_avatar' => '1',
+        ]);
+        $removeResponse->assertRedirect();
+        $admin->refresh();
+        $this->assertNull($admin->avatar);
     }
 
     public function test_customer_list_only_shows_customers_and_excludes_admin(): void
