@@ -25,4 +25,16 @@ class LogViewerTest extends TestCase
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertDontSee('log-viewer');
     }
+
+    public function test_admin_can_access_log_viewer(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $this->actingAs($admin)->get('/admin/log-viewer')->assertOk();
+    }
+
+    public function test_customer_cannot_access_log_viewer(): void
+    {
+        $customer = User::factory()->create(['role' => User::ROLE_CUSTOMER]);
+        $this->actingAs($customer)->get('/admin/log-viewer')->assertForbidden();
+    }
 }

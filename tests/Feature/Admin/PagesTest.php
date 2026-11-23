@@ -46,7 +46,7 @@ class PagesTest extends TestCase
             'activity log' => ['admin.activity-logs.index', 'Activity Log'],
             'profil' => ['admin.settings.profile', 'Informasi Profil'],
             'pengguna' => ['admin.settings.users', 'Pengaturan'],
-            'peran' => ['admin.settings.roles', 'Rancangan hak akses'],
+            'peran' => ['admin.settings.roles', 'Pengaturan'],
         ];
     }
 

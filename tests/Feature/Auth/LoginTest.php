@@ -115,4 +115,21 @@ class LoginTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $response->assertCookie(auth()->guard()->getRecallerName());
     }
+
+    public function test_user_nonaktif_tidak_dapat_login(): void
+    {
+        $user = User::factory()->create([
+            'email' => 'inactive@example.com',
+            'password' => 'password123',
+            'status' => User::STATUS_INACTIVE,
+        ]);
+
+        $response = $this->post('/login', [
+            'login' => 'inactive@example.com',
+            'password' => 'password123',
+        ]);
+
+        $this->assertGuest();
+        $response->assertSessionHasErrors(['login']);
+    }
 }
