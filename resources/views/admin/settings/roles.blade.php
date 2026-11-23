@@ -52,8 +52,7 @@
                                 @endif
                             </td>
                             <td>
-                                <span class="text-sm font-semibold text-ink">{{ $role->users_count }}</span>
-                                <span class="text-xs text-muted">pengguna</span>
+                                <span class="tabular font-semibold text-ink">{{ $role->users_count }}</span>
                             </td>
                             <td class="text-center">
                                 <div class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
