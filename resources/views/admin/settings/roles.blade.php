@@ -119,7 +119,7 @@
     </div>
 
     {{-- Modal Duplicate Role --}}
-    <dialog id="modal-duplicate-role" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-lg w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
+    <dialog id="modal-duplicate-role" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-lg w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
         <form method="POST" action="{{ route('admin.settings.roles.duplicate') }}" class="p-6">
             @csrf
             <div class="flex items-center justify-between border-b border-line pb-4">
@@ -156,7 +156,7 @@
     {{-- Modals Detail & Edit untuk Setiap Peran --}}
     @foreach ($roles as $role)
         {{-- Modal Detail Peran --}}
-        <dialog id="modal-detail-role-{{ $role->id }}" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
+        <dialog id="modal-detail-role-{{ $role->id }}" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
             <div class="p-6">
                 <div class="flex items-center justify-between border-b border-line pb-4">
                     <div>
@@ -209,7 +209,7 @@
         </dialog>
 
         {{-- Modal Edit Peran (Sesuai Desain Edit Role) --}}
-        <dialog id="modal-edit-role-{{ $role->id }}" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
+        <dialog id="modal-edit-role-{{ $role->id }}" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
             <form method="POST" action="{{ route('admin.settings.roles.update', $role->id) }}" class="p-6">
                 @csrf
                 @method('PUT')
@@ -273,7 +273,7 @@
     @endforeach
 
     {{-- Modal Create New Role --}}
-    <dialog id="modal-create-role" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
+    <dialog id="modal-create-role" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
         <form method="POST" action="{{ route('admin.settings.roles.store') }}" class="p-6">
             @csrf
             <div class="flex items-center justify-between border-b border-line pb-4">
