@@ -82,4 +82,77 @@ class AdminAuthTest extends TestCase
         $this->assertSame('admin@baru.com', $admin->email);
         $this->assertSame('081234567899', $admin->phone);
     }
+
+    public function test_customer_list_only_shows_customers_and_excludes_admin(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Admin Utama',
+            'email' => 'admin@utama.com',
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $otherAdmin = User::factory()->create([
+            'name' => 'Admin Lain',
+            'email' => 'adminlain@utama.com',
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $customer = User::factory()->create([
+            'name' => 'Budi Customer',
+            'email' => 'budi@customer.com',
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.customers.index'));
+
+        $response->assertOk();
+        $response->assertSee('Budi Customer');
+        $response->assertDontSee('Admin Lain');
+    }
+
+    public function test_admin_settings_users_shows_all_users_and_allows_changing_role(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Admin Pengelola',
+            'email' => 'pengelola@venyou.test',
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $customer = User::factory()->create([
+            'name' => 'Siti Customer',
+            'email' => 'siti@customer.com',
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+
+        $response = $this->actingAs($admin)->get(route('admin.settings.users'));
+        $response->assertOk();
+        $response->assertSee('Admin Pengelola');
+        $response->assertSee('Siti Customer');
+
+        $updateResponse = $this->actingAs($admin)->patch(route('admin.settings.users.role', $customer), [
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $updateResponse->assertRedirect();
+        $updateResponse->assertSessionHas('success');
+        $customer->refresh();
+        $this->assertSame(User::ROLE_ADMIN, $customer->role);
+    }
+
+    public function test_admin_cannot_change_their_own_role(): void
+    {
+        $admin = User::factory()->create([
+            'name' => 'Admin Sendiri',
+            'role' => User::ROLE_ADMIN,
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('admin.settings.users.role', $admin), [
+            'role' => User::ROLE_CUSTOMER,
+        ]);
+
+        $response->assertRedirect();
+        $response->assertSessionHas('error');
+        $admin->refresh();
+        $this->assertSame(User::ROLE_ADMIN, $admin->role);
+    }
 }
