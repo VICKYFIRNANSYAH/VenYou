@@ -21,7 +21,7 @@
                         <th>NAMA PERAN</th>
                         <th>HAK AKSES</th>
                         <th>PENGGUNA</th>
-                        <th class="text-right">AKSI</th>
+                        <th class="w-32 text-center">AKSI</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -55,22 +55,24 @@
                                 <span class="text-sm font-semibold text-ink">{{ $role->users_count }}</span>
                                 <span class="text-xs text-muted">pengguna</span>
                             </td>
-                            <td class="text-right">
-                                <div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">
-                                    <button type="button" onclick="document.getElementById('modal-detail-role-{{ $role->id }}').showModal()" class="btn btn-ghost btn-icon btn-sm text-ink hover:text-brand" title="Lihat detail peran" aria-label="Detail">
+                            <td class="text-center">
+                                <div class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+                                    <button type="button" onclick="document.getElementById('modal-detail-role-{{ $role->id }}').showModal()" class="btn btn-ghost btn-icon !h-8 !w-8 text-ink hover:text-brand" title="Lihat detail peran" aria-label="Detail">
                                         <x-icon name="eye" class="h-4 w-4" />
                                     </button>
-                                    <button type="button" onclick="document.getElementById('modal-edit-role-{{ $role->id }}').showModal()" class="btn btn-ghost btn-icon btn-sm text-ink hover:text-brand" title="Edit hak akses peran" aria-label="Edit">
+                                    <button type="button" onclick="document.getElementById('modal-edit-role-{{ $role->id }}').showModal()" class="btn btn-ghost btn-icon !h-8 !w-8 text-ink hover:text-brand" title="Edit hak akses peran" aria-label="Edit">
                                         <x-icon name="edit" class="h-4 w-4" />
                                     </button>
                                     @if (!$role->is_system && !in_array($role->slug, ['admin', 'customer']))
                                         <form method="POST" action="{{ route('admin.settings.roles.destroy', $role->id) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus peran {{ $role->name }}?');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-ghost btn-icon btn-sm text-muted hover:text-danger" title="Hapus peran" aria-label="Hapus">
+                                            <button type="submit" class="btn btn-ghost btn-icon !h-8 !w-8 text-muted hover:text-danger" title="Hapus peran" aria-label="Hapus">
                                                 <x-icon name="trash" class="h-4 w-4" />
                                             </button>
                                         </form>
+                                    @else
+                                        <span class="inline-block w-8"></span>
                                     @endif
                                 </div>
                             </td>
