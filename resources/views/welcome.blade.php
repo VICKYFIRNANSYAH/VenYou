@@ -204,7 +204,7 @@
         <div class="lg:col-span-8">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h2 class="text-lg font-bold text-ink">Rating Tertinggi per Jenis Lapangan</h2>
+                    <h2 class="text-lg font-bold text-ink">Rating Tertinggi</h2>
                     <p class="text-xs text-muted">3 venue terbaik di setiap cabang olahraga</p>
                 </div>
                 <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
