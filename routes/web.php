@@ -48,6 +48,9 @@ Route::post('/kontak', [ContactController::class, 'send'])->middleware('throttle
 // Syarat & Ketentuan Layanan
 Route::view('/syarat-ketentuan', 'terms')->name('terms');
 
+// Tanya Jawab (FAQ)
+Route::view('/faq', 'faq')->name('faq.index');
+
 // Pemesanan (pemesan tamu tidak perlu login; halaman status memakai signed URL)
 Route::get('/booking/checkout', [BookingController::class, 'checkout'])->name('booking.checkout');
 Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('booking.store');
