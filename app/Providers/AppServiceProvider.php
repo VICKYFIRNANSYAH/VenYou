@@ -23,8 +23,13 @@ class AppServiceProvider extends ServiceProvider
     {
         Vite::prefetch(concurrency: 3);
 
-        // Log Viewer (/admin/log-viewer) khusus developer.
-        // TODO: ganti dengan pengecekan permission/role setelah modul Auth & Role selesai.
-        Gate::define('viewLogViewer', fn ($user = null) => $this->app->environment('local'));
+        // Log Viewer (/admin/log-viewer): diizinkan jika lingkungan lokal ATAU user adalah admin
+        Gate::define('viewLogViewer', function ($user = null) {
+            if ($user) {
+                return $user->role === 'admin';
+            }
+
+            return $this->app->environment('local');
+        });
     }
 }

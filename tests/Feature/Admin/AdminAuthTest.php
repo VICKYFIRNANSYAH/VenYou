@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Role;
 use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -154,5 +155,56 @@ class AdminAuthTest extends TestCase
         $response->assertSessionHas('error');
         $admin->refresh();
         $this->assertSame(User::ROLE_ADMIN, $admin->role);
+    }
+
+    public function test_admin_can_update_user_status_and_delete_user(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $targetUser = User::factory()->create([
+            'role' => User::ROLE_CUSTOMER,
+            'status' => User::STATUS_ACTIVE,
+        ]);
+
+        $response = $this->actingAs($admin)->patch(route('admin.settings.users.status', $targetUser), [
+            'status' => User::STATUS_INACTIVE,
+        ]);
+        $response->assertRedirect();
+        $response->assertSessionHas('success');
+        $this->assertSame(User::STATUS_INACTIVE, $targetUser->fresh()->status);
+
+        $deleteResponse = $this->actingAs($admin)->delete(route('admin.settings.users.destroy', $targetUser));
+        $deleteResponse->assertRedirect();
+        $deleteResponse->assertSessionHas('success');
+        $this->assertDatabaseMissing('users', ['id' => $targetUser->id]);
+    }
+
+    public function test_admin_can_create_update_and_delete_custom_role(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $createResponse = $this->actingAs($admin)->post(route('admin.settings.roles.store'), [
+            'name' => 'Supervisor Lapangan',
+            'description' => 'Mengawasi jadwal operasional',
+            'permissions' => ['venue-list', 'booking-list', 'booking-checkin'],
+        ]);
+        $createResponse->assertRedirect();
+        $createResponse->assertSessionHas('success');
+
+        $role = Role::where('slug', 'supervisor-lapangan')->first();
+        $this->assertNotNull($role);
+        $this->assertSame(['venue-list', 'booking-list', 'booking-checkin'], $role->permissions);
+
+        $updateResponse = $this->actingAs($admin)->put(route('admin.settings.roles.update', $role), [
+            'name' => 'Supervisor Lapangan Senior',
+            'permissions' => ['venue-list', 'booking-list'],
+        ]);
+        $updateResponse->assertRedirect();
+        $updateResponse->assertSessionHas('success');
+        $this->assertSame('Supervisor Lapangan Senior', $role->fresh()->name);
+
+        $deleteResponse = $this->actingAs($admin)->delete(route('admin.settings.roles.destroy', $role));
+        $deleteResponse->assertRedirect();
+        $deleteResponse->assertSessionHas('success');
+        $this->assertDatabaseMissing('roles', ['id' => $role->id]);
     }
 }

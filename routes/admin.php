@@ -45,7 +45,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
         Route::get('/profil', [ProfileController::class, 'index'])->name('profile');
         Route::post('/profil', [ProfileController::class, 'update'])->name('profile.update');
         Route::get('/pengguna', [UserController::class, 'index'])->name('users');
+        Route::post('/pengguna', [UserController::class, 'store'])->name('users.store');
+        Route::put('/pengguna/{user}', [UserController::class, 'update'])->name('users.update');
         Route::patch('/pengguna/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
+        Route::patch('/pengguna/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
+        Route::delete('/pengguna/{user}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::get('/peran', [RoleController::class, 'index'])->name('roles');
+        Route::post('/peran', [RoleController::class, 'store'])->name('roles.store');
+        Route::put('/peran/{role}', [RoleController::class, 'update'])->name('roles.update');
+        Route::delete('/peran/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
     });
 });
