@@ -27,6 +27,9 @@ Route::get('/venues/{venue:slug}', [VenueCatalogController::class, 'show'])->nam
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/kontak', [ContactController::class, 'send'])->middleware('throttle:5,1')->name('contact.send');
 
+// Syarat & Ketentuan Layanan
+Route::view('/syarat-ketentuan', 'terms')->name('terms');
+
 // Pemesanan (pemesan tamu tidak perlu login; halaman status memakai signed URL)
 Route::get('/booking/checkout', [BookingController::class, 'checkout'])->name('booking.checkout');
 Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('booking.store');

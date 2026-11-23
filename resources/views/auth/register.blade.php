@@ -145,7 +145,7 @@
                     class="mt-0.5 h-4 w-4 shrink-0 rounded border-line accent-brand"
                 >
                 <span class="text-sm leading-relaxed text-muted">
-                    Saya menyetujui <a href="{{ url('/#faq') }}" class="text-brand hover:underline" target="_blank">Syarat & Ketentuan</a> serta Kebijakan Privasi VenYou.
+                    Saya menyetujui <a href="{{ route('terms') }}" class="text-brand hover:underline" target="_blank">Syarat & Ketentuan</a> serta Kebijakan Privasi VenYou.
                 </span>
             </label>
             @error('terms')
