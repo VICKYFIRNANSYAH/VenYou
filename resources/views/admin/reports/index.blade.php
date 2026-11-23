@@ -5,39 +5,48 @@
 @section('content')
     <x-admin.page-header title="Laporan Transaksi" subtitle="Rekap pemasukan per periode, per venue, dan per metode pembayaran." :crumbs="['Keuangan', 'Accounting']" />
 
-    <section class="grid gap-6 lg:grid-cols-12">
-        {{-- Parameter laporan --}}
-        <form class="card animate-fade-up h-fit p-5 lg:col-span-4" onsubmit="return false">
-            <h3 class="card-title">Parameter Laporan</h3>
-            <p class="card-subtitle">Atur periode dan cakupan data</p>
+    <section class="space-y-6">
+        {{-- Parameter filter laporan (BERADA DI ATAS) --}}
+        <form class="card animate-fade-up p-5" onsubmit="return false">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-3 mb-4">
+                <div>
+                    <h3 class="card-title">Filter & Parameter Laporan</h3>
+                    <p class="card-subtitle">Atur periode dan cakupan data transaksi kas masuk dan keluar</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" class="btn btn-secondary btn-sm" disabled><x-icon name="download" class="h-4 w-4" />CSV</button>
+                    <button type="button" class="btn btn-primary btn-sm" disabled>Tampilkan Laporan</button>
+                </div>
+            </div>
 
-            <div class="mt-5 space-y-4">
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <label class="label" for="periode">Periode</label>
-                    <select id="periode" class="input" disabled>
+                    <select id="periode" class="input !py-2 text-xs" disabled>
                         <option>Bulan ini</option><option>Bulan lalu</option><option>3 bulan terakhir</option><option>Kustom</option>
                     </select>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div><label class="label" for="dari">Dari</label><input id="dari" type="date" class="input" disabled></div>
-                    <div><label class="label" for="sampai">Sampai</label><input id="sampai" type="date" class="input" disabled></div>
+                <div>
+                    <label class="label" for="dari">Dari Tanggal</label>
+                    <input id="dari" type="date" class="input !py-2 text-xs" disabled>
                 </div>
                 <div>
-                    <label class="label" for="venue">Venue</label>
-                    <select id="venue" class="input" disabled><option>Semua venue</option></select>
+                    <label class="label" for="sampai">Sampai Tanggal</label>
+                    <input id="sampai" type="date" class="input !py-2 text-xs" disabled>
                 </div>
-            </div>
-
-            <div class="mt-6 flex gap-2">
-                <button type="button" class="btn btn-primary flex-1" disabled>Tampilkan</button>
-                <button type="button" class="btn btn-secondary" disabled><x-icon name="download" class="h-4 w-4" />CSV</button>
+                <div>
+                    <label class="label" for="venue">Pilih Venue</label>
+                    <select id="venue" class="input !py-2 text-xs" disabled>
+                        <option>Semua venue</option>
+                    </select>
+                </div>
             </div>
         </form>
 
-        {{-- Hasil laporan --}}
-        <div class="card animate-fade-up lg:col-span-8" style="animation-delay: 100ms">
+        {{-- Hasil laporan (LEBAR PENUH DI BAWAH) --}}
+        <div class="card animate-fade-up overflow-hidden" style="animation-delay: 100ms">
             <x-admin.empty-state icon="receipt" class="!py-24" title="Laporan belum tersedia"
-                                 text="Pilih periode lalu tekan Tampilkan. Ringkasan pemasukan, grafik, dan ekspor CSV/PDF akan aktif setelah data transaksi dari modul Pembayaran (Orang 4) tersedia." />
+                                 text="Pilih periode lalu tekan Tampilkan. Ringkasan pemasukan, grafik, dan ekspor CSV/PDF akan aktif setelah data transaksi dari modul Pembayaran tersedia." />
         </div>
     </section>
 @endsection

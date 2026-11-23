@@ -202,6 +202,14 @@ class AdminAuthTest extends TestCase
         $updateResponse->assertSessionHas('success');
         $this->assertSame('Supervisor Lapangan Senior', $role->fresh()->name);
 
+        $duplicateResponse = $this->actingAs($admin)->post(route('admin.settings.roles.duplicate'), [
+            'source_role_id' => $role->id,
+            'name' => 'Supervisor Lapangan Duplikat',
+        ]);
+        $duplicateResponse->assertRedirect();
+        $duplicateResponse->assertSessionHas('success');
+        $this->assertDatabaseHas('roles', ['name' => 'Supervisor Lapangan Duplikat']);
+
         $deleteResponse = $this->actingAs($admin)->delete(route('admin.settings.roles.destroy', $role));
         $deleteResponse->assertRedirect();
         $deleteResponse->assertSessionHas('success');

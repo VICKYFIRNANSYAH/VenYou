@@ -77,6 +77,33 @@ class RoleController extends Controller
         return back()->with('success', "Peran {$role->name} berhasil diperbarui.");
     }
 
+    public function duplicate(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'source_role_id' => ['required', 'exists:roles,id'],
+            'name' => ['required', 'string', 'max:255', 'unique:roles,name'],
+            'description' => ['nullable', 'string', 'max:500'],
+        ], [
+            'name.unique' => 'Nama peran ini sudah digunakan.',
+        ]);
+
+        $sourceRole = Role::findOrFail($validated['source_role_id']);
+        $slug = Str::slug($validated['name']);
+        if (Role::where('slug', $slug)->exists()) {
+            $slug .= '-'.uniqid();
+        }
+
+        $newRole = Role::create([
+            'name' => $validated['name'],
+            'slug' => $slug,
+            'description' => $validated['description'] ?? "Duplikasi dari {$sourceRole->name}",
+            'permissions' => $sourceRole->permissions ?? [],
+            'is_system' => false,
+        ]);
+
+        return back()->with('success', "Peran {$newRole->name} berhasil diduplikasi dari {$sourceRole->name}.");
+    }
+
     public function destroy(Role $role): RedirectResponse
     {
         if ($role->is_system || in_array($role->slug, ['admin', 'customer'], true)) {
