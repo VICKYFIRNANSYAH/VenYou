@@ -31,37 +31,44 @@ class Role extends Model
     public static function availablePermissionGroups(): array
     {
         return [
-            'Venue & Lapangan' => [
+            'Menu role' => [
+                'role-list' => 'Lihat daftar peran & hak akses',
+                'role-create' => 'Tambah peran baru',
+                'role-edit' => 'Ubah peran & hak akses',
+                'role-delete' => 'Hapus peran kustom',
+                'role-column-name' => 'Kustomisasi kolom nama peran',
+                'role-column-action' => 'Kustomisasi kolom aksi peran',
+            ],
+            'Menu user' => [
+                'user-list' => 'Lihat daftar pengguna',
+                'user-create' => 'Tambah pengguna baru',
+                'user-edit' => 'Ubah profil & status pengguna',
+                'user-delete' => 'Hapus pengguna',
+            ],
+            'Menu venue' => [
                 'venue-list' => 'Lihat daftar & detail venue',
                 'venue-create' => 'Tambah venue baru',
                 'venue-edit' => 'Ubah data venue & lapangan',
                 'venue-delete' => 'Hapus venue',
+                'venue-column-action' => 'Kustomisasi aksi venue',
             ],
-            'Reservasi' => [
+            'Menu reservasi' => [
                 'booking-list' => 'Lihat daftar reservasi',
                 'booking-create' => 'Buat reservasi baru',
                 'booking-edit' => 'Ubah data reservasi',
                 'booking-cancel' => 'Batalkan reservasi',
                 'booking-checkin' => 'Check-in reservasi QR',
             ],
-            'Customer' => [
+            'Menu customer' => [
                 'customer-list' => 'Lihat data pelanggan',
                 'customer-export' => 'Ekspor data pelanggan',
             ],
-            'Keuangan' => [
+            'Menu accounting' => [
                 'accounting-list' => 'Lihat ringkasan accounting',
                 'payment-verify' => 'Verifikasi pembayaran',
                 'report-export' => 'Ekspor laporan transaksi',
             ],
-            'Pengaturan & Sistem' => [
-                'user-list' => 'Lihat daftar pengguna',
-                'user-create' => 'Tambah pengguna baru',
-                'user-edit' => 'Ubah profil & status pengguna',
-                'user-delete' => 'Hapus pengguna',
-                'role-list' => 'Lihat peran & hak akses',
-                'role-create' => 'Tambah peran baru',
-                'role-edit' => 'Ubah peran & hak akses',
-                'role-delete' => 'Hapus peran kustom',
+            'Menu log-viewer' => [
                 'log-viewer' => 'Akses Log Viewer sistem',
             ],
         ];
