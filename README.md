@@ -23,7 +23,7 @@ cd VenYou
 composer install
 cp .env.example .env
 php artisan key:generate
-# edit .env: DB_CONNECTION, DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD
+# pastikan database MySQL `venyou` sudah dibuat di lokal (DB_HOST, DB_USERNAME, DB_PASSWORD di .env)
 php artisan migrate --seed   # --seed mengisi data venue & lapangan
 npm install
 npm run build
