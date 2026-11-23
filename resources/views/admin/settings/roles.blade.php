@@ -56,19 +56,19 @@
                                 <span class="text-xs text-muted">pengguna</span>
                             </td>
                             <td class="text-right">
-                                <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
-                                    <button type="button" onclick="document.getElementById('modal-detail-role-{{ $role->id }}').showModal()" class="btn btn-secondary !py-1 !px-2.5 text-xs" title="Lihat detail peran">
-                                        Detail
+                                <div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+                                    <button type="button" onclick="document.getElementById('modal-detail-role-{{ $role->id }}').showModal()" class="btn btn-ghost btn-icon btn-sm text-ink hover:text-brand" title="Lihat detail peran" aria-label="Detail">
+                                        <x-icon name="eye" class="h-4 w-4" />
                                     </button>
-                                    <button type="button" onclick="document.getElementById('modal-edit-role-{{ $role->id }}').showModal()" class="btn btn-secondary !py-1 !px-2.5 text-xs" title="Edit hak akses peran">
-                                        Edit
+                                    <button type="button" onclick="document.getElementById('modal-edit-role-{{ $role->id }}').showModal()" class="btn btn-ghost btn-icon btn-sm text-ink hover:text-brand" title="Edit hak akses peran" aria-label="Edit">
+                                        <x-icon name="edit" class="h-4 w-4" />
                                     </button>
                                     @if (!$role->is_system && !in_array($role->slug, ['admin', 'customer']))
                                         <form method="POST" action="{{ route('admin.settings.roles.destroy', $role->id) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus peran {{ $role->name }}?');">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn btn-danger !py-1 !px-2.5 text-xs" title="Hapus peran">
-                                                Hapus
+                                            <button type="submit" class="btn btn-ghost btn-icon btn-sm text-muted hover:text-danger" title="Hapus peran" aria-label="Hapus">
+                                                <x-icon name="trash" class="h-4 w-4" />
                                             </button>
                                         </form>
                                     @endif
