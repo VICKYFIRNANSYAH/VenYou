@@ -30,9 +30,13 @@
                             <tr data-status="{{ $u['status'] }}">
                                 <td>
                                     <div class="flex items-center gap-3">
-                                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">
-                                            {{ mb_strtoupper(mb_substr($u['name'], 0, 1)) }}
-                                        </span>
+                                        @if (!empty($u['avatar']))
+                                            <img src="{{ str_starts_with($u['avatar'], 'http') ? $u['avatar'] : asset('storage/' . $u['avatar']) }}" alt="{{ $u['name'] }}" class="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-line">
+                                        @else
+                                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">
+                                                {{ mb_strtoupper(mb_substr($u['name'], 0, 1)) }}
+                                            </span>
+                                        @endif
                                         <div class="whitespace-nowrap">
                                             <p class="font-semibold text-ink">{{ $u['name'] }}</p>
                                             <p class="text-xs text-muted">

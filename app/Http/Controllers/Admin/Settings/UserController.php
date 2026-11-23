@@ -32,6 +32,7 @@ class UserController extends Controller
                     'name' => $u->name,
                     'email' => $u->email,
                     'phone' => $u->phone ?? '-',
+                    'avatar' => $u->avatar,
                     'role' => $u->roleModel?->name ?? ucfirst($u->role),
                     'raw_role' => $u->role,
                     'status' => $u->status ?? User::STATUS_ACTIVE,
