@@ -56,7 +56,11 @@
         {{-- Menu akun --}}
         <details class="relative" data-dropdown>
             <summary class="flex cursor-pointer list-none items-center gap-2.5 rounded-full py-1 pl-1 pr-2 transition-colors duration-fast hover:bg-canvas">
-                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink">{{ $initials ?: 'A' }}</span>
+                @if ($user?->avatarUrl())
+                    <img src="{{ $user->avatarUrl() }}" alt="{{ $userName }}" class="h-8 w-8 rounded-full object-cover ring-1 ring-line">
+                @else
+                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink">{{ $initials ?: 'A' }}</span>
+                @endif
                 <span class="hidden text-left leading-tight sm:block">
                     <span class="block text-[13px] font-semibold text-ink">{{ $userName }}</span>
                     <span class="block text-[11px] capitalize text-muted">{{ $userRole }}</span>

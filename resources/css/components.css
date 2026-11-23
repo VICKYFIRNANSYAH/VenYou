@@ -202,4 +202,17 @@
     .tt-disabled {
         @apply cursor-not-allowed border-line bg-canvas/60 text-subtle opacity-50;
     }
+
+    /* Modal Dialog: diposisikan persis di tengah layar */
+    dialog[open] {
+        position: fixed !important;
+        inset: 0 !important;
+        margin: auto !important;
+        max-height: 90vh;
+        overflow-y: auto;
+    }
+
+    dialog::backdrop {
+        @apply bg-ink/60 backdrop-blur-sm;
+    }
 }
