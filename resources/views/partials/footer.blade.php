@@ -37,8 +37,8 @@
             <div>
                 <p class="font-bold text-ink text-xs uppercase tracking-wider mb-4">Bantuan</p>
                 <ul class="space-y-2.5 text-xs">
-                    <li><a href="#" class="hover:text-brand transition-colors">Pusat Bantuan / FAQ</a></li>
-                    <li><a href="#" class="hover:text-brand transition-colors">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="{{ url('/#faq') }}" class="hover:text-brand transition-colors">Pusat Bantuan / FAQ</a></li>
+                    <li><a href="{{ route('terms') }}" class="hover:text-brand transition-colors">Syarat &amp; Ketentuan</a></li>
                     <li><a href="#" class="hover:text-brand transition-colors">Kebijakan Privasi</a></li>
                     <li><a href="https://wa.me/" target="_blank" class="hover:text-brand transition-colors font-semibold text-emerald-600">WhatsApp Customer Care</a></li>
                 </ul>

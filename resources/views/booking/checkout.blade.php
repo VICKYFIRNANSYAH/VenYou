@@ -68,7 +68,7 @@
 
                 <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-canvas p-3.5 text-xs leading-relaxed text-muted">
                     <input type="checkbox" name="agree" value="1" @checked(old('agree')) class="mt-0.5 h-4 w-4 shrink-0 accent-brand">
-                    <span>Saya menyetujui syarat &amp; ketentuan pemesanan: pesanan yang belum dibayar dalam {{ $holdMinutes }} menit akan dibatalkan otomatis dan slot dibuka kembali.</span>
+                    <span>Saya menyetujui <a href="{{ route('terms') }}" target="_blank" class="text-brand hover:underline font-semibold">syarat &amp; ketentuan</a> pemesanan: pesanan yang belum dibayar dalam {{ $holdMinutes }} menit akan dibatalkan otomatis dan slot dibuka kembali.</span>
                 </label>
                 @error('agree') <p class="-mt-3 text-xs text-danger">{{ $message }}</p> @enderror
 

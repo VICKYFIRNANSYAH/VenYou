@@ -22,3 +22,5 @@
 
 /* Mode gelap ditentukan atribut data-theme="dark" pada <html> (lihat resources/js/modules/theme.js) */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Layar pendek (laptop kecil, jendela ter-zoom): halaman form dipadatkan agar tidak perlu scroll. */
+@custom-variant short (@media (max-height: 760px));

@@ -1,96 +1,92 @@
 @extends('layouts.guest')
 
 @section('title', 'Masuk ke Akun')
+@section('wrapper-width', 'max-w-md')
 
 @section('content')
-    <div class="mb-6">
-        <h1 class="text-xl font-bold text-ink">Masuk ke Akun</h1>
-        <p class="mt-1 text-sm text-muted">Masuk untuk mengelola reservasi dan tiket venue kamu.</p>
+    <div class="mb-6 short:mb-4">
+        <h1 class="font-display text-2xl font-extrabold tracking-tight text-ink">Masuk ke Akun</h1>
+        <p class="mt-1.5 text-sm text-muted">Masuk untuk mengelola reservasi dan tiket venue kamu.</p>
     </div>
 
-    {{-- Pesan error umum (misal kredensial salah) --}}
-    @if (session('status'))
-        <div class="mb-4 rounded-lg bg-green-50 p-3 text-sm text-green-700">
-            {{ session('status') }}
-        </div>
-    @endif
-
-    <form action="{{ route('login.store') }}" method="POST" class="space-y-4">
+    <form action="{{ route('login.store') }}" method="POST" class="space-y-4 short:space-y-3">
         @csrf
 
-        {{-- Email --}}
+        {{-- Email atau Username --}}
         <div>
-            <label for="email" class="mb-1.5 block text-sm font-medium text-ink">Alamat Email</label>
+            <label for="login" class="label">Email atau Username</label>
             <input
-                type="email"
-                name="email"
-                id="email"
-                value="{{ old('email') }}"
-                placeholder="nama@email.com"
-                class="input w-full"
+                type="text"
+                name="login"
+                id="login"
+                value="{{ old('login', old('email')) }}"
+                placeholder="nama@email.com atau username"
+                class="input w-full @if($errors->has('login') || $errors->has('email')) !border-danger focus:!ring-danger/25 @endif"
                 required
                 autofocus
+                autocomplete="username"
             >
-            @error('email')
-                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
-            @enderror
+            @if ($errors->has('login') || $errors->has('email'))
+                <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
+                    <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
+                    <span>{{ $errors->first('login') ?: $errors->first('email') }}</span>
+                </p>
+            @endif
         </div>
 
         {{-- Password --}}
         <div>
-            <div class="flex items-center justify-between mb-1.5">
-                <label for="password" class="block text-sm font-medium text-ink">Kata Sandi</label>
-            </div>
+            <label for="password" class="label">Kata Sandi</label>
             <div class="relative flex items-center">
                 <input
                     type="password"
                     name="password"
                     id="password"
                     placeholder="••••••••"
-                    class="input w-full"
-                    style="padding-right: 2.75rem;"
+                    class="input w-full pr-11 @error('password') !border-danger focus:!ring-danger/25 @enderror"
                     required
+                    autocomplete="current-password"
                 >
                 <button
                     type="button"
                     id="toggle-password"
-                    class="absolute flex items-center justify-center text-muted hover:text-ink focus:outline-none transition-colors cursor-pointer"
-                    style="right: 14px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px;"
+                    class="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-muted transition-colors hover:text-ink focus-visible:text-brand focus-visible:outline-none"
                     aria-label="Tampilkan atau sembunyikan kata sandi"
                 >
-                    <span id="eye-icon" class="flex items-center justify-center">
-                        <x-icon name="eye" class="h-4 w-4" />
-                    </span>
-                    <span id="eye-off-icon" class="hidden flex items-center justify-center">
-                        <x-icon name="eye-off" class="h-4 w-4" />
-                    </span>
+                    <span id="eye-icon"><x-icon name="eye" class="h-4 w-4" /></span>
+                    <span id="eye-off-icon" class="hidden"><x-icon name="eye-off" class="h-4 w-4" /></span>
                 </button>
             </div>
             @error('password')
-                <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
+                    <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
+                    <span>{{ $message }}</span>
+                </p>
             @enderror
         </div>
 
         {{-- Remember Me --}}
-        <label for="remember" class="inline-flex cursor-pointer items-center select-none" style="gap: 6px;">
-            <input
-                type="checkbox"
-                name="remember"
-                id="remember"
-                class="h-4 w-4 shrink-0 rounded border-line accent-brand"
-            >
-            <span class="text-sm text-muted hover:text-ink transition-colors">Ingat saya</span>
-        </label>
+        <div class="flex items-center justify-between pt-0.5">
+            <label for="remember" class="inline-flex cursor-pointer select-none items-center gap-2">
+                <input
+                    type="checkbox"
+                    name="remember"
+                    id="remember"
+                    class="h-4 w-4 shrink-0 rounded border-line accent-brand"
+                >
+                <span class="text-sm text-muted transition-colors hover:text-ink">Ingat saya</span>
+            </label>
+        </div>
 
         {{-- Tombol Submit --}}
-        <button type="submit" class="btn btn-primary w-full">
+        <button type="submit" class="btn btn-primary w-full py-3 text-sm shadow-soft short:py-2.5">
             Masuk
         </button>
     </form>
 
-    <div class="mt-6 text-center text-sm text-muted">
+    <div class="mt-6 text-center text-sm text-muted short:mt-4">
         Belum punya akun?
-        <a href="{{ route('register') }}" class="font-medium text-brand hover:underline">
+        <a href="{{ route('register') }}" class="font-semibold text-brand hover:underline">
             Daftar sekarang
         </a>
     </div>
