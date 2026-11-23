@@ -21,13 +21,16 @@
                 id="email"
                 value="{{ old('email') }}"
                 placeholder="nama@email.com"
-                class="input w-full"
+                class="input w-full @error('email') !border-danger focus:!ring-danger/25 @enderror"
                 required
                 autofocus
                 autocomplete="username"
             >
             @error('email')
-                <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
+                    <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
+                    <span>{{ $message }}</span>
+                </p>
             @enderror
         </div>
 
@@ -40,22 +43,25 @@
                     name="password"
                     id="password"
                     placeholder="••••••••"
-                    class="input w-full pr-11"
+                    class="input w-full pr-11 @error('password') !border-danger focus:!ring-danger/25 @enderror"
                     required
                     autocomplete="current-password"
                 >
                 <button
-                        type="button"
-                        id="toggle-password"
-                        class="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-muted transition-colors hover:text-ink focus-visible:text-brand focus-visible:outline-none"
-                        aria-label="Tampilkan atau sembunyikan kata sandi"
-                    >
-                        <span id="eye-icon"><x-icon name="eye" class="h-4 w-4" /></span>
-                        <span id="eye-off-icon" class="hidden"><x-icon name="eye-off" class="h-4 w-4" /></span>
-                    </button>
+                    type="button"
+                    id="toggle-password"
+                    class="absolute inset-y-0 right-0 flex w-11 cursor-pointer items-center justify-center rounded-r-lg text-muted transition-colors hover:text-ink focus-visible:text-brand focus-visible:outline-none"
+                    aria-label="Tampilkan atau sembunyikan kata sandi"
+                >
+                    <span id="eye-icon"><x-icon name="eye" class="h-4 w-4" /></span>
+                    <span id="eye-off-icon" class="hidden"><x-icon name="eye-off" class="h-4 w-4" /></span>
+                </button>
             </div>
             @error('password')
-                <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
+                    <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
+                    <span>{{ $message }}</span>
+                </p>
             @enderror
         </div>
 

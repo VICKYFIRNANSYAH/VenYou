@@ -21,13 +21,16 @@
                 id="name"
                 value="{{ old('name') }}"
                 placeholder="Contoh: Andi Pratama"
-                class="input w-full"
+                class="input w-full @error('name') !border-danger focus:!ring-danger/25 @enderror"
                 required
                 autofocus
                 autocomplete="name"
             >
             @error('name')
-                <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
+                    <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
+                    <span>{{ $message }}</span>
+                </p>
             @enderror
         </div>
 
@@ -41,12 +44,15 @@
                     id="email"
                     value="{{ old('email') }}"
                     placeholder="nama@email.com"
-                    class="input w-full"
+                    class="input w-full @error('email') !border-danger focus:!ring-danger/25 @enderror"
                     required
                     autocomplete="email"
                 >
                 @error('email')
-                    <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                    <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
+                        <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
+                        <span>{{ $message }}</span>
+                    </p>
                 @enderror
             </div>
 
@@ -58,11 +64,14 @@
                     id="phone"
                     value="{{ old('phone') }}"
                     placeholder="08xxxxxxxxxx"
-                    class="input w-full"
+                    class="input w-full @error('phone') !border-danger focus:!ring-danger/25 @enderror"
                     autocomplete="tel"
                 >
                 @error('phone')
-                    <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                    <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
+                        <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
+                        <span>{{ $message }}</span>
+                    </p>
                 @enderror
             </div>
         </div>
@@ -77,7 +86,7 @@
                         name="password"
                         id="password"
                         placeholder="Min. 8 karakter"
-                        class="input w-full pr-11"
+                        class="input w-full pr-11 @error('password') !border-danger focus:!ring-danger/25 @enderror"
                         required
                         autocomplete="new-password"
                     >
@@ -92,7 +101,10 @@
                     </button>
                 </div>
                 @error('password')
-                    <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                    <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
+                        <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
+                        <span>{{ $message }}</span>
+                    </p>
                 @enderror
             </div>
 
@@ -137,7 +149,10 @@
                 </span>
             </label>
             @error('terms')
-                <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                <p class="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-danger">
+                    <x-icon name="alert" class="h-3.5 w-3.5 shrink-0" />
+                    <span>{{ $message }}</span>
+                </p>
             @enderror
         </div>
 
