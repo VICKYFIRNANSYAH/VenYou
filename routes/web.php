@@ -6,10 +6,28 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\VenueCatalogController;
+use App\Models\Venue;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 
 Route::get('/', function () {
-    return view('welcome');
+    $topVenues = collect();
+
+    if (Schema::hasTable('venues')) {
+        $sports = ['futsal', 'badminton', 'basket'];
+        $topVenues = collect($sports)->map(function (string $sport) {
+            return Venue::query()
+                ->where('is_active', true)
+                ->where('sport', $sport)
+                ->with('courts')
+                ->withMin(['courts as price_start' => fn ($q) => $q->where('is_active', true)], 'price_per_hour')
+                ->orderByDesc('rating')
+                ->orderByDesc('reviews_count')
+                ->first();
+        })->filter()->values();
+    }
+
+    return view('welcome', compact('topVenues'));
 });
 
 // Auth
