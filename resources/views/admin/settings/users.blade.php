@@ -25,11 +25,11 @@
                                         <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">{{ mb_strtoupper(mb_substr($u['name'], 0, 1)) }}</span>
                                         <div class="whitespace-nowrap">
                                             <p class="font-semibold text-ink">{{ $u['name'] }}</p>
-                                            <p class="text-xs text-muted">{{ $u['email'] }}</p>
+                                            <p class="text-xs text-muted">{{ $u['email'] }} @if (!empty($u['phone']) && $u['phone'] !== '-') &bull; {{ $u['phone'] }} @endif</p>
                                         </div>
                                     </div>
                                 </td>
-                                <td><span class="badge badge-brand">{{ $u['role'] }}</span></td>
+                                <td><span class="badge {{ $u['role'] === 'Admin' ? 'badge-brand' : 'badge-neutral' }}">{{ $u['role'] }}</span></td>
                                 <td class="whitespace-nowrap text-muted">{{ $u['last'] }}</td>
                                 <td><x-admin.status :value="$u['status']" /></td>
                                 <td><button type="button" class="btn btn-ghost btn-icon btn-sm" aria-label="Aksi"><x-icon name="dots" class="h-4 w-4" /></button></td>
