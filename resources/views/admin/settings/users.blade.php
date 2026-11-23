@@ -22,7 +22,7 @@
                             <th>Peran</th>
                             <th>Terakhir aktif</th>
                             <th>Status</th>
-                            <th class="text-right">Aksi</th>
+                            <th class="w-32 text-center">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -86,23 +86,25 @@
                                         <x-admin.status :value="$u['status']" />
                                     @endif
                                 </td>
-                                <td class="text-right">
-                                    <div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">
+                                <td class="text-center">
+                                    <div class="inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
                                         @if (!empty($u['id']))
-                                            <button type="button" onclick="document.getElementById('modal-detail-{{ $u['id'] }}').showModal()" class="btn btn-ghost btn-icon btn-sm text-ink hover:text-brand" title="Lihat detail pengguna" aria-label="Detail">
+                                            <button type="button" onclick="document.getElementById('modal-detail-{{ $u['id'] }}').showModal()" class="btn btn-ghost btn-icon !h-8 !w-8 text-ink hover:text-brand" title="Lihat detail pengguna" aria-label="Detail">
                                                 <x-icon name="eye" class="h-4 w-4" />
                                             </button>
-                                            <button type="button" onclick="document.getElementById('modal-edit-{{ $u['id'] }}').showModal()" class="btn btn-ghost btn-icon btn-sm text-ink hover:text-brand" title="Edit data pengguna" aria-label="Edit">
+                                            <button type="button" onclick="document.getElementById('modal-edit-{{ $u['id'] }}').showModal()" class="btn btn-ghost btn-icon !h-8 !w-8 text-ink hover:text-brand" title="Edit data pengguna" aria-label="Edit">
                                                 <x-icon name="edit" class="h-4 w-4" />
                                             </button>
                                             @if (auth()->id() !== $u['id'])
                                                 <form method="POST" action="{{ route('admin.settings.users.destroy', $u['id']) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengguna {{ $u['name'] }}? Tindakan ini tidak dapat dibatalkan.');">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-ghost btn-icon btn-sm text-muted hover:text-danger" title="Hapus pengguna" aria-label="Hapus">
+                                                    <button type="submit" class="btn btn-ghost btn-icon !h-8 !w-8 text-muted hover:text-danger" title="Hapus pengguna" aria-label="Hapus">
                                                         <x-icon name="trash" class="h-4 w-4" />
                                                     </button>
                                                 </form>
+                                            @else
+                                                <span class="inline-block w-8"></span>
                                             @endif
                                         @endif
                                     </div>
