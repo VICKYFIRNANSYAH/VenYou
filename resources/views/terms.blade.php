@@ -10,7 +10,7 @@
             Syarat & Ketentuan VenYou
         </h1>
         <p class="mt-2 text-sm text-muted leading-relaxed">
-            Terakhir diperbarui: 23 November 2026. Ketentuan penggunaan platform reservasi lapangan dan venue olahraga.
+            Ketentuan penggunaan platform reservasi lapangan dan venue olahraga.
         </p>
     </div>
 
@@ -23,7 +23,7 @@
             </h2>
             <div class="mt-4 space-y-3">
                 <p>
-                    Platform <strong>VenYou</strong> (selanjutnya disebut "Platform") adalah sistem reservasi dan manajemen lapangan olahraga daring yang menghubungkan pengguna dengan mitra pengelola venue di wilayah Surabaya, Sidoarjo, dan Malang Raya.
+                    Platform <strong>VenYou</strong> (selanjutnya disebut "Platform") adalah sistem reservasi dan manajemen lapangan olahraga daring yang menghubungkan pengguna dengan mitra pengelola venue di wilayah Surabaya.
                 </p>
                 <p>
                     Dengan mengakses, mendaftar akun, atau melakukan reservasi lapangan di VenYou, Anda menyatakan telah membaca, memahami, dan menyetujui untuk terikat dengan seluruh syarat dan ketentuan yang berlaku di Platform ini.
@@ -77,7 +77,7 @@
             </h2>
             <div class="mt-4 space-y-3">
                 <p>
-                    Pembayaran resmi diproses melalui gateway pembayaran QRIS Dinamis (VINSIA Pay) atau metode pembayaran resmi yang tercantum pada invoice pemesanan.
+                    Pembayaran resmi diproses melalui metode pembayaran yang tercantum pada invoice pemesanan.
                 </p>
                 <p>
                     Total biaya yang harus dibayar sudah mencakup harga sewa lapangan sesuai durasi yang dipilih. Tidak ada biaya tambahan tersembunyi selain yang tercantum pada rincian pembayaran.
