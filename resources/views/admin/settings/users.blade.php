@@ -87,20 +87,20 @@
                                     @endif
                                 </td>
                                 <td class="text-right">
-                                    <div class="inline-flex items-center justify-end gap-1.5 whitespace-nowrap">
+                                    <div class="inline-flex items-center justify-end gap-1 whitespace-nowrap">
                                         @if (!empty($u['id']))
-                                            <button type="button" onclick="document.getElementById('modal-detail-{{ $u['id'] }}').showModal()" class="btn btn-secondary !py-1 !px-2.5 text-xs" title="Lihat detail pengguna">
-                                                Detail
+                                            <button type="button" onclick="document.getElementById('modal-detail-{{ $u['id'] }}').showModal()" class="btn btn-ghost btn-icon btn-sm text-ink hover:text-brand" title="Lihat detail pengguna" aria-label="Detail">
+                                                <x-icon name="eye" class="h-4 w-4" />
                                             </button>
-                                            <button type="button" onclick="document.getElementById('modal-edit-{{ $u['id'] }}').showModal()" class="btn btn-secondary !py-1 !px-2.5 text-xs" title="Edit data pengguna">
-                                                Edit
+                                            <button type="button" onclick="document.getElementById('modal-edit-{{ $u['id'] }}').showModal()" class="btn btn-ghost btn-icon btn-sm text-ink hover:text-brand" title="Edit data pengguna" aria-label="Edit">
+                                                <x-icon name="edit" class="h-4 w-4" />
                                             </button>
                                             @if (auth()->id() !== $u['id'])
                                                 <form method="POST" action="{{ route('admin.settings.users.destroy', $u['id']) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengguna {{ $u['name'] }}? Tindakan ini tidak dapat dibatalkan.');">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-danger !py-1 !px-2.5 text-xs" title="Hapus pengguna">
-                                                        Hapus
+                                                    <button type="submit" class="btn btn-ghost btn-icon btn-sm text-muted hover:text-danger" title="Hapus pengguna" aria-label="Hapus">
+                                                        <x-icon name="trash" class="h-4 w-4" />
                                                     </button>
                                                 </form>
                                             @endif
