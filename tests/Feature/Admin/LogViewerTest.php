@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -21,6 +22,7 @@ class LogViewerTest extends TestCase
 
     public function test_log_viewer_is_not_listed_in_sidebar(): void
     {
-        $this->get(route('admin.dashboard'))->assertDontSee('log-viewer');
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertDontSee('log-viewer');
     }
 }

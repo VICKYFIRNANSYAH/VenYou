@@ -21,8 +21,8 @@ use Illuminate\Support\Facades\Route;
 | pola admin.{menu}.index agar menu otomatis menandai halaman aktif.
 */
 
-// TODO: Tambahkan middleware ['auth', 'admin'] setelah fitur Auth & Role selesai
-Route::prefix('admin')->name('admin.')->group(function () {
+// Proteksi panel admin: hanya user terautentikasi dengan peran admin
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     // Utama
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
@@ -43,6 +43,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     Route::prefix('pengaturan')->name('settings.')->group(function () {
         Route::get('/profil', [ProfileController::class, 'index'])->name('profile');
+        Route::post('/profil', [ProfileController::class, 'update'])->name('profile.update');
         Route::get('/pengguna', [UserController::class, 'index'])->name('users');
         Route::get('/peran', [RoleController::class, 'index'])->name('roles');
     });

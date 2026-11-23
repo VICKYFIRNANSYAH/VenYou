@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -13,6 +14,12 @@ use Tests\TestCase;
 class PagesTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->actingAs(User::factory()->create(['role' => User::ROLE_ADMIN]));
+    }
 
     #[DataProvider('adminPages')]
     public function test_every_admin_menu_page_renders(string $routeName, string $heading): void
