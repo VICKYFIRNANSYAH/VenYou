@@ -205,7 +205,11 @@
 
     /* Modal Dialog: diposisikan persis di tengah layar */
     dialog[open] {
-        @apply fixed inset-0 m-auto max-h-[90vh] overflow-y-auto;
+        position: fixed !important;
+        inset: 0 !important;
+        margin: auto !important;
+        max-height: 90vh;
+        overflow-y: auto;
     }
 
     dialog::backdrop {

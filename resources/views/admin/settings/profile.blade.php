@@ -28,43 +28,42 @@
                 @csrf
 
                 {{-- Area Upload Foto Profil --}}
-                <div class="rounded-2xl border border-line bg-canvas/40 p-5">
-                    <div class="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-                        <div class="relative shrink-0">
-                            @if ($avatarUrl)
-                                <img id="avatar-preview-img" src="{{ $avatarUrl }}" alt="{{ $name }}" class="h-24 w-24 rounded-full object-cover ring-4 ring-surface shadow-md">
-                                <span id="avatar-fallback-initial" class="hidden flex h-24 w-24 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-4 ring-surface shadow-md">
-                                    {{ $initials ?: 'A' }}
-                                </span>
-                            @else
-                                <img id="avatar-preview-img" src="" alt="{{ $name }}" class="hidden h-24 w-24 rounded-full object-cover ring-4 ring-surface shadow-md">
-                                <span id="avatar-fallback-initial" class="flex h-24 w-24 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-4 ring-surface shadow-md">
-                                    {{ $initials ?: 'A' }}
-                                </span>
-                            @endif
+                <div class="flex items-center gap-5 pb-6 border-b border-line">
+                    <div class="relative shrink-0">
+                        @if ($avatarUrl)
+                            <img id="avatar-preview-img" src="{{ $avatarUrl }}" alt="{{ $name }}" class="h-20 w-20 rounded-full object-cover ring-2 ring-line shadow-sm">
+                            <span id="avatar-fallback-initial" class="hidden flex h-20 w-20 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-ink ring-2 ring-line shadow-sm">
+                                {{ $initials ?: 'A' }}
+                            </span>
+                        @else
+                            <img id="avatar-preview-img" src="" alt="{{ $name }}" class="hidden h-20 w-20 rounded-full object-cover ring-2 ring-line shadow-sm">
+                            <span id="avatar-fallback-initial" class="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-ink ring-2 ring-line shadow-sm">
+                                {{ $initials ?: 'A' }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <div class="text-left space-y-1">
+                        <div class="flex items-center gap-2">
+                            <h4 class="text-sm font-bold text-ink">Foto Profil</h4>
+                            <span class="badge badge-neutral text-[10px]">JPG, PNG, WEBP</span>
                         </div>
+                        <p class="text-xs text-muted">Format file yang didukung: JPG, PNG, atau WEBP. Ukuran maksimal 2MB.</p>
 
-                        <div class="flex-1 text-center sm:text-left space-y-2">
-                            <div>
-                                <h4 class="text-sm font-bold text-ink">Foto Profil</h4>
-                                <p class="text-xs text-muted mt-0.5">Format file yang didukung: JPG, PNG, atau WEBP. Ukuran maksimal 2MB.</p>
-                            </div>
+                        <input type="file" id="avatar-input" name="avatar" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="previewAvatar(event)">
+                        <input type="hidden" id="remove-avatar-input" name="remove_avatar" value="0">
 
-                            <input type="file" id="avatar-input" name="avatar" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="previewAvatar(event)">
-                            <input type="hidden" id="remove-avatar-input" name="remove_avatar" value="0">
-
-                            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
-                                <button type="button" onclick="document.getElementById('avatar-input').click()" class="btn btn-secondary btn-sm">
-                                    <x-icon name="upload" class="h-4 w-4" />Unggah Foto Baru
-                                </button>
-                                <button type="button" id="btn-remove-avatar" onclick="removeAvatarPhoto()" class="btn btn-ghost btn-sm text-danger hover:bg-danger/10 @if (!$avatarUrl) hidden @endif">
-                                    <x-icon name="trash" class="h-4 w-4" />Hapus Foto
-                                </button>
-                            </div>
-                            @error('avatar')
-                                <p class="text-xs text-danger font-medium mt-1">{{ $message }}</p>
-                            @enderror
+                        <div class="flex items-center gap-2 pt-1.5">
+                            <button type="button" onclick="document.getElementById('avatar-input').click()" class="btn btn-secondary btn-sm !py-1 !px-3 text-xs">
+                                <x-icon name="upload" class="h-3.5 w-3.5" />Unggah Foto Baru
+                            </button>
+                            <button type="button" id="btn-remove-avatar" onclick="removeAvatarPhoto()" class="btn btn-ghost btn-sm !py-1 !px-2.5 text-xs text-danger hover:bg-danger/10 @if (!$avatarUrl) hidden @endif">
+                                <x-icon name="trash" class="h-3.5 w-3.5" />Hapus Foto
+                            </button>
                         </div>
+                        @error('avatar')
+                            <p class="text-xs text-danger font-medium mt-1">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
 

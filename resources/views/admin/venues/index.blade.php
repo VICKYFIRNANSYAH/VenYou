@@ -178,7 +178,7 @@
         @foreach ($venues as $v)
             @if (!empty($v['id']))
                 {{-- Modal Detail Venue (Lengkap Sesuai Publik) --}}
-                <dialog id="modal-detail-venue-{{ $v['id'] }}" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
+                <dialog id="modal-detail-venue-{{ $v['id'] }}" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
                     <div class="p-6">
                         <div class="flex items-center justify-between border-b border-line pb-4">
                             <div>
@@ -313,7 +313,7 @@
                 </dialog>
 
                 {{-- Modal Edit Settingan Venue (Lengkap Sesuai Publik) --}}
-                <dialog id="modal-edit-venue-{{ $v['id'] }}" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
+                <dialog id="modal-edit-venue-{{ $v['id'] }}" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
                     <form method="POST" action="{{ route('admin.venues.update', $v['id']) }}" class="p-6">
                         @csrf
                         @method('PUT')
@@ -403,7 +403,7 @@
         @endforeach
 
         {{-- Modal Tambah Venue Baru --}}
-        <dialog id="modal-tambah-venue" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
+        <dialog id="modal-tambah-venue" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
             <form method="POST" action="{{ route('admin.venues.store') }}" class="p-6">
                 @csrf
                 <div class="flex items-center justify-between border-b border-line pb-4">
