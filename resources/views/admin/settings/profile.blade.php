@@ -16,8 +16,7 @@
         $initials = collect(preg_split('/\s+/', trim($name)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
     @endphp
 
-    <div class="grid gap-6 lg:grid-cols-12">
-        <section class="card animate-fade-up lg:col-span-8">
+    <section class="card animate-fade-up">
             <div class="card-header border-b border-line pb-4">
                 <div>
                     <h3 class="card-title text-base font-bold text-ink">Informasi Profil Pengelola</h3>
@@ -135,65 +134,6 @@
                 </div>
             </form>
         </section>
-
-        {{-- Sidebar Ringkasan & Keamanan Akun --}}
-        <aside class="space-y-6 lg:col-span-4">
-            <section class="card animate-fade-up p-5">
-                <div class="flex items-center gap-2 border-b border-line pb-3">
-                    <x-icon name="user" class="h-4 w-4 text-brand" />
-                    <h3 class="card-title text-sm font-bold text-ink">Ringkasan Akun</h3>
-                </div>
-                <div class="mt-4 space-y-3.5 text-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-muted">Status Akun</span>
-                        <span class="badge badge-success font-semibold">Aktif &amp; Terverifikasi</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-muted">Tipe Pengguna</span>
-                        <span class="font-bold text-ink">Administrator</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-muted">Bergabung Pada</span>
-                        <span class="tabular font-medium text-ink">{{ $user?->created_at?->translatedFormat('d M Y') ?? '18 Nov 2026' }}</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-muted">Terakhir Diperbarui</span>
-                        <span class="tabular font-medium text-ink">{{ $user?->updated_at?->diffForHumans() ?? 'Baru saja' }}</span>
-                    </div>
-                </div>
-            </section>
-
-            <section class="card animate-fade-up p-5" style="animation-delay: 80ms">
-                <div class="flex items-center gap-2 border-b border-line pb-3">
-                    <x-icon name="shield" class="h-4 w-4 text-brand" />
-                    <h3 class="card-title text-sm font-bold text-ink">Proteksi Akun</h3>
-                </div>
-                <div class="mt-4 space-y-3.5 text-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="inline-flex items-center gap-1.5 text-ink">
-                            <x-icon name="lock" class="h-3.5 w-3.5 text-muted" />
-                            <span>Enkripsi Password</span>
-                        </span>
-                        <span class="font-mono font-semibold text-muted">Bcrypt (12 Rounds)</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="inline-flex items-center gap-1.5 text-ink">
-                            <x-icon name="shield-check" class="h-3.5 w-3.5 text-success" />
-                            <span>Proteksi CSRF</span>
-                        </span>
-                        <span class="badge badge-neutral text-[10px]">Aktif</span>
-                    </div>
-                    <div class="flex items-center justify-between">
-                        <span class="inline-flex items-center gap-1.5 text-ink">
-                            <x-icon name="check-circle" class="h-3.5 w-3.5 text-brand" />
-                            <span>Status Sesi</span>
-                        </span>
-                        <span class="badge badge-brand text-[10px]">Aktif</span>
-                    </div>
-                </div>
-            </section>
-        </aside>
-    </div>
 
     @push('scripts')
         <script>
