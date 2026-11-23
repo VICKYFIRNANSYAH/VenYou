@@ -204,7 +204,7 @@
                             </div>
                             <div>
                                 <span class="block text-[10px] font-bold uppercase tracking-wider text-muted">Wilayah Operasional</span>
-                                <span class="font-semibold">Surabaya, Sidoarjo, dan Malang Raya</span>
+                                <span class="font-semibold">Surabaya</span>
                             </div>
                         </li>
                     </ul>

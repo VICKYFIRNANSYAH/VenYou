@@ -15,7 +15,7 @@ class ContactPageTest extends TestCase
         $response->assertSee('Kirim Pesan');
         $response->assertSee('WhatsApp Customer Care');
         $response->assertSee('support@venyou.id');
-        $response->assertSee('Surabaya, Sidoarjo, dan Malang Raya');
+        $response->assertSee('Surabaya');
     }
 
     public function test_navbar_contains_beranda_venue_faq_kontak(): void

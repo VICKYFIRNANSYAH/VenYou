@@ -19,9 +19,9 @@
             <div class="grid items-center gap-10 lg:min-h-[28rem] lg:grid-cols-12">
             {{-- Kiri: Copywriting & CTA --}}
             <div class="lg:col-span-5 space-y-5">
-                <h1 class="font-serif text-4xl sm:text-5xl lg:text-[3.4rem] font-bold leading-[1.08] text-ink">
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-black leading-[1.08] text-ink tracking-tight">
                     Lapangan terbaik
-                    <span class="block italic font-semibold text-brand">untuk mainmu.</span>
+                    <span class="block text-brand">untuk mainmu.</span>
                 </h1>
 
                 <p class="text-muted text-base leading-relaxed max-w-md">

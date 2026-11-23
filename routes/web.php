@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\UserDashboardController;
@@ -10,6 +12,13 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Auth
+Route::get('/register', [RegisterController::class, 'create'])->name('register');
+Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
+Route::get('/login', [LoginController::class, 'create'])->name('login');
+Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+
 // Katalog venue
 Route::get('/venues', [VenueCatalogController::class, 'index'])->name('venues.index');
 Route::get('/venues/{venue:slug}', [VenueCatalogController::class, 'show'])->name('venues.show');
@@ -17,6 +26,9 @@ Route::get('/venues/{venue:slug}', [VenueCatalogController::class, 'show'])->nam
 // Halaman Kontak & Bantuan
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index');
 Route::post('/kontak', [ContactController::class, 'send'])->middleware('throttle:5,1')->name('contact.send');
+
+// Syarat & Ketentuan Layanan
+Route::view('/syarat-ketentuan', 'terms')->name('terms');
 
 // Pemesanan (pemesan tamu tidak perlu login; halaman status memakai signed URL)
 Route::get('/booking/checkout', [BookingController::class, 'checkout'])->name('booking.checkout');
