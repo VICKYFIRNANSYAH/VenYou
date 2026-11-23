@@ -203,7 +203,10 @@
         {{-- Kanan: Venue Populer --}}
         <div class="lg:col-span-8">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-bold text-ink">Venue Populer</h2>
+                <div>
+                    <h2 class="text-lg font-bold text-ink">Rating Tertinggi per Jenis Lapangan</h2>
+                    <p class="text-xs text-muted">3 venue terbaik di setiap cabang olahraga</p>
+                </div>
                 <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
                    class="text-xs font-semibold text-brand hover:text-brand-hover">
                     Lihat semua &gt;
@@ -211,37 +214,72 @@
             </div>
 
             @php
-                $sampleVenues = [
-                    ['name' => 'Arena Futsal Pro', 'sport' => 'Futsal', 'price' => 'Rp 120rb/jam', 'rating' => '4.9', 'image' => 'images/venue-futsal.jpg'],
-                    ['name' => 'GOR Badminton Jaya', 'sport' => 'Badminton', 'price' => 'Rp 65rb/jam', 'rating' => '4.8', 'image' => 'images/venue-badminton.jpg'],
-                    ['name' => 'Hoops Court Hub', 'sport' => 'Basket', 'price' => 'Rp 150rb/jam', 'rating' => '4.9', 'image' => 'images/venue-basket.jpg'],
-                    ['name' => 'Mini Soccer Park', 'sport' => 'Mini Soccer', 'price' => 'Rp 250rb/jam', 'rating' => '4.7', 'image' => 'images/venue-minisoccer.jpg'],
-                ];
+                use App\Support\Format;
+
+                $displayVenues = ($topVenues ?? collect())->isNotEmpty()
+                    ? $topVenues
+                    : collect([
+                        (object) [
+                            'name' => 'Arena Futsal Pro Surabaya',
+                            'sport_label' => 'Futsal',
+                            'sport' => 'futsal',
+                            'rating' => 4.9,
+                            'price_start' => 120000,
+                            'image_url' => asset('images/venue-futsal.jpg'),
+                            'slug' => 'arena-futsal-pro-surabaya',
+                        ],
+                        (object) [
+                            'name' => 'Smash Badminton Center',
+                            'sport_label' => 'Badminton',
+                            'sport' => 'badminton',
+                            'rating' => 4.9,
+                            'price_start' => 70000,
+                            'image_url' => asset('images/venue-badminton.jpg'),
+                            'slug' => 'smash-badminton-center-surabaya',
+                        ],
+                        (object) [
+                            'name' => 'Hoops Basketball Arena',
+                            'sport_label' => 'Basket',
+                            'sport' => 'basket',
+                            'rating' => 4.9,
+                            'price_start' => 150000,
+                            'image_url' => asset('images/venue-basket.jpg'),
+                            'slug' => 'hoops-basketball-arena-surabaya',
+                        ],
+                    ]);
             @endphp
 
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($sampleVenues as $venue)
-                    <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
-                       class="group relative h-60 overflow-hidden rounded-2xl shadow-soft flex flex-col justify-between p-4 text-white bg-slate-800">
-                        <img src="{{ asset($venue['image']) }}"
-                             alt="{{ $venue['name'] }}"
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($displayVenues as $venue)
+                    @php
+                        $targetUrl = Route::has('venues.show') && !empty($venue->slug)
+                            ? route('venues.show', $venue->slug)
+                            : (Route::has('venues.index') ? route('venues.index') : '#');
+                        $venueImage = $venue->image_url ?? asset($venue->image ?? 'images/venue-futsal.jpg');
+                        $sportName = $venue->sport_label ?? ucfirst($venue->sport ?? 'Olahraga');
+                        $priceLabel = isset($venue->price_start) ? Format::rupiahCompact($venue->price_start) : 'Rp 100rb';
+                    @endphp
+                    <a href="{{ $targetUrl }}"
+                       class="group relative h-60 overflow-hidden rounded-2xl shadow-soft flex flex-col justify-between p-4 text-white bg-slate-800 transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float">
+                        <img src="{{ $venueImage }}"
+                             alt="{{ $venue->name }}"
                              class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
                         <div class="absolute inset-0 bg-linear-to-t from-brand-950/85 via-brand-900/20 to-brand-950/25"></div>
 
                         <div class="relative z-10 flex items-center justify-between">
-                            <span class="rounded-full bg-black/35 backdrop-blur px-2.5 py-0.5 text-[10px] font-semibold">
-                                {{ $venue['sport'] }}
+                            <span class="rounded-full bg-brand px-2.5 py-0.5 text-[10px] font-bold text-brand-ink shadow-xs">
+                                {{ $sportName }}
                             </span>
                             <span class="rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-ink shadow-xs">
-                                <span class="text-status-checked">&#9733;</span> {{ $venue['rating'] }}
+                                <span class="text-status-checked">&#9733;</span> {{ number_format((float) $venue->rating, 1) }}
                             </span>
                         </div>
 
                         <div class="relative z-10">
                             <h3 class="font-bold text-sm leading-snug group-hover:underline">
-                                {{ $venue['name'] }}
+                                {{ $venue->name }}
                             </h3>
-                            <p class="mt-0.5 text-xs text-white/85">Mulai {{ $venue['price'] }}</p>
+                            <p class="mt-0.5 text-xs text-white/85">Mulai {{ $priceLabel }}/jam</p>
                         </div>
                     </a>
                 @endforeach
