@@ -13,6 +13,11 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        // Webhook VINSIA PAY dipanggil server-ke-server, tidak punya token CSRF session.
+        $middleware->validateCsrfTokens(except: [
+            'payment/webhook',
+        ]);
+
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
         ]);

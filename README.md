@@ -81,3 +81,7 @@ Aturan proteksi yang aktif:
 - `.env` sudah di-`.gitignore`, di-`chmod 600`, dan **tidak pernah** ditimpa saat deploy (script menyimpan & memulihkannya tiap run).
 - Dependabot aktif untuk dependency updates.
 - Lapor kerentanan: `/.well-known/security.txt`.
+
+## Environment
+- Production (`main`): https://venyou.codea25.my.id
+- Staging (`staging`): https://stagging-venyou.codea25.my.id — auto-deploy on push to `staging`. Sandbox payment via VINSIA PAY.
