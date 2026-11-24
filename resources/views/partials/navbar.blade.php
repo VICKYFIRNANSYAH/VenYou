@@ -5,24 +5,29 @@
         ['label' => 'FAQ', 'href' => Route::has('faq.index') ? route('faq.index') : url('/faq'), 'on' => request()->routeIs('faq.*')],
         ['label' => 'Kontak', 'href' => Route::has('contact.index') ? route('contact.index') : url('/kontak'), 'on' => request()->routeIs('contact.*')],
     ];
-    if (auth()->check()) {
-        $links[] = ['label' => 'Dashboard', 'href' => Route::has('dashboard') ? route('dashboard') : '#', 'on' => request()->routeIs('dashboard')];
-        $links[] = ['label' => 'Riwayat Booking', 'href' => Route::has('bookings.index') ? route('bookings.index') : '#', 'on' => request()->routeIs('bookings.*')];
-    }
+
+    $user = auth()->user();
+    $userName = $user?->name ?? '';
+    $userRole = $user?->role ?? 'customer';
+    $userEmail = $user?->email ?? '';
+    $initials = $userName
+        ? collect(preg_split('/\s+/', trim($userName)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('')
+        : 'U';
 @endphp
 
 <header @hasSection('hero') data-hero-nav @endif
-        class="sticky top-0 z-30 border-b border-line/70 bg-surface/85 backdrop-blur-md @hasSection('hero') -mb-[4.5rem] @endif">
+        class="sticky top-0 z-30 border-b border-line/70 bg-surface/85 backdrop-blur-md transition-all @hasSection('hero') -mb-[4.5rem] @endif">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex h-[4.5rem] items-center justify-between">
             <a href="{{ url('/') }}" class="flex items-center">
                 <x-brand-logo size="h-10 w-10" sub="Venue For You" />
             </a>
 
+            {{-- Navigasi Menu Tengah: Tetap konsisten & ringkas (Beranda, Venue, FAQ, Kontak) --}}
             <nav class="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Menu utama">
                 @foreach ($links as $link)
                     <a href="{{ $link['href'] }}"
-                       class="rounded-full px-4 py-1.5 transition-all duration-fast {{ $link['on'] ? 'bg-brand text-brand-ink font-semibold shadow-sm' : 'text-muted hover:text-ink hover:bg-ink/5 dark:hover:bg-white/5' }}">
+                       class="rounded-full px-4 py-1.5 transition-all duration-fast {{ $link['on'] ? 'bg-brand text-brand-ink font-semibold shadow-xs' : 'text-muted hover:text-ink hover:bg-ink/5 dark:hover:bg-white/5' }}">
                         {{ $link['label'] }}
                     </a>
                 @endforeach
@@ -32,26 +37,127 @@
                 <x-theme-toggle />
 
                 @auth
-                    @if (auth()->user()->role === 'admin' && Route::has('admin.dashboard'))
-                        <a href="{{ route('admin.dashboard') }}" class="btn btn-sm bg-brand/10 text-brand hover:bg-brand hover:text-brand-ink">Panel Admin</a>
-                    @endif
+                    {{-- Profil Kapsul Ringkas dengan Dropdown Hover & Touch --}}
+                    <details class="relative group" data-dropdown data-hover>
+                        <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-line/70 bg-surface/80 py-1 pl-1.5 pr-2.5 shadow-xs transition-all duration-fast hover:border-brand/40 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 select-none"
+                                 aria-label="Menu akun {{ $userName }}">
+                            @if ($user?->avatarUrl())
+                                <img src="{{ $user->avatarUrl() }}" alt="{{ $userName }}" class="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-line">
+                            @else
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink ring-1 ring-line">
+                                    {{ $initials ?: 'U' }}
+                                </span>
+                            @endif
 
-                    <a href="{{ Route::has('profile.edit') ? route('profile.edit') : '#' }}"
-                       class="hidden px-2 font-medium text-ink transition-colors hover:text-brand sm:inline-block">
-                        {{ auth()->user()->name }}
-                    </a>
+                            {{-- Nama pengguna rapi dengan pemendekan otomatis (ellipsis) jika teks panjang --}}
+                            <span class="block max-w-[105px] truncate text-xs font-semibold text-ink sm:max-w-[140px] md:max-w-[160px] sm:text-sm group-hover:text-brand transition-colors"
+                                  title="{{ $userName }}">
+                                {{ $userName }}
+                            </span>
 
-                    @if (Route::has('logout'))
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="btn btn-secondary btn-sm">Keluar</button>
-                        </form>
-                    @endif
+                            <x-icon name="chevron-down" class="h-4 w-4 shrink-0 text-subtle transition-transform duration-fast group-open:rotate-180" />
+                        </summary>
+
+                        <div class="card absolute right-0 mt-2 w-64 animate-slide-down p-1.5 shadow-pop z-50">
+                            {{-- Header Info Akun --}}
+                            <div class="px-3 py-2.5 border-b border-line">
+                                <p class="text-[11px] font-medium text-muted">Masuk sebagai</p>
+                                <p class="text-sm font-bold text-ink truncate mt-0.5" title="{{ $userName }}">{{ $userName }}</p>
+                                <div class="mt-1 flex items-center gap-1.5">
+                                    <span class="badge {{ $userRole === 'admin' ? 'badge-brand' : 'badge-neutral' }} !text-[10px] !py-0 !px-2">
+                                        {{ $userRole === 'admin' ? 'Admin' : 'Customer' }}
+                                    </span>
+                                    @if ($userEmail)
+                                        <span class="text-[11px] text-muted truncate max-w-[140px]" title="{{ $userEmail }}">{{ $userEmail }}</span>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <div class="py-1">
+                                {{-- Pilihan Profil --}}
+                                @if ($userRole === 'admin' && Route::has('admin.settings.profile'))
+                                    <a href="{{ route('admin.settings.profile') }}" class="nav-link">
+                                        <x-icon name="user" class="h-4 w-4" />
+                                        <span>Profil Pengelola</span>
+                                    </a>
+                                @elseif (Route::has('dashboard'))
+                                    <a href="{{ route('dashboard') }}" class="nav-link">
+                                        <x-icon name="user" class="h-4 w-4" />
+                                        <span>Profil &amp; Dashboard</span>
+                                    </a>
+                                @endif
+
+                                @if ($userRole === 'admin' && Route::has('admin.dashboard'))
+                                    <a href="{{ route('admin.dashboard') }}" class="nav-link">
+                                        <x-icon name="dashboard" class="h-4 w-4" />
+                                        <span>Panel Admin</span>
+                                    </a>
+                                @endif
+
+                                @if ($userRole !== 'admin' && Route::has('bookings.index'))
+                                    <a href="{{ route('bookings.index') }}" class="nav-link">
+                                        <x-icon name="calendar" class="h-4 w-4" />
+                                        <span>Riwayat Booking</span>
+                                    </a>
+                                @endif
+                            </div>
+
+                            <div class="my-1 h-px bg-line"></div>
+
+                            {{-- Pilihan Keluar --}}
+                            @if (Route::has('logout'))
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="nav-link w-full text-danger hover:!text-danger hover:bg-danger/10">
+                                        <x-icon name="logout" class="h-4 w-4" />
+                                        <span>Keluar</span>
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    </details>
                 @else
                     <a href="{{ Route::has('login') ? route('login') : '#' }}" class="btn btn-ghost">Masuk</a>
                     <a href="{{ Route::has('register') ? route('register') : '#' }}" class="btn btn-primary rounded-full px-5">Daftar</a>
                 @endauth
+
+                {{-- Tombol Hamburger untuk Layar Mobile --}}
+                <button type="button" id="mobile-menu-btn"
+                        class="md:hidden inline-flex items-center justify-center p-2 rounded-lg text-ink hover:bg-canvas border border-line/60 focus:outline-none transition-colors ml-1"
+                        aria-label="Buka Menu">
+                    <svg id="hamburger-icon" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                    <svg id="close-icon" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
             </div>
+        </div>
+
+        {{-- Drawer Menu Mobile --}}
+        <div id="mobile-menu" class="hidden md:hidden border-t border-line/60 py-3 pb-4 space-y-3">
+            <nav class="flex flex-col space-y-1 text-sm font-medium">
+                @foreach ($links as $link)
+                    <a href="{{ $link['href'] }}"
+                       class="px-3.5 py-2 rounded-lg transition-colors {{ $link['on'] ? 'bg-brand text-brand-ink font-semibold' : 'text-ink hover:bg-canvas' }}">
+                        {{ $link['label'] }}
+                    </a>
+                @endforeach
+            </nav>
+
+            @guest
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-line/60">
+                    <a href="{{ Route::has('login') ? route('login') : '#' }}"
+                       class="text-center rounded-xl border border-line py-2 text-xs font-semibold text-ink hover:bg-canvas">
+                        Masuk
+                    </a>
+                    <a href="{{ Route::has('register') ? route('register') : '#' }}"
+                       class="text-center rounded-xl bg-brand py-2 text-xs font-semibold text-brand-ink shadow-xs hover:bg-brand-hover">
+                        Daftar
+                    </a>
+                </div>
+            @endguest
         </div>
     </div>
 </header>
