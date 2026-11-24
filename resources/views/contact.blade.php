@@ -6,10 +6,6 @@
     <div class="mx-auto max-w-6xl space-y-10 py-4 sm:py-8">
         {{-- Header Section --}}
         <div class="text-center max-w-2xl mx-auto space-y-3">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3.5 py-1 text-xs font-bold text-brand">
-                <x-icon name="mail" class="h-3.5 w-3.5" />
-                <span>Pusat Bantuan &amp; Kontak</span>
-            </span>
             <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
                 Hubungi Tim VenYou
             </h1>
@@ -105,7 +101,7 @@
                                 required>
                             <option value="">Pilih topik kebutuhan Anda...</option>
                             <option value="booking" @selected(old('topic') === 'booking')>Pertanyaan Booking &amp; Slot Jam</option>
-                            <option value="payment" @selected(old('topic') === 'payment')>Kendala Pembayaran / Bukti QRIS</option>
+                            <option value="payment" @selected(old('topic') === 'payment')>Kendala Pembayaran / Transaksi</option>
                             <option value="partnership" @selected(old('topic') === 'partnership')>Kemitraan Pemilik Venue Olahraga</option>
                             <option value="general" @selected(old('topic', 'general') === 'general')>Pertanyaan Umum / Saran Fitur</option>
                         </select>
@@ -218,7 +214,7 @@
                     <div class="space-y-1 text-xs">
                         <p class="font-bold text-ink">Pertanyaan Umum?</p>
                         <p class="text-muted leading-relaxed">
-                            Cek ringkasan jawaban terkait akurasi jadwal, sistem QRIS, dan kebijakan hujan di
+                            Cek ringkasan jawaban terkait akurasi jadwal, sistem pembayaran, dan kebijakan hujan di
                             <a href="{{ url('/#faq') }}" class="text-brand font-semibold hover:underline">FAQ Beranda &rarr;</a>
                         </p>
                     </div>

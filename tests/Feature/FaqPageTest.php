@@ -14,7 +14,7 @@ class FaqPageTest extends TestCase
         $response->assertSee('Pertanyaan yang Sering Diajukan');
         $response->assertSee('Pemesanan');
         $response->assertSee('Pembayaran');
-        $response->assertSee('QRIS');
+        $response->assertSee('Payment Gateway');
         $response->assertSee('anti-dobel booking');
         $response->assertSee('guest checkout');
     }

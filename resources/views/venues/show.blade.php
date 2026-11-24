@@ -14,20 +14,6 @@
     @endphp
 
     <div class="space-y-10 pb-20">
-        @auth
-            @if (auth()->user()->role === 'admin')
-                <div class="flex items-center justify-between rounded-xl border border-brand/30 bg-brand/5 px-4 py-2.5 text-xs shadow-xs">
-                    <div class="flex items-center gap-2 text-ink">
-                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-brand-ink text-[10px] font-bold">A</span>
-                        <span>Mode Admin: Anda sedang melihat pratinjau publik venue <strong>{{ $venue->name }}</strong>.</span>
-                    </div>
-                    <a href="{{ route('admin.venues.index') }}" class="btn btn-secondary btn-sm !py-1 text-xs inline-flex items-center gap-1">
-                        <x-icon name="edit" class="h-3.5 w-3.5" />
-                        <span>Kelola di Admin</span>
-                    </a>
-                </div>
-            @endif
-        @endauth
 
         {{-- Breadcrumb --}}
         <nav class="flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Breadcrumb">

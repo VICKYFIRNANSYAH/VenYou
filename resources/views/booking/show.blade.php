@@ -39,7 +39,7 @@
 
                             <div class="rounded-xl border border-line p-4">
                                 <p class="text-sm font-semibold text-ink">Metode pembayaran</p>
-                                <p class="mt-1 text-xs leading-relaxed text-muted">Bayar online via QRIS,Virtual Account, atau e-wallet melalui VINSIA Pay (sandbox). Setelah pembayaran berhasil, status pesanan otomatis terkonfirmasi.</p>
+                                <p class="mt-1 text-xs leading-relaxed text-muted">Bayar online melalui Payment Gateway (Virtual Account, E-Wallet, dan transfer otomatis). Setelah pembayaran berhasil, status pesanan otomatis terkonfirmasi.</p>
                                 <button type="button" id="pay-button" class="btn btn-primary mt-3 w-full">Bayar Sekarang</button>
                                 <p id="pay-error" class="mt-2 hidden text-xs text-danger"></p>
                             </div>
