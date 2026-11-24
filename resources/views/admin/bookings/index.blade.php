@@ -5,7 +5,7 @@
 @section('content')
     @php use App\Support\Format; @endphp
 
-    <x-admin.page-header title="Reservasi" subtitle="Pantau seluruh jadwal main, status kehadiran, dan pembayaran tiap reservasi." :crumbs="['Operasional']">
+    <x-admin.page-header title="Reservasi" subtitle="Pantau seluruh jadwal main, status kehadiran, dan pembayaran tiap reservasi.">
         <button type="button" class="btn btn-secondary" disabled title="Segera hadir"><x-icon name="download" class="h-4 w-4" />Ekspor</button>
         <button type="button" class="btn btn-primary" disabled title="Segera hadir"><x-icon name="plus" class="h-4 w-4" />Reservasi Manual</button>
     </x-admin.page-header>

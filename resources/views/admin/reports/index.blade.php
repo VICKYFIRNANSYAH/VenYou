@@ -3,7 +3,7 @@
 @section('title', 'Laporan Transaksi')
 
 @section('content')
-    <x-admin.page-header title="Laporan Transaksi" subtitle="Rekap pemasukan per periode, per venue, dan per metode pembayaran." :crumbs="['Keuangan', 'Accounting']" />
+    <x-admin.page-header title="Laporan Transaksi" subtitle="Rekap pemasukan per periode, per venue, dan per metode pembayaran." />
 
     <section class="space-y-6">
         {{-- Parameter filter laporan (BERADA DI ATAS) --}}

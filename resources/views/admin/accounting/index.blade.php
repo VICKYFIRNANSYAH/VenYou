@@ -5,7 +5,7 @@
 @section('content')
     @php use App\Support\Format; @endphp
 
-    <x-admin.page-header title="Accounting" subtitle="Ringkasan arus kas: pemasukan reservasi, refund, dan biaya operasional." :crumbs="['Keuangan']">
+    <x-admin.page-header title="Accounting" subtitle="Ringkasan arus kas: pemasukan reservasi, refund, dan biaya operasional.">
         <button type="button" class="btn btn-secondary" disabled title="Segera hadir"><x-icon name="download" class="h-4 w-4" />Ekspor</button>
         <button type="button" class="btn btn-primary" disabled title="Segera hadir"><x-icon name="plus" class="h-4 w-4" />Catat Biaya</button>
     </x-admin.page-header>

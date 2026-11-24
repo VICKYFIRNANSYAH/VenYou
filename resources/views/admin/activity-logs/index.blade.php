@@ -3,7 +3,7 @@
 @section('title', 'Activity Log')
 
 @section('content')
-    <x-admin.page-header title="Activity Log" subtitle="Jejak audit seluruh tindakan penting: siapa melakukan apa, dan kapan." :crumbs="['Sistem']">
+    <x-admin.page-header title="Activity Log" subtitle="Jejak audit seluruh tindakan penting: siapa melakukan apa, dan kapan.">
         <button type="button" class="btn btn-secondary" disabled title="Segera hadir"><x-icon name="download" class="h-4 w-4" />Ekspor</button>
     </x-admin.page-header>
 
