@@ -5,42 +5,54 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Court;
 use App\Models\Venue;
+use App\Services\ImageCompressionService;
 use App\Support\Demo\DemoData;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class VenueController extends Controller
 {
+    public function __construct(
+        protected ImageCompressionService $imageOptimizer
+    ) {}
+
     public function index(): View
     {
-        $realVenues = Venue::with(['courts', 'photos', 'reviews'])->orderBy('name')->get();
+        $paginator = null;
 
-        if ($realVenues->isNotEmpty()) {
-            $venues = $realVenues->map(function (Venue $v) {
+        if (Venue::exists()) {
+            $paginator = Venue::with(['allCourts', 'photos', 'reviews'])->orderBy('name')->paginate(12)->withQueryString();
+            $venues = collect($paginator->items())->map(function (Venue $v) {
                 return [
                     'id' => $v->id,
                     'name' => $v->name,
                     'slug' => $v->slug,
                     'sport' => $v->sport,
                     'sport_label' => $v->sport_label ?? ucfirst($v->sport),
-                    'courts' => $v->courts->count(),
-                    'courts_list' => $v->courts,
+                    'courts' => $v->allCourts->count(),
+                    'courts_list' => $v->allCourts,
                     'city' => $v->city,
                     'area' => $v->area,
                     'address' => $v->address,
+                    'latitude' => $v->latitude,
+                    'longitude' => $v->longitude,
                     'description' => $v->description,
                     'facilities' => $v->facilities ?? [],
                     'rules' => $v->rules ?? [],
                     'open_hour' => $v->open_hour,
                     'close_hour' => $v->close_hour,
                     'open_hours_label' => $v->open_hours_label,
-                    'price' => $v->courts->min('price_per_hour') ?? 0,
+                    'price' => $v->allCourts->min('price_per_hour') ?? 0,
                     'occupancy' => $v->is_active ? 75 : 0,
                     'status' => $v->is_active ? 'active' : 'maintenance',
                     'is_active' => $v->is_active,
                     'image' => $v->image,
+                    'image_url' => $v->image_url,
                     'rating' => $v->rating,
                     'reviews_count' => $v->reviews_count ?? 0,
                     'gmaps_url' => $v->gmaps_url,
@@ -55,6 +67,8 @@ class VenueController extends Controller
                         'sport_label' => ucfirst($v['sport']),
                         'city' => 'Surabaya',
                         'address' => $v['area'],
+                        'latitude' => -7.2575,
+                        'longitude' => 112.7521,
                         'description' => 'Venue olahraga fasilitas lengkap.',
                         'facilities' => ['Toilet', 'Parkir', 'WiFi'],
                         'rules' => ['Gunakan sepatu olahraga'],
@@ -62,6 +76,7 @@ class VenueController extends Controller
                         'close_hour' => 22,
                         'open_hours_label' => '08:00 - 22:00',
                         'courts_list' => [],
+                        'image_url' => asset($v['image']),
                     ], $v);
                 })->all();
             });
@@ -71,6 +86,7 @@ class VenueController extends Controller
 
         return view('admin.venues.index', [
             'venues' => $venues,
+            'paginator' => $paginator,
             'sports' => Venue::SPORTS,
             'cities' => $cities,
         ]);
@@ -84,25 +100,54 @@ class VenueController extends Controller
             'city' => ['required', 'string', 'max:100'],
             'area' => ['required', 'string', 'max:100'],
             'address' => ['required', 'string', 'max:500'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'open_hour' => ['required', 'integer', 'min:0', 'max:23'],
             'close_hour' => ['required', 'integer', 'min:1', 'max:24'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'facilities' => ['nullable', 'string'],
-            'rules' => ['nullable', 'string'],
+            'facilities' => ['nullable'],
+            'rules' => ['nullable'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'is_active' => ['required', 'boolean'],
+            'initial_court_name' => ['nullable', 'string', 'max:255'],
+            'initial_court_surface' => ['nullable', 'string', 'max:100'],
+            'initial_court_price' => ['nullable', 'integer', 'min:10000'],
+        ], [
+            'image.max' => 'Ukuran file foto maksimal adalah 5MB.',
+            'image.image' => 'File harus berupa gambar.',
+            'image.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
         ]);
 
-        $facilitiesArray = ! empty($validated['facilities'])
-            ? array_values(array_filter(array_map('trim', explode(',', $validated['facilities']))))
-            : ['Toilet', 'Parkir'];
+        $facilitiesArray = [];
+        if (is_array($request->input('facilities'))) {
+            $facilitiesArray = array_values(array_filter(array_map('trim', $request->input('facilities'))));
+        } elseif (is_string($request->input('facilities')) && ! empty($request->input('facilities'))) {
+            $facilitiesArray = array_values(array_filter(array_map('trim', explode(',', $request->input('facilities')))));
+        }
 
-        $rulesArray = ! empty($validated['rules'])
-            ? array_values(array_filter(array_map('trim', explode("\n", $validated['rules']))))
-            : ['Gunakan sepatu olahraga yang sesuai', 'Dilarang merokok di area lapangan'];
+        if (empty($facilitiesArray)) {
+            $facilitiesArray = ['Toilet', 'Parkir'];
+        }
+
+        $rulesArray = [];
+        if (is_array($request->input('rules'))) {
+            $rulesArray = array_values(array_filter(array_map('trim', $request->input('rules'))));
+        } elseif (is_string($request->input('rules')) && ! empty($request->input('rules'))) {
+            $rulesArray = array_values(array_filter(array_map('trim', explode("\n", $request->input('rules')))));
+        }
+
+        if (empty($rulesArray)) {
+            $rulesArray = ['Wajib menggunakan sepatu olahraga', 'Dilarang merokok di area lapangan'];
+        }
 
         $slug = Str::slug($validated['name']);
         if (Venue::where('slug', $slug)->exists()) {
             $slug .= '-'.uniqid();
+        }
+
+        $imagePath = 'images/venue-'.$validated['sport'].'.jpg';
+        if ($request->hasFile('image')) {
+            $imagePath = $this->imageOptimizer->compressAndStore($request->file('image'), 'venues');
         }
 
         $venue = Venue::create([
@@ -112,28 +157,30 @@ class VenueController extends Controller
             'city' => $validated['city'],
             'area' => $validated['area'],
             'address' => $validated['address'],
+            'latitude' => $validated['latitude'] ?? null,
+            'longitude' => $validated['longitude'] ?? null,
             'open_hour' => $validated['open_hour'],
             'close_hour' => $validated['close_hour'],
             'description' => $validated['description'] ?? 'Venue olahraga berkualitas dengan fasilitas lengkap.',
             'facilities' => $facilitiesArray,
             'rules' => $rulesArray,
-            'image' => 'images/venue-'.$validated['sport'].'.jpg',
+            'image' => $imagePath,
             'is_active' => (bool) $validated['is_active'],
             'rating' => 4.8,
             'reviews_count' => 0,
         ]);
 
-        // Buat 1 lapangan default untuk venue baru
+        // Buat 1 lapangan awal
         Court::create([
             'venue_id' => $venue->id,
-            'name' => 'Lapangan 1',
-            'surface' => 'Vinyl',
+            'name' => ! empty($validated['initial_court_name']) ? $validated['initial_court_name'] : 'Lapangan 1',
+            'surface' => ! empty($validated['initial_court_surface']) ? $validated['initial_court_surface'] : 'Vinyl',
             'size' => 'Standar',
-            'price_per_hour' => 100000,
+            'price_per_hour' => ! empty($validated['initial_court_price']) ? (int) $validated['initial_court_price'] : 100000,
             'is_active' => true,
         ]);
 
-        return back()->with('success', "Venue {$venue->name} berhasil ditambahkan.");
+        return back()->with('success', "Venue {$venue->name} berhasil didaftarkan beserta lapangan utamanya.");
     }
 
     public function update(Request $request, Venue $venue): RedirectResponse
@@ -144,21 +191,42 @@ class VenueController extends Controller
             'city' => ['required', 'string', 'max:100'],
             'area' => ['required', 'string', 'max:100'],
             'address' => ['required', 'string', 'max:500'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'open_hour' => ['required', 'integer', 'min:0', 'max:23'],
             'close_hour' => ['required', 'integer', 'min:1', 'max:24'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'facilities' => ['nullable', 'string'],
-            'rules' => ['nullable', 'string'],
+            'facilities' => ['nullable'],
+            'rules' => ['nullable'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
             'is_active' => ['required', 'boolean'],
+        ], [
+            'image.max' => 'Ukuran file foto maksimal adalah 5MB.',
+            'image.image' => 'File harus berupa gambar.',
+            'image.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
         ]);
 
-        $facilitiesArray = ! empty($validated['facilities'])
-            ? array_values(array_filter(array_map('trim', explode(',', $validated['facilities']))))
-            : [];
+        $facilitiesArray = [];
+        if (is_array($request->input('facilities'))) {
+            $facilitiesArray = array_values(array_filter(array_map('trim', $request->input('facilities'))));
+        } elseif (is_string($request->input('facilities')) && ! empty($request->input('facilities'))) {
+            $facilitiesArray = array_values(array_filter(array_map('trim', explode(',', $request->input('facilities')))));
+        }
 
-        $rulesArray = ! empty($validated['rules'])
-            ? array_values(array_filter(array_map('trim', explode("\n", $validated['rules']))))
-            : [];
+        $rulesArray = [];
+        if (is_array($request->input('rules'))) {
+            $rulesArray = array_values(array_filter(array_map('trim', $request->input('rules'))));
+        } elseif (is_string($request->input('rules')) && ! empty($request->input('rules'))) {
+            $rulesArray = array_values(array_filter(array_map('trim', explode("\n", $request->input('rules')))));
+        }
+
+        $imagePath = $venue->image;
+        if ($request->hasFile('image')) {
+            if ($venue->image && str_starts_with($venue->image, 'venues/')) {
+                Storage::disk('public')->delete($venue->image);
+            }
+            $imagePath = $this->imageOptimizer->compressAndStore($request->file('image'), 'venues');
+        }
 
         $venue->update([
             'name' => $validated['name'],
@@ -166,22 +234,147 @@ class VenueController extends Controller
             'city' => $validated['city'],
             'area' => $validated['area'],
             'address' => $validated['address'],
+            'latitude' => $validated['latitude'] ?? $venue->latitude,
+            'longitude' => $validated['longitude'] ?? $venue->longitude,
             'open_hour' => $validated['open_hour'],
             'close_hour' => $validated['close_hour'],
             'description' => $validated['description'],
             'facilities' => $facilitiesArray,
             'rules' => $rulesArray,
+            'image' => $imagePath,
             'is_active' => (bool) $validated['is_active'],
         ]);
 
         return back()->with('success', "Pengaturan venue {$venue->name} berhasil diperbarui.");
     }
 
+    public function updateStatus(Request $request, Venue $venue): RedirectResponse
+    {
+        $validated = $request->validate([
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $venue->update(['is_active' => (bool) $validated['is_active']]);
+        $statusText = $venue->is_active ? 'diaktifkan' : 'dinonaktifkan (pemeliharaan)';
+
+        return back()->with('success', "Status operasional venue {$venue->name} berhasil {$statusText}.");
+    }
+
+    public function bulkAction(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['integer'],
+            'action' => ['required', 'string', 'in:activate,deactivate,delete'],
+        ]);
+
+        $venues = Venue::whereIn('id', $validated['ids'])->get();
+        $count = $venues->count();
+
+        if ($count === 0) {
+            return back()->with('error', 'Tidak ada venue yang dipilih.');
+        }
+
+        switch ($validated['action']) {
+            case 'activate':
+                Venue::whereIn('id', $validated['ids'])->update(['is_active' => true]);
+
+                return back()->with('success', "{$count} venue berhasil diaktifkan.");
+
+            case 'deactivate':
+                Venue::whereIn('id', $validated['ids'])->update(['is_active' => false]);
+
+                return back()->with('success', "{$count} venue berhasil dinonaktifkan.");
+
+            case 'delete':
+                foreach ($venues as $v) {
+                    if ($v->image && str_starts_with($v->image, 'venues/')) {
+                        Storage::disk('public')->delete($v->image);
+                    }
+                    $v->delete();
+                }
+
+                return back()->with('success', "{$count} venue berhasil dihapus.");
+        }
+
+        return back();
+    }
+
     public function destroy(Venue $venue): RedirectResponse
     {
         $name = $venue->name;
+        if ($venue->image && str_starts_with($venue->image, 'venues/')) {
+            Storage::disk('public')->delete($venue->image);
+        }
         $venue->delete();
 
         return back()->with('success', "Venue {$name} berhasil dihapus.");
+    }
+
+    /**
+     * Mengekstrak titik koordinat (latitude, longitude) dari link Google Maps atau string koordinat.
+     */
+    public function resolveLocation(Request $request): JsonResponse
+    {
+        $input = trim((string) $request->input('url', ''));
+        if (! $input) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silakan masukkan link Google Maps atau koordinat.',
+            ], 422);
+        }
+
+        // 1. Koordinat mentah "-7.2575, 112.7521"
+        if (preg_match('/^(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)$/', $input, $m)) {
+            return response()->json([
+                'success' => true,
+                'lat' => (float) $m[1],
+                'lng' => (float) $m[2],
+            ]);
+        }
+
+        // 2. Pattern koordinat langsung dalam URL (@lat,lng atau q=lat,lng atau query=lat,lng atau !3dlat!4dlng)
+        if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $input, $m) ||
+            preg_match('/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/', $input, $m) ||
+            preg_match('/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/', $input, $m) ||
+            preg_match('/\/\/(-?\d+\.\d+),(-?\d+\.\d+)/', $input, $m) ||
+            preg_match('/(-?\d{1,2}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/', $input, $m)) {
+            return response()->json([
+                'success' => true,
+                'lat' => (float) $m[1],
+                'lng' => (float) $m[2],
+            ]);
+        }
+
+        // 3. Resolusi Shortlink Google Maps (maps.app.goo.gl)
+        if (filter_var($input, FILTER_VALIDATE_URL)) {
+            try {
+                $response = Http::withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
+                    ->withoutRedirecting()
+                    ->timeout(4)
+                    ->get($input);
+
+                $targetUrl = $response->header('Location') ?: $input;
+
+                if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $targetUrl, $m) ||
+                    preg_match('/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/', $targetUrl, $m) ||
+                    preg_match('/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/', $targetUrl, $m) ||
+                    preg_match('/(-?\d{1,2}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/', $targetUrl, $m)) {
+                    return response()->json([
+                        'success' => true,
+                        'lat' => (float) $m[1],
+                        'lng' => (float) $m[2],
+                        'resolved_url' => $targetUrl,
+                    ]);
+                }
+            } catch (\Throwable) {
+                // Silently fallback jika network request timeout
+            }
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Koordinat tidak ditemukan pada link tersebut. Pastikan link Google Maps valid atau salin angka koordinat langsung.',
+        ], 404);
     }
 }

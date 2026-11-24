@@ -4,6 +4,7 @@
         @include('partials.head')
         <title>@yield('title', 'Admin') - {{ config('app.name', 'VenYou') }}</title>
         <link rel="icon" type="image/jpeg" href="{{ asset('images/venyou-logo.jpg') }}">
+        @stack('styles')
     </head>
     <body class="min-h-screen bg-canvas font-sans text-ink antialiased">
         <a href="#main" class="sr-only z-50 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-brand-ink focus:not-sr-only focus:fixed focus:left-4 focus:top-4">

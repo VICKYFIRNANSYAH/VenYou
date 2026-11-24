@@ -19,6 +19,12 @@
     </form>
 
     <div class="ml-auto flex items-center gap-1.5">
+        <a href="{{ route('venues.index') }}" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-semibold text-ink hover:border-brand hover:text-brand transition-colors" title="Buka Katalog Publik VenYou di Tab Baru">
+            <x-icon name="layers" class="h-3.5 w-3.5 text-brand" />
+            <span>Katalog Publik</span>
+            <x-icon name="external" class="h-3 w-3 text-muted" />
+        </a>
+
         <x-theme-toggle />
 
         {{-- Notifikasi --}}

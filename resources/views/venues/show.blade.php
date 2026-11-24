@@ -14,6 +14,21 @@
     @endphp
 
     <div class="space-y-10 pb-20">
+        @auth
+            @if (auth()->user()->role === 'admin')
+                <div class="flex items-center justify-between rounded-xl border border-brand/30 bg-brand/5 px-4 py-2.5 text-xs shadow-xs">
+                    <div class="flex items-center gap-2 text-ink">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-brand-ink text-[10px] font-bold">A</span>
+                        <span>Mode Admin: Anda sedang melihat pratinjau publik venue <strong>{{ $venue->name }}</strong>.</span>
+                    </div>
+                    <a href="{{ route('admin.venues.index') }}" class="btn btn-secondary btn-sm !py-1 text-xs inline-flex items-center gap-1">
+                        <x-icon name="edit" class="h-3.5 w-3.5" />
+                        <span>Kelola di Admin</span>
+                    </a>
+                </div>
+            @endif
+        @endauth
+
         {{-- Breadcrumb --}}
         <nav class="flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Breadcrumb">
             <a href="{{ url('/') }}" class="hover:text-brand">Beranda</a>
@@ -169,6 +184,9 @@
                     <h2 id="lokasi" class="font-display text-xl font-extrabold tracking-tight text-ink">Lokasi</h2>
                     <p class="flex items-start gap-2 text-sm text-muted"><x-icon name="pin" class="mt-0.5 h-4 w-4 shrink-0 text-brand" /> {{ $venue->address }}</p>
                     <p class="flex items-center gap-2 text-sm text-muted"><x-icon name="clock" class="h-4 w-4 shrink-0 text-brand" /> Buka setiap hari {{ $venue->open_hours_label }}</p>
+                    @if ($venue->latitude && $venue->longitude)
+                        <p class="flex items-center gap-2 text-xs text-muted"><x-icon name="compass" class="h-4 w-4 shrink-0 text-brand" /> Titik Koordinat: {{ number_format($venue->latitude, 6) }}, {{ number_format($venue->longitude, 6) }}</p>
+                    @endif
                     <a href="{{ $venue->gmaps_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
                         Buka di Google Maps <x-icon name="external" class="h-3.5 w-3.5" />
                     </a>
@@ -190,7 +208,7 @@
                 <div>
                     <h3 class="text-sm font-bold text-ink">Fasilitas</h3>
                     <ul class="mt-2.5 flex flex-wrap gap-2">
-                        @foreach ($venue->facilities as $facility)
+                        @foreach (($venue->facilities ?? []) as $facility)
                             <li class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs font-medium text-ink">
                                 <x-icon name="check-circle" class="h-3.5 w-3.5 text-success" /> {{ $facility }}
                             </li>
@@ -203,7 +221,7 @@
                 <h2 class="font-display text-xl font-extrabold tracking-tight text-ink">Aturan venue</h2>
                 @if (! empty($venue->rules))
                     <ol class="mt-3 space-y-2.5 text-sm text-muted">
-                        @foreach ($venue->rules as $i => $rule)
+                        @foreach (($venue->rules ?? []) as $i => $rule)
                             <li class="flex gap-3">
                                 <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-soft text-[11px] font-bold text-brand">{{ $i + 1 }}</span>
                                 <span class="leading-relaxed">{{ $rule }}</span>

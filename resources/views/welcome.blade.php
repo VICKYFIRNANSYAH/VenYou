@@ -337,80 +337,27 @@
         </div>
     </section>
 
-    {{-- Section: FAQ / Tanya Jawab Nyata --}}
-    <section id="faq" class="mt-20 pt-6">
-        <div class="text-center max-w-2xl mx-auto space-y-2 reveal-on-scroll">
-            <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-ink tracking-tight">
-                Pertanyaan yang Sering Diajukan
-            </h2>
-            <p class="text-sm text-muted">
-                Hal-hal penting yang biasa ditanyakan pemain sebelum menyewa lapangan di VenYou.
-            </p>
-        </div>
-
-        <div class="mt-10 max-w-3xl mx-auto space-y-3">
-            {{-- FAQ 1 --}}
-            <details class="group rounded-2xl bg-surface border border-line p-5 shadow-soft cursor-pointer transition-colors hover:border-brand/40 reveal-on-scroll" open>
-                <summary class="flex items-center justify-between font-display font-bold text-sm text-ink list-none">
-                    <span>Apakah jadwal yang tertera di website benar-benar akurat?</span>
-                    <span class="transition group-open:rotate-180 text-muted">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </span>
-                </summary>
-                <p class="mt-3 text-xs text-muted leading-relaxed">
-                    Ya, akurat 100%. Kalender VenYou terhubung langsung dengan sistem reservasi pengelola lapangan secara real-time. Begitu Anda melakukan pembayaran, jam tersebut langsung terkunci sehingga tidak bisa dibooking oleh orang lain.
+    {{-- Teaser FAQ / Pusat Bantuan --}}
+    <section class="mt-20 reveal-on-scroll">
+        <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8 shadow-soft flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-1.5 text-center md:text-left">
+                <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-0.5 text-xs font-bold text-brand">
+                    Pusat Bantuan
+                </span>
+                <h2 class="text-xl sm:text-2xl font-bold font-display text-ink tracking-tight">
+                    Punya Pertanyaan Seputar Sewa Lapangan?
+                </h2>
+                <p class="text-xs sm:text-sm text-muted max-w-xl">
+                    Pelajari metode pembayaran QRIS, sistem penguncian slot anti-bentrok, hingga ketentuan reschedule di halaman Tanya Jawab kami.
                 </p>
-            </details>
-
-            {{-- FAQ 2 --}}
-            <details class="group rounded-2xl bg-surface border border-line p-5 shadow-soft cursor-pointer transition-colors hover:border-brand/40 reveal-on-scroll" style="transition-delay: 100ms;">
-                <summary class="flex items-center justify-between font-display font-bold text-sm text-ink list-none">
-                    <span>Bagaimana jika lapangan outdoor terkena hujan lebat?</span>
-                    <span class="transition group-open:rotate-180 text-muted">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </span>
-                </summary>
-                <p class="mt-3 text-xs text-muted leading-relaxed">
-                    Untuk venue outdoor (seperti mini soccer atau lapangan semen), mitra venue VenYou memiliki kebijakan reschedule (penjadwalan ulang) tanpa potongan biaya jika pertandingan tertunda akibat cuaca ekstrem.
-                </p>
-            </details>
-
-            {{-- FAQ 3 --}}
-            <details class="group rounded-2xl bg-surface border border-line p-5 shadow-soft cursor-pointer transition-colors hover:border-brand/40 reveal-on-scroll" style="transition-delay: 200ms;">
-                <summary class="flex items-center justify-between font-display font-bold text-sm text-ink list-none">
-                    <span>Berapa menit sebelum waktu main saya harus tiba di venue?</span>
-                    <span class="transition group-open:rotate-180 text-muted">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </span>
-                </summary>
-                <p class="mt-3 text-xs text-muted leading-relaxed">
-                    Kami menyarankan Anda dan tim tiba 15 menit sebelum kickoff untuk melakukan check-in e-tiket, ganti pakaian/sepatu, dan pemanasan agar waktu sewa lapangan Anda termanfaatkan penuh.
-                </p>
-            </details>
-
-            {{-- FAQ 4 --}}
-            <details class="group rounded-2xl bg-surface border border-line p-5 shadow-soft cursor-pointer transition-colors hover:border-brand/40 reveal-on-scroll" style="transition-delay: 300ms;">
-                <summary class="flex items-center justify-between font-display font-bold text-sm text-ink list-none">
-                    <span>Saya pemilik lapangan olahraga, bagaimana cara bergabung jadi mitra?</span>
-                    <span class="transition group-open:rotate-180 text-muted">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </span>
-                </summary>
-                <p class="mt-3 text-xs text-muted leading-relaxed">
-                    Sangat mudah! Anda cukup menekan tombol "Daftar Jadi Mitra Venue" di bawah, atau langsung menghubungi tim kemitraan kami melalui WhatsApp untuk setup jadwal lapangan secara gratis.
-                </p>
-            </details>
+            </div>
+            <a href="{{ Route::has('faq.index') ? route('faq.index') : url('/faq') }}"
+               class="btn btn-secondary rounded-full px-6 py-2.5 shrink-0 text-xs sm:text-sm font-semibold hover:border-brand/40 shadow-xs flex items-center gap-2">
+                <span>Buka Halaman FAQ</span>
+                <span>&rarr;</span>
+            </a>
         </div>
     </section>
-
     {{-- Section: Mitra Venue (Tone Profesional & Solutif) --}}
     <section id="gabung-mitra" class="mt-20 reveal-on-scroll reveal-scale">
         <div class="rounded-3xl bg-brand-950 border border-white/10 p-8 sm:p-12 text-white shadow-float relative overflow-hidden">

@@ -42,6 +42,32 @@ document.addEventListener('click', (event) => {
     });
 });
 
+// Dropdown hover untuk elemen [data-dropdown][data-hover] pada perangkat berkursor
+let hoverDropdownTimeout = null;
+
+document.addEventListener('mouseover', (event) => {
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    const details = event.target.closest('details[data-dropdown][data-hover]');
+    if (details) {
+        clearTimeout(hoverDropdownTimeout);
+        details.setAttribute('open', '');
+    }
+});
+
+document.addEventListener('mouseout', (event) => {
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    const details = event.target.closest('details[data-dropdown][data-hover]');
+    if (details) {
+        const related = event.relatedTarget;
+        if (!related || !details.contains(related)) {
+            clearTimeout(hoverDropdownTimeout);
+            hoverDropdownTimeout = setTimeout(() => {
+                details.removeAttribute('open');
+            }, 150);
+        }
+    }
+});
+
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
         closeDrawer();
