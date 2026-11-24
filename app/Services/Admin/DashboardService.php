@@ -2,7 +2,10 @@
 
 namespace App\Services\Admin;
 
+use App\Models\ActivityLog;
+use App\Models\Venue;
 use App\Support\Demo\DemoData;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -37,11 +40,11 @@ class DashboardService
             'kpis' => $this->kpis($range),
             'revenue' => $this->revenueSeries($range),
             'statusBreakdown' => $this->statusBreakdown(),
-            'occupancy' => [],
-            'peakHours' => [],
-            'pendingPayments' => [],
+            'occupancy' => $this->occupancy(),
+            'peakHours' => $this->peakHours(),
+            'pendingPayments' => $this->pendingPayments(),
             'recentBookings' => $this->recentBookings(),
-            'activities' => [],
+            'activities' => $this->recentActivities(),
         ];
     }
 
@@ -178,6 +181,91 @@ class DashboardService
             'time' => isset($b->start_time) ? substr($b->start_time, 0, 5).' – '.substr((string) $b->end_time, 0, 5) : '',
             'total' => (float) ($b->total_amount ?? 0),
             'status' => $b->status ?? 'pending',
+        ])->all();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function pendingPayments(): array
+    {
+        if (! Schema::hasTable('bookings')) {
+            return [];
+        }
+
+        return DB::table('bookings')
+            ->where('status', 'pending')
+            ->latest('id')
+            ->limit(5)
+            ->get()
+            ->map(fn ($b) => [
+                'code' => $b->code,
+                'customer' => $b->customer_name,
+                'amount' => (int) $b->total_amount,
+                'method' => 'Payment Gateway',
+                'ago' => Carbon::parse($b->created_at)->diffForHumans(),
+            ])->all();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function recentActivities(): array
+    {
+        if (! Schema::hasTable('activity_logs')) {
+            return [];
+        }
+
+        return ActivityLog::latest('id')
+            ->limit(6)
+            ->get()
+            ->map(fn ($a) => [
+                'actor' => $a->actor_name,
+                'action' => $a->action,
+                'target' => $a->target,
+                'tone' => $a->tone,
+                'time' => Carbon::parse($a->created_at)->diffForHumans(),
+                'icon' => $a->icon,
+            ])->all();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function peakHours(): array
+    {
+        if (! Schema::hasTable('bookings')) {
+            return [];
+        }
+
+        $rows = DB::table('bookings')
+            ->whereIn('status', ['confirmed', 'checked', 'completed'])
+            ->selectRaw("strftime('%H', start_time) as hour, COUNT(*) as total")
+            ->groupBy('hour')
+            ->pluck('total', 'hour');
+
+        $hours = ['16', '17', '18', '19', '20', '21', '22', '23'];
+        $max = $rows->max() ?: 1;
+
+        return array_map(fn ($h) => [
+            'hour' => $h,
+            'value' => (int) round((($rows[$h] ?? 0) / $max) * 100),
+        ], $hours);
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function occupancy(): array
+    {
+        if (! Schema::hasTable('venues')) {
+            return [];
+        }
+
+        return Venue::where('is_active', true)->limit(5)->get()->map(fn ($v) => [
+            'name' => $v->name,
+            'sport' => $v->sport,
+            'value' => 75,
         ])->all();
     }
 }

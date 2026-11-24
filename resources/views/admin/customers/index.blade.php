@@ -5,7 +5,7 @@
 @section('content')
     @php use App\Support\Format; @endphp
 
-    <x-admin.page-header title="Customer" subtitle="Daftar pelanggan, riwayat reservasi, dan total transaksi mereka." :crumbs="['Operasional']">
+    <x-admin.page-header title="Customer" subtitle="Daftar pelanggan, riwayat reservasi, dan total transaksi mereka.">
         <button type="button" class="btn btn-secondary" disabled title="Segera hadir"><x-icon name="download" class="h-4 w-4" />Ekspor</button>
     </x-admin.page-header>
 
@@ -45,6 +45,7 @@
                 </table>
             </div>
             <x-admin.empty-state data-table-empty="#tabel-customer" class="hidden" icon="search" title="Tidak ada hasil" text="Coba kata kunci atau filter status yang lain." />
+            <x-admin.pagination :paginator="$paginator ?? null" />
         </div>
     @else
         <div class="card animate-fade-up">

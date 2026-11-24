@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\SlotUnavailableException;
+use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\Court;
 use App\Models\Venue;
@@ -220,7 +221,61 @@ class BookingService
             'cancelled_at' => now(),
         ]);
 
+        ActivityLog::log('membatalkan reservasi', $booking->code, 'danger', 'x');
+
         return true;
+    }
+
+    /** Check-in pesanan saat pemesan tiba di venue. */
+    public function checkIn(Booking $booking): bool
+    {
+        if ($booking->status === Booking::STATUS_CHECKED) {
+            return true;
+        }
+
+        if ($booking->status !== Booking::STATUS_CONFIRMED) {
+            return false;
+        }
+
+        $booking->update([
+            'status' => Booking::STATUS_CHECKED,
+        ]);
+
+        ActivityLog::log('melakukan check-in via QR', $booking->code, 'brand', 'qr');
+
+        return true;
+    }
+
+    /** Tandai pesanan telah selesai digunakan. */
+    public function complete(Booking $booking): bool
+    {
+        if (in_array($booking->status, [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED], true)) {
+            $booking->update([
+                'status' => Booking::STATUS_COMPLETED,
+            ]);
+
+            ActivityLog::log('menandai reservasi selesai', $booking->code, 'success', 'check-circle');
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /** Konfirmasi pesanan (misal pembayaran sukses via payment gateway). */
+    public function confirm(Booking $booking): bool
+    {
+        if ($booking->status === Booking::STATUS_PENDING && ! $booking->isExpired()) {
+            $booking->update([
+                'status' => Booking::STATUS_CONFIRMED,
+            ]);
+
+            ActivityLog::log('mengonfirmasi pembayaran lunas', $booking->code, 'success', 'check-circle');
+
+            return true;
+        }
+
+        return false;
     }
 
     private function generateCode(): string

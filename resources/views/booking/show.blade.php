@@ -48,7 +48,30 @@
                         <div class="bg-success/10 px-6 py-5">
                             <x-admin.status :value="$status" />
                             <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Pesanan terkonfirmasi</h1>
-                            <p class="mt-1 text-sm text-muted">Tunjukkan kode booking ini kepada penjaga venue saat tiba.</p>
+                            <p class="mt-1 text-sm text-muted">Tunjukkan QR Code atau kode booking ini kepada penjaga venue saat tiba untuk Check-in.</p>
+                        </div>
+                        <div class="p-6 flex flex-col sm:flex-row items-center gap-6 border-t border-line bg-canvas/30">
+                            <div class="bg-white p-3 rounded-2xl shadow-sm border border-line flex flex-col items-center">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ urlencode($booking->code) }}" 
+                                     alt="QR Code Tiket {{ $booking->code }}" 
+                                     class="h-36 w-36 object-contain"
+                                     loading="lazy">
+                                <span class="text-[10px] text-muted font-mono mt-1 font-semibold">{{ $booking->code }}</span>
+                            </div>
+                            <div class="space-y-1.5 text-center sm:text-left flex-1">
+                                <span class="badge badge-success text-xs font-semibold inline-flex items-center gap-1">
+                                    <x-icon name="check-circle" class="h-3.5 w-3.5" /> Pembayaran Lunas (Gateway)
+                                </span>
+                                <h3 class="text-sm font-bold text-ink">E-Tiket Masuk Venue</h3>
+                                <p class="text-xs text-muted leading-relaxed">
+                                    Petugas venue akan memindai QR Code ini untuk verifikasi kehadiran dan akses langsung ke lapangan.
+                                </p>
+                                @if ($status === 'checked')
+                                    <div class="mt-2 inline-flex items-center gap-1.5 text-xs text-success font-semibold bg-success/10 px-2.5 py-1 rounded-lg">
+                                        <x-icon name="check-circle" class="h-4 w-4" /> Sudah Check-in di Venue
+                                    </div>
+                                @endif
+                            </div>
                         </div>
                     @else
                         <div class="bg-danger/10 px-6 py-5">
