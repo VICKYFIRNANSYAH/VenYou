@@ -101,7 +101,7 @@
                                 required>
                             <option value="">Pilih topik kebutuhan Anda...</option>
                             <option value="booking" @selected(old('topic') === 'booking')>Pertanyaan Booking &amp; Slot Jam</option>
-                            <option value="payment" @selected(old('topic') === 'payment')>Kendala Pembayaran / Bukti QRIS</option>
+                            <option value="payment" @selected(old('topic') === 'payment')>Kendala Pembayaran / Transaksi</option>
                             <option value="partnership" @selected(old('topic') === 'partnership')>Kemitraan Pemilik Venue Olahraga</option>
                             <option value="general" @selected(old('topic', 'general') === 'general')>Pertanyaan Umum / Saran Fitur</option>
                         </select>
@@ -214,7 +214,7 @@
                     <div class="space-y-1 text-xs">
                         <p class="font-bold text-ink">Pertanyaan Umum?</p>
                         <p class="text-muted leading-relaxed">
-                            Cek ringkasan jawaban terkait akurasi jadwal, sistem QRIS, dan kebijakan hujan di
+                            Cek ringkasan jawaban terkait akurasi jadwal, sistem pembayaran, dan kebijakan hujan di
                             <a href="{{ url('/#faq') }}" class="text-brand font-semibold hover:underline">FAQ Beranda &rarr;</a>
                         </p>
                     </div>
