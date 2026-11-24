@@ -71,7 +71,7 @@
                         <span class="block font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
                             Ven<span class="text-brand-accent">You</span>
                         </span>
-                        <h1 class="mt-2 font-display text-xs font-bold uppercase tracking-widest text-brand-accent/80 sm:text-sm">
+                        <h1 class="mt-2 font-display text-xs font-bold uppercase tracking-widest text-white sm:text-sm">
                             VENUE FOR YOU
                         </h1>
                     </div>
