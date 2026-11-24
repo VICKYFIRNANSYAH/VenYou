@@ -1,0 +1,277 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Booking;
+use App\Models\Payment;
+use App\Models\Venue;
+use App\Services\BookingService;
+use Database\Seeders\VenueSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\URL;
+use Tests\TestCase;
+
+/**
+ * Integrasi VINSIA PAY (gateway Snap gaya Midtrans). Semua panggilan HTTP ke gateway dipalsukan (Http::fake).
+ */
+class PaymentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private const GATEWAY = 'pay.vinsia.web.id/snap/v1/transactions';
+
+    private Booking $booking;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config([
+            'vinsiapay.base_url' => 'https://pay.vinsia.web.id',
+            'vinsiapay.server_key' => 'SB-SERVER-KEY',
+            'vinsiapay.client_key' => 'SB-CLIENT-KEY',
+            'vinsiapay.client_secret' => 'SB-CLIENT-SECRET',
+        ]);
+
+        $this->seed(VenueSeeder::class);
+        $court = Venue::where('slug', 'arena-futsal-pro-surabaya')->first()->courts->first();
+
+        $this->booking = app(BookingService::class)->createBooking(
+            $court,
+            now()->addDay(),
+            19,
+            2,
+            ['name' => 'Andi Pratama', 'phone' => '081234567890', 'email' => 'andi@example.test'],
+        );
+    }
+
+    private function createUrl(): string
+    {
+        return URL::signedRoute('payment.create', ['booking' => $this->booking->code]);
+    }
+
+    public function test_transaction_is_created_with_basic_auth_and_returns_snap_token(): void
+    {
+        Http::fake([self::GATEWAY => Http::response(['token' => 'SNAP-TOKEN-1', 'redirect_url' => 'https://pay.vinsia.web.id/snap/checkout/SNAP-TOKEN-1'], 201)]);
+
+        $this->postJson($this->createUrl())
+            ->assertOk()
+            ->assertJson(['token' => 'SNAP-TOKEN-1', 'client_key' => 'SB-CLIENT-KEY']);
+
+        Http::assertSent(function (Request $request) {
+            return $request->url() === 'https://pay.vinsia.web.id/snap/v1/transactions'
+                // Gateway menuntut Basic Auth (Server Key sebagai username, password kosong) — bukan Bearer.
+                && $request->hasHeader('Authorization', 'Basic '.base64_encode('SB-SERVER-KEY:'))
+                && $request['transaction_details']['gross_amount'] === 240000
+                && $request['customer_details']['email'] === 'andi@example.test';
+        });
+
+        $this->assertDatabaseHas('payments', ['booking_id' => $this->booking->id, 'snap_token' => 'SNAP-TOKEN-1', 'status' => 'pending', 'amount' => 240000]);
+    }
+
+    public function test_bearer_authorization_is_never_sent(): void
+    {
+        Http::fake([self::GATEWAY => Http::response(['token' => 'T'], 201)]);
+
+        $this->postJson($this->createUrl())->assertOk();
+
+        Http::assertSent(fn (Request $request) => ! str_starts_with($request->header('Authorization')[0] ?? '', 'Bearer'));
+    }
+
+    public function test_existing_pending_payment_is_reused_without_calling_the_gateway_again(): void
+    {
+        Http::fake([self::GATEWAY => Http::response(['token' => 'SNAP-TOKEN-1'], 201)]);
+
+        $this->postJson($this->createUrl())->assertOk();
+        $this->postJson($this->createUrl())->assertOk()->assertJson(['token' => 'SNAP-TOKEN-1']);
+
+        Http::assertSentCount(1);
+        $this->assertSame(1, Payment::count());
+    }
+
+    public function test_rejected_credentials_return_a_friendly_error_without_leaking_secrets(): void
+    {
+        Http::fake([self::GATEWAY => Http::response(['message' => 'Unauthorized client application.'], 401)]);
+
+        $response = $this->postJson($this->createUrl())->assertStatus(502)->assertJsonStructure(['message']);
+
+        $this->assertStringNotContainsString('SB-SERVER-KEY', $response->getContent());
+        $this->assertSame(0, Payment::count());
+    }
+
+    public function test_missing_configuration_returns_503_instead_of_a_server_error(): void
+    {
+        config(['vinsiapay.server_key' => null, 'vinsiapay.client_key' => null]);
+        Http::fake();
+
+        $this->postJson($this->createUrl())
+            ->assertStatus(503)
+            ->assertJsonPath('message', 'Pembayaran online belum dikonfigurasi. Hubungi pengelola.');
+
+        Http::assertNothingSent();
+    }
+
+    public function test_expired_or_non_pending_bookings_cannot_start_payment(): void
+    {
+        Http::fake();
+
+        $this->booking->update(['expires_at' => now()->subMinute()]);
+        $this->postJson($this->createUrl())->assertStatus(422);
+
+        $this->booking->update(['expires_at' => now()->addMinutes(10), 'status' => Booking::STATUS_CANCELLED]);
+        $this->postJson($this->createUrl())->assertStatus(422);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_payment_endpoint_requires_a_signed_url(): void
+    {
+        $this->postJson('/payment/'.$this->booking->code.'/create')->assertForbidden();
+    }
+
+    /** @return array<string, mixed> */
+    private function webhookPayload(string $status = 'settlement'): array
+    {
+        return [
+            'event' => 'payment.updated',
+            'order_id' => 'VY-ORDER-1',
+            'transaction_id' => 'VPAY-TX-1',
+            'transaction_status' => $status,
+            'status_code' => '200',
+            'gross_amount' => '240000.00',
+            'payment_type' => 'bca_va',
+        ];
+    }
+
+    private function pendingPayment(): Payment
+    {
+        return Payment::create([
+            'booking_id' => $this->booking->id,
+            'order_id' => 'VY-ORDER-1',
+            'snap_token' => 'T',
+            'amount' => 240000,
+            'status' => Payment::STATUS_PENDING,
+        ]);
+    }
+
+    /**
+     * Kirim webhook seperti VINSIA Pay: JSON mentah + header bertanda tangan.
+     *
+     * @param  array<string, mixed>  $payload
+     * @param  array<string, string>  $headers
+     */
+    private function sendWebhook(array $payload, array $headers = [], ?string $secret = 'SB-CLIENT-SECRET', ?int $timestamp = null)
+    {
+        $body = json_encode($payload);
+        $timestamp ??= time();
+
+        $defaults = [
+            'X-Vinsia-Pay-Timestamp' => (string) $timestamp,
+            'X-Vinsia-Pay-Signature-V2' => hash_hmac('sha256', $timestamp.'.'.$body, (string) $secret),
+            'X-Vinsia-Pay-Delivery' => 'DELIVERY-'.uniqid(),
+            'Content-Type' => 'application/json',
+        ];
+
+        return $this->call('POST', '/payment/webhook', [], [], [], $this->transformHeadersToServerVars(array_merge($defaults, $headers)), $body);
+    }
+
+    public function test_webhook_with_valid_v2_signature_confirms_the_booking(): void
+    {
+        $this->pendingPayment();
+
+        $this->sendWebhook($this->webhookPayload())->assertOk();
+
+        $this->assertSame('confirmed', $this->booking->fresh()->status);
+        $this->assertDatabaseHas('payments', ['order_id' => 'VY-ORDER-1', 'status' => 'paid', 'payment_type' => 'bca_va']);
+    }
+
+    public function test_webhook_signed_with_the_server_key_instead_of_client_secret_is_rejected(): void
+    {
+        $this->pendingPayment();
+
+        $this->sendWebhook($this->webhookPayload(), [], 'SB-SERVER-KEY')->assertForbidden();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
+    }
+
+    public function test_webhook_with_tampered_body_is_rejected(): void
+    {
+        $this->pendingPayment();
+        $payload = $this->webhookPayload();
+        $timestamp = time();
+        $signature = hash_hmac('sha256', $timestamp.'.'.json_encode($payload), 'SB-CLIENT-SECRET');
+
+        $payload['transaction_status'] = 'settlement';
+        $payload['gross_amount'] = '1.00'; // isi diubah setelah ditandatangani
+
+        $this->sendWebhook($payload, ['X-Vinsia-Pay-Signature-V2' => $signature], 'SB-CLIENT-SECRET', $timestamp)->assertForbidden();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
+    }
+
+    public function test_webhook_with_stale_timestamp_is_rejected_to_prevent_replay(): void
+    {
+        $this->pendingPayment();
+
+        $this->sendWebhook($this->webhookPayload(), [], 'SB-CLIENT-SECRET', time() - 600)->assertForbidden();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
+    }
+
+    public function test_webhook_accepts_the_legacy_body_only_signature_when_v2_is_absent(): void
+    {
+        $this->pendingPayment();
+        $body = json_encode($this->webhookPayload());
+
+        $this->call('POST', '/payment/webhook', [], [], [], $this->transformHeadersToServerVars([
+            'X-Vinsia-Pay-Signature' => hash_hmac('sha256', $body, 'SB-CLIENT-SECRET'),
+            'Content-Type' => 'application/json',
+        ]), $body)->assertOk();
+
+        $this->assertSame('confirmed', $this->booking->fresh()->status);
+    }
+
+    public function test_webhook_without_signature_headers_or_without_client_secret_is_rejected(): void
+    {
+        $this->pendingPayment();
+
+        $this->postJson('/payment/webhook', $this->webhookPayload())->assertForbidden();
+
+        config(['vinsiapay.client_secret' => null]);
+        $this->sendWebhook($this->webhookPayload(), [], '')->assertForbidden();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
+    }
+
+    public function test_duplicate_delivery_is_acknowledged_without_reprocessing(): void
+    {
+        $this->pendingPayment();
+
+        $this->sendWebhook($this->webhookPayload(), ['X-Vinsia-Pay-Delivery' => 'SAME-ID'])->assertOk()->assertJson(['status' => 'ok']);
+        Booking::whereKey($this->booking->id)->update(['status' => Booking::STATUS_PENDING]); // simulasikan perubahan di antara dua kiriman
+
+        $this->sendWebhook($this->webhookPayload(), ['X-Vinsia-Pay-Delivery' => 'SAME-ID'])->assertOk()->assertJson(['status' => 'duplicate']);
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
+    }
+
+    public function test_pending_status_and_other_events_do_not_confirm_the_booking(): void
+    {
+        $this->pendingPayment();
+
+        $this->sendWebhook($this->webhookPayload('pending'))->assertOk();
+        $this->assertSame('pending', $this->booking->fresh()->status);
+
+        $this->sendWebhook(['event' => 'payment.refunded'] + $this->webhookPayload())->assertOk();
+        $this->assertSame('pending', $this->booking->fresh()->status);
+    }
+
+    public function test_unknown_order_still_returns_200_so_the_gateway_does_not_retry(): void
+    {
+        $payload = ['order_id' => 'TIDAK-ADA'] + $this->webhookPayload();
+
+        $this->sendWebhook($payload)->assertOk();
+    }
+}

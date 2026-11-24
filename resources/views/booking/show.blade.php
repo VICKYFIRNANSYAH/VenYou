@@ -37,10 +37,11 @@
                                 <span class="font-display text-2xl font-bold text-ink tabular" data-countdown="{{ $booking->expires_at->toIso8601String() }}">--:--</span>
                             </div>
 
-                            <div class="rounded-xl border border-dashed border-line p-4">
+                            <div class="rounded-xl border border-line p-4">
                                 <p class="text-sm font-semibold text-ink">Metode pembayaran</p>
-                                <p class="mt-1 text-xs leading-relaxed text-muted">Pembayaran online (QRIS &amp; transfer bank) sedang disiapkan oleh modul Pembayaran. Sementara itu pesananmu sudah tercatat dan slot aman ditahan sampai batas waktu di atas.</p>
-                                <button type="button" class="btn btn-primary mt-3 w-full" disabled>Bayar Sekarang (segera hadir)</button>
+                                <p class="mt-1 text-xs leading-relaxed text-muted">Bayar online via QRIS,Virtual Account, atau e-wallet melalui VINSIA Pay (sandbox). Setelah pembayaran berhasil, status pesanan otomatis terkonfirmasi.</p>
+                                <button type="button" id="pay-button" class="btn btn-primary mt-3 w-full">Bayar Sekarang</button>
+                                <p id="pay-error" class="mt-2 hidden text-xs text-danger"></p>
                             </div>
                         </div>
                     @elseif ($status === 'confirmed' || $status === 'checked' || $status === 'completed')
@@ -126,3 +127,59 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+@if ($isPending)
+<script src="{{ config('vinsiapay.snap_js') }}"
+        data-client-key="{{ config('vinsiapay.client_key') }}"></script>
+<script>
+(function () {
+    const btn = document.getElementById('pay-button');
+    const err = document.getElementById('pay-error');
+    if (!btn) return;
+
+    function showError(msg) {
+        if (!err) return;
+        err.textContent = msg;
+        err.classList.remove('hidden');
+    }
+
+    btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        btn.textContent = 'Menyiapkan pembayaran…';
+        err && err.classList.add('hidden');
+        try {
+            const res = await fetch(@json(URL::signedRoute('payment.create', ['booking' => $booking->code])), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    'Accept': 'application/json',
+                },
+            });
+            const data = await res.json();
+            if (!res.ok || !data.token) throw new Error(data.message || 'Gagal membuat transaksi.');
+
+            window.snap.pay(data.token, {
+                onSuccess: function (result) {
+                    window.location.reload();
+                },
+                onPending: function (result) {
+                    window.location.reload();
+                },
+                onError: function (result) {
+                    showError('Pembayaran gagal. Silakan coba lagi.');
+                },
+                onClose: function () {},
+            });
+        } catch (e) {
+            showError(e.message || 'Terjadi kesalahan. Silakan coba lagi.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Bayar Sekarang';
+        }
+    });
+})();
+</script>
+@endif
+@endpush

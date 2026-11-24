@@ -1,9 +1,12 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\UserBookingsController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\VenueCatalogController;
 use App\Models\Venue;
@@ -54,8 +57,8 @@ Route::view('/faq', 'faq')->name('faq.index');
 // Profil pengguna
 Route::middleware('auth')->group(function () {
     Route::get('/profil', fn () => view('profile.edit'))->name('profile.edit');
-    Route::put('/profil', [\App\Http\Controllers\Auth\ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/pesanan', [\App\Http\Controllers\Auth\UserBookingsController::class, 'index'])->name('bookings.index');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/pesanan', [UserBookingsController::class, 'index'])->name('bookings.index');
 });
 
 // Pemesanan (pemesan tamu tidak perlu login; halaman status memakai signed URL)
@@ -65,6 +68,15 @@ Route::get('/booking/{booking:code}', [BookingController::class, 'show'])->middl
 Route::post('/booking/{booking:code}/cancel', [BookingController::class, 'cancel'])->middleware('signed')->name('booking.cancel');
 Route::get('/cek-pesanan', [BookingController::class, 'lookup'])->name('booking.lookup');
 Route::post('/cek-pesanan', [BookingController::class, 'find'])->middleware('throttle:10,1')->name('booking.find');
+
+// Pembayaran via VINSIA PAY (route bertanda tangan, dipanggil dari halaman status booking)
+Route::post('/payment/{booking:code}/create', [PaymentController::class, 'create'])
+    ->middleware('signed')->name('payment.create');
+Route::get('/payment/{booking:code}/status', [PaymentController::class, 'status'])
+    ->middleware('signed')->name('payment.status');
+// Webhook gateway: tanpa session/CSRF, diverifikasi lewat signature_key
+Route::post('/payment/webhook', [PaymentController::class, 'webhook'])
+    ->name('payment.webhook');
 
 // Dashboard (memerlukan auth)
 Route::middleware('auth')->group(function () {
