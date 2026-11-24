@@ -48,8 +48,15 @@ Route::post('/kontak', [ContactController::class, 'send'])->middleware('throttle
 // Syarat & Ketentuan Layanan
 Route::view('/syarat-ketentuan', 'terms')->name('terms');
 
-// Tanya Jawab (FAQ)
+// FAQ
 Route::view('/faq', 'faq')->name('faq.index');
+
+// Profil pengguna
+Route::middleware('auth')->group(function () {
+    Route::get('/profil', fn () => view('profile.edit'))->name('profile.edit');
+    Route::put('/profil', [\App\Http\Controllers\Auth\ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/pesanan', [\App\Http\Controllers\Auth\UserBookingsController::class, 'index'])->name('bookings.index');
+});
 
 // Pemesanan (pemesan tamu tidak perlu login; halaman status memakai signed URL)
 Route::get('/booking/checkout', [BookingController::class, 'checkout'])->name('booking.checkout');
@@ -59,8 +66,10 @@ Route::post('/booking/{booking:code}/cancel', [BookingController::class, 'cancel
 Route::get('/cek-pesanan', [BookingController::class, 'lookup'])->name('booking.lookup');
 Route::post('/cek-pesanan', [BookingController::class, 'find'])->middleware('throttle:10,1')->name('booking.find');
 
-// TODO: Tambahkan middleware ['auth'] setelah fitur Auth & Role selesai
-Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+// Dashboard (memerlukan auth)
+Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+});
 
 // Panel admin (/admin/*)
 require __DIR__.'/admin.php';
