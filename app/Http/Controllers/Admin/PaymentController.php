@@ -13,17 +13,17 @@ class PaymentController extends Controller
 {
     public function index(Request $request): View
     {
-        $realBookings = Booking::with('court.venue')
+        $paginator = null;
+        $confirmedQuery = Booking::with('court.venue')
             ->whereIn('status', [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED, Booking::STATUS_COMPLETED])
-            ->latest('id')
-            ->limit(50)
-            ->get();
+            ->latest('id');
 
         $rows = [];
         $isDemo = false;
 
-        if ($realBookings->isNotEmpty()) {
-            $rows = $realBookings->map(function (Booking $b) {
+        if (Booking::whereIn('status', [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED, Booking::STATUS_COMPLETED])->exists()) {
+            $paginator = $confirmedQuery->paginate(15)->withQueryString();
+            $rows = collect($paginator->items())->map(function (Booking $b) {
                 // Simulasi saluran payment gateway
                 $channels = ['QRIS Dinamis', 'BCA Virtual Account', 'Mandiri Virtual Account', 'GoPay E-Wallet'];
                 $channel = $channels[$b->id % count($channels)];
@@ -55,6 +55,7 @@ class PaymentController extends Controller
 
         return view('admin.payments.index', [
             'rows' => $rows,
+            'paginator' => $paginator,
             'isDemo' => $isDemo,
         ]);
     }

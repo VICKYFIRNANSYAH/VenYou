@@ -37,6 +37,7 @@
                 </table>
             </div>
             <x-admin.empty-state data-table-empty="#tabel-log" class="hidden" icon="search" title="Tidak ada hasil" text="Coba kata kunci yang lain." />
+            <x-admin.pagination :paginator="$paginator ?? null" />
         </div>
     @else
         <div class="card animate-fade-up">

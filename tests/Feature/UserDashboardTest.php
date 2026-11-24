@@ -10,9 +10,18 @@ class UserDashboardTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_user_dashboard_can_be_rendered_without_bookings_table(): void
+    public function test_guest_is_redirected_to_login_when_accessing_dashboard(): void
     {
         $response = $this->get(route('dashboard'));
+
+        $response->assertRedirect(route('login'));
+    }
+
+    public function test_user_dashboard_can_be_rendered_without_bookings_table(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('dashboard'));
 
         $response->assertStatus(200);
         $response->assertSee('Portal Customer');

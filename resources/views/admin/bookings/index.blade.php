@@ -361,6 +361,7 @@
                     </tbody>
                 </table>
             </div>
+            <x-admin.pagination :paginator="$paginator ?? null" />
         </div>
     @else
         <div class="card animate-fade-up">

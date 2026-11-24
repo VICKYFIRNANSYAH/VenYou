@@ -320,6 +320,7 @@
             <div id="venues-empty-filter" class="hidden p-8 text-center">
                 <x-admin.empty-state icon="search" title="Tidak ada hasil filter" text="Tidak ada venue yang cocok dengan kriteria pencarian atau filter yang Anda pilih." />
             </div>
+            <x-admin.pagination :paginator="$paginator ?? null" />
         </div>
 
         {{-- Modals untuk Setiap Venue --}}

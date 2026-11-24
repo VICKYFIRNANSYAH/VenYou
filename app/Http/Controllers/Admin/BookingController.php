@@ -64,13 +64,13 @@ class BookingController extends Controller
             }
         }
 
-        $realBookings = $query->get();
-
+        $paginator = null;
         $rows = [];
         $isDemo = false;
 
-        if ($realBookings->isNotEmpty()) {
-            $rows = $realBookings->map(function (Booking $b) {
+        if (Booking::exists() || $request->hasAny(['search', 'status', 'venue_id', 'date'])) {
+            $paginator = $query->paginate(15)->withQueryString();
+            $rows = collect($paginator->items())->map(function (Booking $b) {
                 $time = sprintf('%02d:00 – %02d:00', $b->startHour(), $b->endHour());
 
                 return [
@@ -118,6 +118,7 @@ class BookingController extends Controller
 
         return view('admin.bookings.index', [
             'rows' => $rows,
+            'paginator' => $paginator,
             'venues' => $venues,
             'stats' => $stats,
             'isDemo' => $isDemo,

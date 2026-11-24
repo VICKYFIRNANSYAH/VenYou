@@ -45,6 +45,7 @@
                 </table>
             </div>
             <x-admin.empty-state data-table-empty="#tabel-customer" class="hidden" icon="search" title="Tidak ada hasil" text="Coba kata kunci atau filter status yang lain." />
+            <x-admin.pagination :paginator="$paginator ?? null" />
         </div>
     @else
         <div class="card animate-fade-up">
