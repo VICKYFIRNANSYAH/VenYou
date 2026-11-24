@@ -1,10 +1,10 @@
 <?php
 
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ContactController;
-use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\VenueCatalogController;
 use App\Models\Venue;
 use Illuminate\Support\Facades\Route;
@@ -51,11 +51,12 @@ Route::view('/syarat-ketentuan', 'terms')->name('terms');
 // FAQ
 Route::view('/faq', 'faq')->name('faq.index');
 
-// Profil pengguna
+// Profil pengguna & riwayat booking (terpadu dalam 1 menu)
 Route::middleware('auth')->group(function () {
-    Route::get('/profil', fn () => view('profile.edit'))->name('profile.edit');
-    Route::put('/profil', [\App\Http\Controllers\Auth\ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/pesanan', [\App\Http\Controllers\Auth\UserBookingsController::class, 'index'])->name('bookings.index');
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/pesanan', fn () => redirect()->route('profile.edit', ['tab' => 'pesanan']))->name('bookings.index');
+    Route::get('/dashboard', fn () => redirect()->route('profile.edit'))->name('dashboard');
 });
 
 // Pemesanan (pemesan tamu tidak perlu login; halaman status memakai signed URL)
@@ -65,11 +66,6 @@ Route::get('/booking/{booking:code}', [BookingController::class, 'show'])->middl
 Route::post('/booking/{booking:code}/cancel', [BookingController::class, 'cancel'])->middleware('signed')->name('booking.cancel');
 Route::get('/cek-pesanan', [BookingController::class, 'lookup'])->name('booking.lookup');
 Route::post('/cek-pesanan', [BookingController::class, 'find'])->middleware('throttle:10,1')->name('booking.find');
-
-// Dashboard (memerlukan auth)
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
-});
 
 // Panel admin (/admin/*)
 require __DIR__.'/admin.php';

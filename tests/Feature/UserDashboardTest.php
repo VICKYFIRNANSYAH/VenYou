@@ -17,30 +17,43 @@ class UserDashboardTest extends TestCase
         $response->assertRedirect(route('login'));
     }
 
-    public function test_user_dashboard_can_be_rendered_without_bookings_table(): void
+    public function test_user_dashboard_redirects_authenticated_user_to_unified_profile(): void
     {
         $user = User::factory()->create();
 
         $response = $this->actingAs($user)->get(route('dashboard'));
 
-        $response->assertStatus(200);
-        $response->assertSee('Portal Customer');
-        $response->assertSee('Total Booking');
-        $response->assertSee('Jadwal Main Terdekat');
-        $response->assertSee('Belum ada riwayat booking');
+        $response->assertRedirect(route('profile.edit'));
     }
 
-    public function test_user_dashboard_displays_authenticated_user_name(): void
+    public function test_user_profile_displays_authenticated_user_info_and_tabs(): void
     {
         $user = User::factory()->create([
             'name' => 'Andi Pratama',
             'email' => 'andi@example.com',
         ]);
 
-        $response = $this->actingAs($user)->get(route('dashboard'));
+        $response = $this->actingAs($user)->get(route('profile.edit'));
 
         $response->assertStatus(200);
-        $response->assertSee('Halo, Andi Pratama');
+        $response->assertSee('Andi Pratama');
         $response->assertSee('andi@example.com');
+        $response->assertSee('Profil &amp; Keamanan', false);
+        $response->assertSee('Riwayat Booking');
+    }
+
+    public function test_user_profile_renders_booking_history_tab(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Andi Pratama',
+            'email' => 'andi@example.com',
+        ]);
+
+        $response = $this->actingAs($user)->get(route('profile.edit', ['tab' => 'pesanan']));
+
+        $response->assertStatus(200);
+        $response->assertSee('Total Booking');
+        $response->assertSee('Jadwal Mendatang');
+        $response->assertSee('Belum ada riwayat booking');
     }
 }
