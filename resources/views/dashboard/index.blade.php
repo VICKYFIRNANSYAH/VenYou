@@ -66,7 +66,7 @@
                 </span>
             </div>
             <p class="mt-3 text-2xl font-bold text-ink">{{ \App\Support\Format::number($stats['pendingPayments']) }}</p>
-            <p class="mt-1 text-xs text-muted">Perlu upload bukti atau verifikasi</p>
+            <p class="mt-1 text-xs text-muted">Menunggu penyelesaian pembayaran online</p>
         </div>
 
         <div class="card p-5">

@@ -16,7 +16,7 @@ class PaymentWebhookController extends Controller
     ) {}
 
     /**
-     * Menangani callback webhook otomatis dari Payment Gateway (Midtrans, Xendit, QRIS).
+     * Menangani callback webhook otomatis dari Payment Gateway (Midtrans).
      */
     public function handle(Request $request): JsonResponse
     {

@@ -170,7 +170,7 @@
                         Jadwal Langsung &amp; Tiket Otomatis
                     </h2>
                     <p class="mt-1 text-xs text-white/80">
-                        Pilih jam main, upload bukti bayar, dan tunjukkan kode booking saat tiba.
+                        Pilih jam main, bayar instan online, dan tunjukkan kode booking saat tiba.
                     </p>
                 </div>
 

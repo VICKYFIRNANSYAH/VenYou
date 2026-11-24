@@ -5,7 +5,7 @@
 @section('content')
     @php use App\Support\Format; @endphp
 
-    <x-admin.page-header title="Transaksi Pembayaran" subtitle="Riwayat transaksi pembayaran yang otomatis terverifikasi melalui Payment Gateway (QRIS, VA Bank & E-Wallet)." />
+    <x-admin.page-header title="Transaksi Pembayaran" subtitle="Riwayat transaksi pembayaran yang otomatis terverifikasi melalui Payment Gateway (Virtual Account, E-Wallet, dan transfer otomatis)." />
 
     @if (count($rows))
         <div class="card animate-fade-up overflow-hidden">
