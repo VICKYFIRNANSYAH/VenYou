@@ -4,17 +4,74 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\Booking;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
     /**
-     * Tampilkan form edit profil.
+     * Tampilkan form profil terpadu customer (informasi akun & riwayat booking).
      */
-    public function edit(): View
+    public function edit(Request $request): View
     {
-        return view('profile.edit');
+        $user = $request->user();
+        $activeTab = $request->query('tab', 'profil');
+
+        // Query riwayat booking customer
+        $query = Booking::query()
+            ->where('user_id', $user->id)
+            ->with(['court.venue'])
+            ->latest('id');
+
+        // Pencarian booking
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where(function ($q) use ($search) {
+                $q->where('code', 'like', "%{$search}%")
+                    ->orWhereHas('court', fn ($q) => $q->where('name', 'like', "%{$search}%"))
+                    ->orWhereHas('court.venue', fn ($q) => $q->where('name', 'like', "%{$search}%"));
+            });
+        }
+
+        // Filter status booking
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        $bookings = $query->paginate(10)->withQueryString();
+
+        // Statistik booking customer
+        $stats = [
+            'totalBookings' => Booking::query()->where('user_id', $user->id)->count(),
+            'upcomingBookings' => Booking::query()
+                ->where('user_id', $user->id)
+                ->whereIn('status', ['confirmed', 'checked'])
+                ->where('booking_date', '>=', now()->toDateString())
+                ->count(),
+            'pendingPayments' => Booking::query()
+                ->where('user_id', $user->id)
+                ->where('status', 'pending')
+                ->count(),
+            'completedBookings' => Booking::query()
+                ->where('user_id', $user->id)
+                ->where('status', 'completed')
+                ->count(),
+        ];
+
+        $userName = $user->name ?? '';
+        $initials = $userName
+            ? collect(preg_split('/\s+/', trim($userName)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('')
+            : 'U';
+
+        return view('profile.edit', [
+            'user' => $user,
+            'bookings' => $bookings,
+            'stats' => $stats,
+            'initials' => $initials,
+            'activeTab' => $activeTab,
+        ]);
     }
 
     /**
@@ -23,7 +80,6 @@ class ProfileController extends Controller
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = $request->user();
-
         $data = $request->validated();
 
         // Handle avatar upload
@@ -35,7 +91,7 @@ class ProfileController extends Controller
         $user->fill($data);
         $user->save();
 
-        return redirect()->route('profile.edit')->with('success', 'Profil berhasil diperbarui.');
+        return redirect()->route('profile.edit', ['tab' => 'profil'])->with('success', 'Profil berhasil diperbarui.');
     }
 
     /**
@@ -43,7 +99,6 @@ class ProfileController extends Controller
      */
     public function destroy(): RedirectResponse
     {
-        // TODO: Implement account deletion with confirmation
         return back()->with('error', 'Fitur hapus akun belum tersedia.');
     }
 }

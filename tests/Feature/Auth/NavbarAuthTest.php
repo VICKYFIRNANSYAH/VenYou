@@ -43,11 +43,10 @@ class NavbarAuthTest extends TestCase
         $response->assertSee('FAQ');
         $response->assertSee('Kontak');
 
-        // Bagian auth berganti ke dropdown profil dan nama
+        // Bagian auth berganti ke dropdown profil dan nama (menu customer terpadu di Profil Saya)
         $response->assertSee('Muhammad Vicky Firnansyah Long Name Test');
         $response->assertSee('Profil Saya');
-        $response->assertSee('Riwayat Booking');
-        $response->assertSee('Dashboard');
+        $response->assertDontSee('Dashboard');
         $response->assertSee('Keluar');
 
         // Tautan admin & tombol tamu tidak muncul
