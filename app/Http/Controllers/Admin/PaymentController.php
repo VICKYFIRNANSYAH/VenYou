@@ -25,7 +25,7 @@ class PaymentController extends Controller
             $paginator = $confirmedQuery->paginate(15)->withQueryString();
             $rows = collect($paginator->items())->map(function (Booking $b) {
                 // Simulasi saluran payment gateway
-                $channels = ['QRIS Dinamis', 'BCA Virtual Account', 'Mandiri Virtual Account', 'GoPay E-Wallet'];
+                $channels = ['Virtual Account BCA', 'Virtual Account Mandiri', 'Virtual Account BRI', 'E-Wallet Transfer'];
                 $channel = $channels[$b->id % count($channels)];
 
                 return [

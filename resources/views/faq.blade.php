@@ -108,7 +108,7 @@
                         </span>
                     </summary>
                     <p class="mt-3 text-xs sm:text-sm text-muted leading-relaxed">
-                        VenYou mendukung pembayaran instan via <strong>QRIS</strong> yang kompatibel dengan seluruh aplikasi e-wallet (GoPay, OVO, Dana, ShopeePay, LinkAja) serta aplikasi Mobile Banking (BCA, Mandiri, BRI, BNI, dll.). Anda juga dapat melakukan transfer langsung ke rekening bank mitra yang tertera di halaman checkout.
+                        VenYou mendukung berbagai metode pembayaran otomatis melalui <strong>Payment Gateway</strong> yang kompatibel dengan seluruh aplikasi e-wallet (GoPay, OVO, Dana, ShopeePay, LinkAja), Virtual Account bank (BCA, Mandiri, BRI, BNI, dll.), serta transfer bank resmi. Semua pembayaran terverifikasi secara instan dan otomatis.
                     </p>
                 </details>
 
