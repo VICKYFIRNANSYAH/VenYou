@@ -26,6 +26,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     // Utama
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::redirect('/overview', '/admin', 301);
 
     // Operasional
     Route::get('/reservasi', [BookingController::class, 'index'])->name('bookings.index');
@@ -33,6 +34,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::post('/reservasi/bulk-action', [BookingController::class, 'bulkAction'])->name('bookings.bulk')->middleware('throttle:30,1');
     Route::patch('/reservasi/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
     Route::get('/venue', [VenueController::class, 'index'])->name('venues.index');
+    Route::redirect('/venues', '/admin/venue', 301);
     Route::post('/venue', [VenueController::class, 'store'])->name('venues.store');
     Route::post('/venue/resolve-location', [VenueController::class, 'resolveLocation'])->name('venues.resolve-location');
     Route::post('/venue/bulk-action', [VenueController::class, 'bulkAction'])->name('venues.bulk')->middleware('throttle:30,1');
@@ -47,6 +49,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/courts/{court}', [CourtController::class, 'destroy'])->name('courts.destroy');
 
     Route::get('/customer', [CustomerController::class, 'index'])->name('customers.index');
+    Route::redirect('/pembayaran', '/admin/accounting/pembayaran', 301);
 
     // Keuangan
     Route::prefix('accounting')->group(function () {

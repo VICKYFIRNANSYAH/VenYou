@@ -66,7 +66,7 @@
                         </span>
                     </summary>
                     <p class="mt-3 text-xs sm:text-sm text-muted leading-relaxed">
-                        Anda memiliki waktu penahanan slot (<em>hold window</em>) selama <strong>15 menit</strong> untuk menyelesaikan pembayaran dan mengunggah bukti bayar. Jika melebihi batas waktu tersebut, pesanan otomatis kedaluwarsa dan slot jam akan kembali tersedia untuk pemain lain.
+                        Anda memiliki waktu penahanan slot (<em>hold window</em>) selama <strong>15 menit</strong> untuk menyelesaikan pembayaran online. Jika melebihi batas waktu tersebut, pesanan otomatis kedaluwarsa dan slot jam akan kembali tersedia untuk pemain lain.
                     </p>
                 </details>
 
