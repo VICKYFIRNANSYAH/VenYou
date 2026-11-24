@@ -3,23 +3,60 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Booking;
 use App\Support\Demo\DemoData;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/**
- * Halaman "Verifikasi Pembayaran" — KERANGKA SEMENTARA.
- * Modul terkait: Pembayaran, Tiket & Laporan.
- * PIC modul cukup mengisi/mengganti isi controller ini; route & menu sudah terpasang
- * (routes/admin.php, config/admin_menu.php) dan tampilannya ada di resources/views/admin/payments/.
- */
 class PaymentController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $rows = DemoData::preview(fn () => DemoData::transactions());
+        $paginator = null;
+        $confirmedQuery = Booking::with('court.venue')
+            ->whereIn('status', [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED, Booking::STATUS_COMPLETED])
+            ->latest('id');
+
+        $rows = [];
+        $isDemo = false;
+
+        if (Booking::whereIn('status', [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED, Booking::STATUS_COMPLETED])->exists()) {
+            $paginator = $confirmedQuery->paginate(15)->withQueryString();
+            $rows = collect($paginator->items())->map(function (Booking $b) {
+                // Simulasi saluran payment gateway
+                $channels = ['QRIS Dinamis', 'BCA Virtual Account', 'Mandiri Virtual Account', 'GoPay E-Wallet'];
+                $channel = $channels[$b->id % count($channels)];
+
+                return [
+                    'id' => $b->id,
+                    'ref' => 'PAY-'.$b->code,
+                    'booking_code' => $b->code,
+                    'customer' => $b->customer_name,
+                    'method' => $channel,
+                    'gateway' => 'Payment Gateway Otomatis',
+                    'date' => Carbon::parse($b->created_at)->translatedFormat('d M Y, H:i').' WIB',
+                    'amount' => $b->total_amount,
+                    'status' => 'verified',
+                    'venue' => $b->court?->venue?->name ?? 'Venue',
+                ];
+            })->all();
+        } else {
+            $demo = DemoData::preview(fn () => DemoData::transactions());
+            $rows = collect($demo)->where('type', 'in')->map(function ($p) {
+                $p['gateway'] = 'Payment Gateway Otomatis';
+                $p['booking_code'] = $p['ref'];
+                $p['customer'] = 'Customer VenYou';
+
+                return $p;
+            })->values()->all();
+            $isDemo = true;
+        }
 
         return view('admin.payments.index', [
-            'rows' => collect($rows)->where('type', 'in')->values()->all(),
+            'rows' => $rows,
+            'paginator' => $paginator,
+            'isDemo' => $isDemo,
         ]);
     }
 }
