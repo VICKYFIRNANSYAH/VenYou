@@ -40,7 +40,7 @@ class DashboardService
             'kpis' => $this->kpis($range),
             'revenue' => $this->revenueSeries($range),
             'statusBreakdown' => $this->statusBreakdown(),
-            'occupancy' => $this->occupancy(),
+            'occupancy' => $this->occupancy($range),
             'peakHours' => $this->peakHours(),
             'pendingPayments' => $this->pendingPayments(),
             'recentBookings' => $this->recentBookings(),
@@ -60,23 +60,36 @@ class DashboardService
                 'key' => 'revenue', 'label' => 'Pendapatan', 'icon' => 'wallet', 'color' => 'chart-1',
                 'value' => array_sum($series['values']), 'format' => 'rupiahCompact',
                 'delta' => null, 'hint' => "{$range} hari terakhir", 'spark' => [],
+                'route' => 'admin.accounting.index',
             ],
             [
                 'key' => 'bookings', 'label' => 'Reservasi Hari Ini', 'icon' => 'calendar-check', 'color' => 'chart-2',
                 'value' => $this->countTodayBookings(), 'format' => 'number',
                 'delta' => null, 'hint' => 'Jadwal main '.now()->format('d M Y'), 'spark' => [],
+                'route' => 'admin.bookings.index',
             ],
             [
                 'key' => 'venues', 'label' => 'Venue Aktif', 'icon' => 'building', 'color' => 'chart-4',
                 'value' => $this->safeCount('venues'), 'format' => 'number',
                 'delta' => null, 'hint' => 'Terdaftar di sistem', 'spark' => [],
+                'route' => 'admin.venues.index',
             ],
             [
-                'key' => 'customers', 'label' => 'Total Pengguna', 'icon' => 'users', 'color' => 'chart-3',
-                'value' => $this->safeCount('users'), 'format' => 'number',
-                'delta' => null, 'hint' => 'Akun terdaftar', 'spark' => [],
+                'key' => 'customers', 'label' => 'Total Customer', 'icon' => 'users', 'color' => 'chart-3',
+                'value' => $this->countCustomers(), 'format' => 'number',
+                'delta' => null, 'hint' => 'Customer terdaftar', 'spark' => [],
+                'route' => 'admin.customers.index',
             ],
         ];
+    }
+
+    private function countCustomers(): int
+    {
+        if (! Schema::hasTable('users')) {
+            return 0;
+        }
+
+        return DB::table('users')->where('role', 'customer')->count();
     }
 
     private function safeCount(string $table): int
@@ -139,6 +152,7 @@ class DashboardService
             'completed' => ['Selesai', 'status-completed'],
             'confirmed' => ['Terkonfirmasi', 'status-confirmed'],
             'checked' => ['Check-in', 'status-checked'],
+            'pending' => ['Menunggu Bayar', 'warning'],
             'cancelled' => ['Batal', 'status-cancelled'],
             'noshow' => ['No-show', 'status-noshow'],
         ];
@@ -262,16 +276,40 @@ class DashboardService
     /**
      * @return array<int, array<string, mixed>>
      */
-    private function occupancy(): array
+    private function occupancy(int $range = 30): array
     {
         if (! Schema::hasTable('venues')) {
             return [];
         }
 
-        return Venue::where('is_active', true)->limit(5)->get()->map(fn ($v) => [
-            'name' => $v->name,
-            'sport' => $v->sport,
-            'value' => 75,
-        ])->all();
+        $venues = Venue::where('is_active', true)->with(['courts' => fn ($q) => $q->where('is_active', true)])->limit(5)->get();
+
+        if ($venues->isEmpty()) {
+            return [];
+        }
+
+        return $venues->map(function ($v) use ($range) {
+            $courtsCount = $v->courts->count();
+            $dailyHours = max(1, ($v->close_hour ?? 23) - ($v->open_hour ?? 7));
+            $capacity = $courtsCount * $dailyHours * $range;
+
+            $booked = 0;
+            if ($courtsCount > 0 && Schema::hasTable('bookings')) {
+                $courtIds = $v->courts->pluck('id');
+                $booked = (int) DB::table('bookings')
+                    ->whereIn('court_id', $courtIds)
+                    ->whereIn('status', ['confirmed', 'checked', 'completed'])
+                    ->whereDate('booking_date', '>=', now()->subDays($range - 1)->toDateString())
+                    ->count();
+            }
+
+            $percentage = $capacity > 0 ? (int) min(100, round(($booked / $capacity) * 100)) : 0;
+
+            return [
+                'name' => $v->name,
+                'sport' => $v->sport_label ?? ucfirst($v->sport),
+                'value' => $percentage,
+            ];
+        })->all();
     }
 }
