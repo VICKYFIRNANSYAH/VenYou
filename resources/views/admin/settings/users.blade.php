@@ -10,6 +10,27 @@
     </x-admin.page-header>
     @include('admin.settings._tabs')
 
+    {{-- Floating / Sticky Batch Actions Bar --}}
+    <div id="user-bulk-bar" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40 items-center gap-3 bg-surface border border-line shadow-2xl px-5 py-3 rounded-2xl animate-slide-up">
+        <span class="text-xs font-bold text-ink whitespace-nowrap">
+            <span id="user-bulk-count" class="tabular text-brand">0</span> pengguna dipilih
+        </span>
+        <span class="h-4 w-px bg-line"></span>
+        <form method="POST" action="{{ route('admin.settings.users.bulk') }}" id="form-user-bulk-action" class="inline-flex items-center gap-2">
+            @csrf
+            <div id="user-bulk-inputs-container"></div>
+            <button type="submit" name="action" value="activate" class="btn btn-secondary !py-1 !px-2.5 text-xs text-success hover:bg-success/10">
+                <x-icon name="check-circle" class="h-3.5 w-3.5" />Aktifkan
+            </button>
+            <button type="submit" name="action" value="deactivate" class="btn btn-secondary !py-1 !px-2.5 text-xs text-warning hover:bg-warning/10">
+                <x-icon name="alert" class="h-3.5 w-3.5" />Nonaktifkan
+            </button>
+            <button type="submit" name="action" value="delete" onclick="return confirm('Apakah Anda yakin ingin menghapus pengguna yang dipilih? Tindakan ini tidak dapat dibatalkan.')" class="btn btn-secondary !py-1 !px-2.5 text-xs text-danger hover:bg-danger/10">
+                <x-icon name="trash" class="h-3.5 w-3.5" />Hapus
+            </button>
+        </form>
+    </div>
+
     @if (count($rows))
         <div class="card animate-fade-up overflow-hidden">
             <x-admin.toolbar target="#tabel-pengguna" placeholder="Cari nama atau email..." :statuses="['active' => 'Aktif', 'inactive' => 'Nonaktif']" />
@@ -18,6 +39,9 @@
                 <table id="tabel-pengguna" class="data-table">
                     <thead>
                         <tr>
+                            <th class="w-10 text-center">
+                                <input type="checkbox" id="check-all-users" onchange="toggleSelectAllUsers(this.checked)" class="rounded border-line text-brand focus:ring-brand" title="Pilih Semua">
+                            </th>
                             <th>Pengguna</th>
                             <th>Peran</th>
                             <th>Terakhir aktif</th>
@@ -28,6 +52,11 @@
                     <tbody>
                         @foreach ($rows as $u)
                             <tr data-status="{{ $u['status'] }}">
+                                <td class="text-center">
+                                    @if (!empty($u['id']) && auth()->id() !== $u['id'])
+                                        <input type="checkbox" class="user-select-checkbox rounded border-line text-brand focus:ring-brand" value="{{ $u['id'] }}" onchange="handleUserSelectChange(this)">
+                                    @endif
+                                </td>
                                 <td>
                                     <div class="flex items-center gap-3">
                                         @if (!empty($u['avatar']))
@@ -308,4 +337,64 @@
                                  text="Admin dan staf yang diberi akses ke panel ini akan terdaftar di sini." />
         </div>
     @endif
+
+    @push('scripts')
+        <script>
+            function handleUserSelectChange(checkbox) {
+                const tr = checkbox.closest('tr');
+                if (tr) {
+                    tr.classList.toggle('row-selected', checkbox.checked);
+                }
+                const allCheckboxes = Array.from(document.querySelectorAll('.user-select-checkbox'));
+                const master = document.getElementById('check-all-users');
+                if (master && allCheckboxes.length > 0) {
+                    master.checked = allCheckboxes.every(cb => cb.checked);
+                    master.indeterminate = !master.checked && allCheckboxes.some(cb => cb.checked);
+                }
+                updateUserBulkBar();
+            }
+
+            function toggleSelectAllUsers(checked) {
+                const checkboxes = document.querySelectorAll('.user-select-checkbox');
+                checkboxes.forEach(cb => {
+                    cb.checked = checked;
+                    const tr = cb.closest('tr');
+                    if (tr) {
+                        tr.classList.toggle('row-selected', checked);
+                    }
+                });
+                updateUserBulkBar();
+            }
+
+            function updateUserBulkBar() {
+                const checked = Array.from(document.querySelectorAll('.user-select-checkbox:checked'));
+                const bulkBar = document.getElementById('user-bulk-bar');
+                const countSpan = document.getElementById('user-bulk-count');
+                const container = document.getElementById('user-bulk-inputs-container');
+
+                if (countSpan) countSpan.textContent = checked.length;
+
+                if (container) {
+                    container.innerHTML = '';
+                    checked.forEach(cb => {
+                        const input = document.createElement('input');
+                        input.type = 'hidden';
+                        input.name = 'ids[]';
+                        input.value = cb.value;
+                        container.appendChild(input);
+                    });
+                }
+
+                if (bulkBar) {
+                    if (checked.length > 0) {
+                        bulkBar.classList.remove('hidden');
+                        bulkBar.classList.add('flex');
+                    } else {
+                        bulkBar.classList.add('hidden');
+                        bulkBar.classList.remove('flex');
+                    }
+                }
+            }
+        </script>
+    @endpush
 @endsection
