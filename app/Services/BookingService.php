@@ -6,6 +6,7 @@ use App\Exceptions\SlotUnavailableException;
 use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\Court;
+use App\Models\User;
 use App\Models\Venue;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
@@ -190,7 +191,7 @@ class BookingService
                 throw new SlotUnavailableException;
             }
 
-            return Booking::create([
+            $booking = Booking::create([
                 'code' => $this->generateCode(),
                 'user_id' => $userId,
                 'court_id' => $locked->id,
@@ -206,6 +207,16 @@ class BookingService
                 'expires_at' => now()->addMinutes((int) config('venyou.booking_hold_minutes', 30)),
                 'notes' => $customer['notes'] ?? null,
             ]);
+
+            ActivityLog::log(
+                action: 'membuat reservasi baru',
+                target: "{$booking->code} · {$booking->customer_name} ({$locked->venue->name})",
+                tone: 'brand',
+                icon: 'calendar-check',
+                actor: $userId ? User::find($userId) : null
+            );
+
+            return $booking;
         });
     }
 

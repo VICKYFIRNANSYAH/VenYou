@@ -74,11 +74,6 @@
 
     {{-- Footer sidebar --}}
     <div class="shrink-0 space-y-1 border-t border-line p-3">
-        <a href="{{ route('venues.index') }}" target="_blank" class="nav-link text-ink hover:text-brand" title="Buka Katalog Publik VenYou">
-            <x-icon name="layers" class="h-[18px] w-[18px] shrink-0 text-brand" />
-            <span class="sidebar-label font-medium">Katalog Publik</span>
-            <x-icon name="external" class="sidebar-hide ml-auto h-3.5 w-3.5 text-muted" />
-        </a>
         <a href="{{ url('/') }}" target="_blank" class="nav-link text-muted hover:text-ink" title="Lihat Beranda Situs">
             <x-icon name="home" class="h-[18px] w-[18px] shrink-0" />
             <span class="sidebar-label">Beranda Situs</span>
