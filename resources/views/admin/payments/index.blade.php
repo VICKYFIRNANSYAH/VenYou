@@ -5,7 +5,7 @@
 @section('content')
     @php use App\Support\Format; @endphp
 
-    <x-admin.page-header title="Verifikasi Pembayaran" subtitle="Periksa bukti transfer yang masuk, lalu setujui atau tolak." :crumbs="['Keuangan', 'Accounting']" />
+    <x-admin.page-header title="Verifikasi Pembayaran" subtitle="Periksa bukti transfer yang masuk, lalu setujui atau tolak." />
 
     @if (count($rows))
         <div class="card animate-fade-up overflow-hidden">
