@@ -71,6 +71,36 @@ class User extends Authenticatable
         return ($this->status ?? self::STATUS_ACTIVE) === self::STATUS_ACTIVE;
     }
 
+    public function canAccessAdmin(): bool
+    {
+        if (! $this->isActive()) {
+            return false;
+        }
+
+        if ($this->role === self::ROLE_ADMIN) {
+            return true;
+        }
+
+        if ($this->role === self::ROLE_CUSTOMER || empty($this->role)) {
+            return false;
+        }
+
+        return $this->roleModel !== null;
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        if ($this->role === self::ROLE_ADMIN) {
+            return true;
+        }
+
+        if ($this->role === self::ROLE_CUSTOMER || empty($this->role)) {
+            return false;
+        }
+
+        return $this->roleModel?->hasPermission($permission) ?? false;
+    }
+
     public function roleModel(): BelongsTo
     {
         return $this->belongsTo(Role::class, 'role', 'slug');

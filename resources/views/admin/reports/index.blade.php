@@ -3,50 +3,153 @@
 @section('title', 'Laporan Transaksi')
 
 @section('content')
-    <x-admin.page-header title="Laporan Transaksi" subtitle="Rekap pemasukan per periode, per venue, dan per metode pembayaran." :crumbs="['Keuangan', 'Accounting']" />
+    @php use App\Support\Format; @endphp
+
+    <x-admin.page-header title="Laporan Transaksi" subtitle="Rekapitulasi pemasukan, durasi sewa, dan riwayat pesanan lapangan terverifikasi." />
 
     <section class="space-y-6">
-        {{-- Parameter filter laporan (BERADA DI ATAS) --}}
-        <form class="card animate-fade-up p-5" onsubmit="return false">
+        {{-- Parameter Filter Laporan --}}
+        <form method="GET" action="{{ route('admin.reports.index') }}" class="card animate-fade-up p-5">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-3 mb-4">
                 <div>
                     <h3 class="card-title">Filter & Parameter Laporan</h3>
-                    <p class="card-subtitle">Atur periode dan cakupan data transaksi kas masuk dan keluar</p>
+                    <p class="card-subtitle">Atur periode dan cakupan data transaksi yang telah lunas</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" class="btn btn-secondary btn-sm" disabled><x-icon name="download" class="h-4 w-4" />CSV</button>
-                    <button type="button" class="btn btn-primary btn-sm" disabled>Tampilkan Laporan</button>
+                    <a href="{{ route('admin.reports.export', request()->query()) }}" class="btn btn-secondary btn-sm inline-flex items-center gap-1.5" title="Unduh data dalam format CSV / Excel">
+                        <x-icon name="download" class="h-4 w-4" />
+                        <span>Ekspor CSV</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-sm">Tampilkan Laporan</button>
                 </div>
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <label class="label" for="periode">Periode</label>
-                    <select id="periode" class="input !py-2 text-xs" disabled>
-                        <option>Bulan ini</option><option>Bulan lalu</option><option>3 bulan terakhir</option><option>Kustom</option>
+                    <select id="periode" name="periode" class="input !py-2 text-xs" onchange="toggleCustomDateInputs(this.value)">
+                        <option value="this_month" @selected(($filters['periode'] ?? '') === 'this_month')>Bulan ini</option>
+                        <option value="last_month" @selected(($filters['periode'] ?? '') === 'last_month')>Bulan lalu</option>
+                        <option value="last_3_months" @selected(($filters['periode'] ?? '') === 'last_3_months')>3 bulan terakhir</option>
+                        <option value="custom" @selected(($filters['periode'] ?? '') === 'custom')>Rentang Kustom</option>
                     </select>
                 </div>
                 <div>
                     <label class="label" for="dari">Dari Tanggal</label>
-                    <input id="dari" type="date" class="input !py-2 text-xs" disabled>
+                    <input id="dari" name="start_date" type="date" value="{{ $filters['start_date'] ?? '' }}" class="input !py-2 text-xs" {{ ($filters['periode'] ?? '') !== 'custom' ? 'disabled' : '' }}>
                 </div>
                 <div>
                     <label class="label" for="sampai">Sampai Tanggal</label>
-                    <input id="sampai" type="date" class="input !py-2 text-xs" disabled>
+                    <input id="sampai" name="end_date" type="date" value="{{ $filters['end_date'] ?? '' }}" class="input !py-2 text-xs" {{ ($filters['periode'] ?? '') !== 'custom' ? 'disabled' : '' }}>
                 </div>
                 <div>
                     <label class="label" for="venue">Pilih Venue</label>
-                    <select id="venue" class="input !py-2 text-xs" disabled>
-                        <option>Semua venue</option>
+                    <select id="venue" name="venue_id" class="input !py-2 text-xs">
+                        <option value="">Semua Venue</option>
+                        @foreach ($venues as $v)
+                            <option value="{{ $v->id }}" @selected(($filters['venue_id'] ?? '') == $v->id)>{{ $v->name }}</option>
+                        @endforeach
                     </select>
                 </div>
             </div>
         </form>
 
-        {{-- Hasil laporan (LEBAR PENUH DI BAWAH) --}}
-        <div class="card animate-fade-up overflow-hidden" style="animation-delay: 100ms">
-            <x-admin.empty-state icon="receipt" class="!py-24" title="Laporan belum tersedia"
-                                 text="Pilih periode lalu tekan Tampilkan. Ringkasan pemasukan, grafik, dan ekspor CSV/PDF akan aktif setelah data transaksi dari modul Pembayaran tersedia." />
+        {{-- Ringkasan Metrik Laporan --}}
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-fade-up">
+            <article class="card p-5">
+                <span class="text-xs font-semibold text-muted block">Total Omzet Lunas</span>
+                <p class="tabular mt-2 text-2xl font-extrabold text-brand tracking-tight">{{ Format::rupiah($summary['total_revenue']) }}</p>
+                <p class="mt-1 text-[11px] text-muted">Berdasarkan filter periode terpilih</p>
+            </article>
+
+            <article class="card p-5">
+                <span class="text-xs font-semibold text-muted block">Total Jam Terpakai</span>
+                <p class="tabular mt-2 text-2xl font-extrabold text-ink tracking-tight">{{ Format::number($summary['total_hours']) }} <span class="text-sm font-normal text-muted">jam</span></p>
+                <p class="mt-1 text-[11px] text-muted">Akumulasi durasi sewa lapangan</p>
+            </article>
+
+            <article class="card p-5">
+                <span class="text-xs font-semibold text-muted block">Jumlah Transaksi Lunas</span>
+                <p class="tabular mt-2 text-2xl font-extrabold text-ink tracking-tight">{{ Format::number($summary['total_transactions']) }} <span class="text-sm font-normal text-muted">pesanan</span></p>
+                <p class="mt-1 text-[11px] text-muted">Tiket terkonfirmasi & selesai</p>
+            </article>
+
+            <article class="card p-5">
+                <span class="text-xs font-semibold text-muted block">Rata-rata Nilai Pesanan</span>
+                <p class="tabular mt-2 text-2xl font-extrabold text-ink tracking-tight">{{ Format::rupiah($summary['avg_ticket']) }}</p>
+                <p class="mt-1 text-[11px] text-muted">Nilai rata-rata per transaksi</p>
+            </article>
         </div>
+
+        {{-- Tabel Rincian Data Transaksi --}}
+        @if ($paginator->total() > 0)
+            <div class="card animate-fade-up overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="data-table w-full">
+                        <thead>
+                            <tr>
+                                <th>Kode Booking</th>
+                                <th>Customer</th>
+                                <th>Venue & Lapangan</th>
+                                <th>Jadwal Main</th>
+                                <th class="text-right">Durasi</th>
+                                <th class="text-right">Nominal</th>
+                                <th class="text-center">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($paginator->items() as $b)
+                                <tr class="hover:bg-canvas/60 transition-colors">
+                                    <td class="font-mono text-xs font-bold text-ink whitespace-nowrap">
+                                        {{ $b->code }}
+                                    </td>
+                                    <td>
+                                        <div class="font-semibold text-xs text-ink">{{ $b->customer_name }}</div>
+                                        <div class="text-[11px] text-muted font-mono mt-0.5">{{ $b->customer_phone }}</div>
+                                    </td>
+                                    <td>
+                                        <div class="font-medium text-xs text-ink">{{ $b->court?->venue?->name ?? '-' }}</div>
+                                        <div class="text-[11px] text-muted">{{ $b->court?->name ?? '-' }}</div>
+                                    </td>
+                                    <td class="whitespace-nowrap">
+                                        <div class="text-xs font-medium text-ink">{{ Carbon\Carbon::parse($b->booking_date)->translatedFormat('d M Y') }}</div>
+                                        <div class="text-[11px] text-muted font-mono">{{ sprintf('%02d:00 - %02d:00', $b->startHour(), $b->endHour()) }}</div>
+                                    </td>
+                                    <td class="text-right tabular text-xs font-semibold text-ink whitespace-nowrap">
+                                        {{ $b->duration_hours }} jam
+                                    </td>
+                                    <td class="text-right tabular text-xs font-bold text-brand whitespace-nowrap">
+                                        {{ Format::rupiah($b->total_amount) }}
+                                    </td>
+                                    <td class="text-center whitespace-nowrap">
+                                        <x-admin.status :value="$b->status" />
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                <x-admin.pagination :paginator="$paginator" />
+            </div>
+        @else
+            <div class="card animate-fade-up">
+                <x-admin.empty-state icon="receipt" title="Tidak ada transaksi pada periode ini"
+                                     text="Belum ada transaksi pembayaran lunas yang tercatat pada rentang periode atau venue yang dipilih." />
+            </div>
+        @endif
     </section>
+
+    <script>
+        function toggleCustomDateInputs(value) {
+            const dari = document.getElementById('dari');
+            const sampai = document.getElementById('sampai');
+            const isCustom = value === 'custom';
+            dari.disabled = !isCustom;
+            sampai.disabled = !isCustom;
+            if (isCustom) {
+                dari.focus();
+            }
+        }
+    </script>
 @endsection

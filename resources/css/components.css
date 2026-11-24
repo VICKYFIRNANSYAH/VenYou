@@ -114,7 +114,16 @@
     }
 
     .data-table tbody tr {
-        @apply border-b border-line transition-colors duration-fast last:border-0 hover:bg-canvas/70;
+        @apply border-b border-line transition-all duration-150 last:border-0 cursor-default;
+    }
+
+    .data-table tbody tr:hover {
+        background-color: var(--color-brand-soft, rgba(37, 99, 235, 0.06)) !important;
+        box-shadow: inset 3px 0 0 var(--color-brand, #2563eb);
+    }
+
+    .data-table tbody tr.row-selected {
+        background-color: var(--color-brand-soft, rgba(37, 99, 235, 0.08)) !important;
     }
 
     /* Navigasi sidebar admin */

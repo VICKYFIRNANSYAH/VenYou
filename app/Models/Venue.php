@@ -15,7 +15,7 @@ class Venue extends Model
     ];
 
     protected $fillable = [
-        'slug', 'name', 'sport', 'city', 'area', 'address', 'description', 'image', 'badge',
+        'slug', 'name', 'sport', 'city', 'area', 'address', 'latitude', 'longitude', 'description', 'image', 'badge',
         'open_hour', 'close_hour', 'rating', 'reviews_count', 'facilities', 'rules', 'is_active',
     ];
 
@@ -26,6 +26,8 @@ class Venue extends Model
             'rules' => 'array',
             'is_active' => 'boolean',
             'rating' => 'float',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
     }
 
@@ -56,6 +58,11 @@ class Venue extends Model
         return $this->hasMany(Court::class)->where('is_active', true)->orderBy('id');
     }
 
+    public function allCourts(): HasMany
+    {
+        return $this->hasMany(Court::class)->orderBy('id');
+    }
+
     public function getSportLabelAttribute(): string
     {
         return self::SPORTS[$this->sport] ?? ucfirst($this->sport);
@@ -78,16 +85,36 @@ class Venue extends Model
 
     public function getImageUrlAttribute(): string
     {
+        if (empty($this->image)) {
+            return asset('images/hero-arena.jpg');
+        }
+
+        if (str_starts_with($this->image, 'http')) {
+            return $this->image;
+        }
+
+        if (str_starts_with($this->image, 'venues/')) {
+            return asset('storage/'.$this->image);
+        }
+
         return asset($this->image);
     }
 
     public function getGmapsUrlAttribute(): string
     {
+        if ($this->latitude && $this->longitude) {
+            return "https://www.google.com/maps?q={$this->latitude},{$this->longitude}";
+        }
+
         return 'https://www.google.com/maps/search/?api=1&query='.urlencode($this->name.', '.$this->address);
     }
 
     public function getGmapsEmbedUrlAttribute(): string
     {
+        if ($this->latitude && $this->longitude) {
+            return "https://maps.google.com/maps?q={$this->latitude},{$this->longitude}&t=&z=16&ie=UTF8&iwloc=&output=embed";
+        }
+
         return 'https://maps.google.com/maps?q='.urlencode($this->name.', '.$this->address).'&t=&z=15&ie=UTF8&iwloc=&output=embed';
     }
 }

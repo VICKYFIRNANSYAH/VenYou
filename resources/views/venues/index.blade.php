@@ -16,6 +16,20 @@
     <div class="space-y-8">
         <form id="catalog-form" action="{{ route('venues.index') }}" method="GET" data-auto-submit></form>
 
+        @auth
+            @if (auth()->user()->role === 'admin')
+                <div class="flex items-center justify-between rounded-xl border border-brand/30 bg-brand/5 px-4 py-2.5 text-xs shadow-xs">
+                    <div class="flex items-center gap-2 text-ink">
+                        <span class="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-brand-ink text-[10px] font-bold">A</span>
+                        <span>Mode Admin: Masuk sebagai Administrator. Ingin menambah atau mengelola venue?</span>
+                    </div>
+                    <a href="{{ route('admin.venues.index') }}" class="btn btn-primary btn-sm !py-1 text-xs">
+                        Buka Kelola Venue Admin &rarr;
+                    </a>
+                </div>
+            @endif
+        @endauth
+
         {{-- 1. Judul + kapsul pencarian --}}
         <section class="space-y-4">
             <div>

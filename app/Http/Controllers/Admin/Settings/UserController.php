@@ -166,4 +166,41 @@ class UserController extends Controller
 
         return back()->with('success', "Pengguna {$name} berhasil dihapus dari sistem.");
     }
+
+    public function bulkAction(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['integer'],
+            'action' => ['required', 'string', 'in:activate,deactivate,delete'],
+        ]);
+
+        $currentUserId = $request->user()->id;
+        $filteredIds = array_diff($validated['ids'], [$currentUserId]);
+        $users = User::whereIn('id', $filteredIds)->get();
+        $count = $users->count();
+
+        if ($count === 0) {
+            return back()->with('error', 'Tidak ada pengguna valid yang dapat diubah.');
+        }
+
+        switch ($validated['action']) {
+            case 'activate':
+                User::whereIn('id', $filteredIds)->update(['status' => User::STATUS_ACTIVE]);
+
+                return back()->with('success', "{$count} pengguna berhasil diaktifkan.");
+
+            case 'deactivate':
+                User::whereIn('id', $filteredIds)->update(['status' => User::STATUS_INACTIVE]);
+
+                return back()->with('success', "{$count} pengguna berhasil dinonaktifkan.");
+
+            case 'delete':
+                User::whereIn('id', $filteredIds)->delete();
+
+                return back()->with('success', "{$count} pengguna berhasil dihapus.");
+        }
+
+        return back();
+    }
 }
