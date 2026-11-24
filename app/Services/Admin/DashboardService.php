@@ -238,9 +238,15 @@ class DashboardService
             return [];
         }
 
+        // strftime() hanya ada di SQLite; MySQL pakai HOUR(). Jaga agar query
+        // tetap jalan di lokal (sqlite) maupun produksi (mysql).
+        $hourExpr = DB::getDriverName() === 'sqlite'
+            ? "strftime('%H', start_time)"
+            : "LPAD(HOUR(start_time), 2, '0')";
+
         $rows = DB::table('bookings')
             ->whereIn('status', ['confirmed', 'checked', 'completed'])
-            ->selectRaw("strftime('%H', start_time) as hour, COUNT(*) as total")
+            ->selectRaw("{$hourExpr} as hour, COUNT(*) as total")
             ->groupBy('hour')
             ->pluck('total', 'hour');
 
