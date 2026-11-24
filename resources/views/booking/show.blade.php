@@ -39,7 +39,7 @@
 
                             <div class="rounded-xl border border-dashed border-line p-4">
                                 <p class="text-sm font-semibold text-ink">Metode pembayaran</p>
-                                <p class="mt-1 text-xs leading-relaxed text-muted">Pembayaran online (QRIS &amp; transfer bank) sedang disiapkan oleh modul Pembayaran. Sementara itu pesananmu sudah tercatat dan slot aman ditahan sampai batas waktu di atas.</p>
+                                <p class="mt-1 text-xs leading-relaxed text-muted">Sistem pembayaran online otomatis sedang disiapkan oleh gateway pembayaran. Sementara itu pesananmu sudah tercatat dan slot aman ditahan sampai batas waktu di atas.</p>
                                 <button type="button" class="btn btn-primary mt-3 w-full" disabled>Bayar Sekarang (segera hadir)</button>
                             </div>
                         </div>

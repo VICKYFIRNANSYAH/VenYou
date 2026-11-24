@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Schema;
 
 class ActivityLog extends Model
 {
@@ -31,7 +32,11 @@ class ActivityLog extends Model
         string $tone = 'brand',
         string $icon = 'check-circle',
         ?User $actor = null
-    ): self {
+    ): ?self {
+        if (! Schema::hasTable('activity_logs')) {
+            return null;
+        }
+
         $user = $actor ?? auth()->user();
         $actorName = $user ? $user->name : 'Sistem / Gateway';
 

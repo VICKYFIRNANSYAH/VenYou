@@ -147,7 +147,7 @@ class DemoData
         return [
             ['code' => 'VY-'.date('ym').'-0248', 'customer' => 'Aditya Pratama', 'amount' => 360000, 'method' => 'Transfer BCA', 'ago' => '12 menit lalu'],
             ['code' => 'VY-'.date('ym').'-0247', 'customer' => 'Fajar Ramadhan', 'amount' => 300000, 'method' => 'Transfer Mandiri', 'ago' => '41 menit lalu'],
-            ['code' => 'VY-'.date('ym').'-0244', 'customer' => 'Salsabila Ayu', 'amount' => 640000, 'method' => 'QRIS', 'ago' => '2 jam lalu'],
+            ['code' => 'VY-'.date('ym').'-0244', 'customer' => 'Salsabila Ayu', 'amount' => 640000, 'method' => 'Payment Gateway', 'ago' => '2 jam lalu'],
             ['code' => 'VY-'.date('ym').'-0241', 'customer' => 'Hendra Saputra', 'amount' => 150000, 'method' => 'Transfer BRI', 'ago' => '3 jam lalu'],
         ];
     }
@@ -208,13 +208,13 @@ class DemoData
     {
         $rows = [
             ['Pembayaran reservasi', 'VY-'.date('ym').'-0246', 'Transfer BCA', 'in', 180000, 'verified', 0],
-            ['Pembayaran reservasi', 'VY-'.date('ym').'-0245', 'QRIS', 'in', 65000, 'verified', 0],
+            ['Pembayaran reservasi', 'VY-'.date('ym').'-0245', 'Payment Gateway', 'in', 65000, 'verified', 0],
             ['Pembayaran reservasi', 'VY-'.date('ym').'-0248', 'Transfer BCA', 'in', 360000, 'pending', 0],
             ['Refund pembatalan', 'VY-'.date('ym').'-0237', 'Transfer BRI', 'out', 65000, 'verified', -1],
-            ['Pembayaran reservasi', 'VY-'.date('ym').'-0236', 'QRIS', 'in', 300000, 'verified', -1],
+            ['Pembayaran reservasi', 'VY-'.date('ym').'-0236', 'Payment Gateway', 'in', 300000, 'verified', -1],
             ['Biaya perawatan lapangan', 'EXP-0112', 'Kas operasional', 'out', 450000, 'verified', -2],
             ['Pembayaran reservasi', 'VY-'.date('ym').'-0233', 'Transfer Mandiri', 'in', 640000, 'verified', -2],
-            ['Pembayaran reservasi', 'VY-'.date('ym').'-0231', 'QRIS', 'in', 180000, 'rejected', -3],
+            ['Pembayaran reservasi', 'VY-'.date('ym').'-0231', 'Payment Gateway', 'in', 180000, 'rejected', -3],
         ];
 
         return collect($rows)->map(fn ($r) => [
