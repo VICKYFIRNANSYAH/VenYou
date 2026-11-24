@@ -22,8 +22,8 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Overview')
             ->assertSee('Tren Pendapatan')
-            ->assertSee('Reservasi Terbaru')
-            ->assertSee('Activity Log');
+            ->assertSee('Status Reservasi')
+            ->assertSee('Jam Terpadat');
     }
 
     public function test_overview_shows_empty_states_without_demo_data(): void
@@ -32,7 +32,7 @@ class DashboardTest extends TestCase
 
         $this->get(route('admin.dashboard'))
             ->assertOk()
-            ->assertSee('Belum ada data booking')
+            ->assertSee('Belum ada reservasi')
             ->assertDontSee('Pratinjau data contoh');
     }
 
@@ -43,7 +43,7 @@ class DashboardTest extends TestCase
         $this->get(route('admin.dashboard'))
             ->assertOk()
             ->assertSee('Pratinjau data contoh')
-            ->assertSee('Aditya Pratama');
+            ->assertSee('Terkonfirmasi');
     }
 
     public function test_overview_ignores_invalid_range(): void

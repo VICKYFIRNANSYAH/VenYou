@@ -88,20 +88,6 @@
                                     </a>
                                 @endif
 
-                                @if (Route::has('bookings.index'))
-                                    <a href="{{ route('bookings.index') }}" class="nav-link">
-                                        <x-icon name="history" class="h-4 w-4" />
-                                        <span>Riwayat Booking</span>
-                                    </a>
-                                @endif
-
-                                @if (Route::has('dashboard'))
-                                    <a href="{{ route('dashboard') }}" class="nav-link">
-                                        <x-icon name="dashboard" class="h-4 w-4" />
-                                        <span>Dashboard</span>
-                                    </a>
-                                @endif
-
                                 @if ($isAdmin && Route::has('admin.dashboard'))
                                     <div class="my-1.5 h-px bg-line"></div>
                                     <a href="{{ route('admin.dashboard') }}" class="nav-link">

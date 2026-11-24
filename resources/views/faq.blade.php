@@ -6,14 +6,11 @@
 <div class="mx-auto max-w-4xl py-6 sm:py-10">
     {{-- Header --}}
     <div class="text-center max-w-2xl mx-auto space-y-3 pb-8 sm:pb-12 border-b border-line">
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand">
-            Pusat Bantuan
-        </span>
         <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             Pertanyaan yang Sering Diajukan
         </h1>
         <p class="text-sm text-muted leading-relaxed">
-            Temukan jawaban lengkap seputar cara pemesanan, pembayaran QRIS, sistem anti-bentrok, hingga ketentuan main di lapangan mitra VenYou.
+            Temukan jawaban lengkap seputar cara pemesanan, metode pembayaran, sistem anti-bentrok, hingga ketentuan main di lapangan mitra VenYou.
         </p>
     </div>
 
@@ -69,7 +66,7 @@
                         </span>
                     </summary>
                     <p class="mt-3 text-xs sm:text-sm text-muted leading-relaxed">
-                        Anda memiliki waktu penahanan slot (<em>hold window</em>) selama <strong>15 menit</strong> untuk menyelesaikan pembayaran dan mengunggah bukti bayar. Jika melebihi batas waktu tersebut, pesanan otomatis kedaluwarsa dan slot jam akan kembali tersedia untuk pemain lain.
+                        Anda memiliki waktu penahanan slot (<em>hold window</em>) selama <strong>15 menit</strong> untuk menyelesaikan pembayaran online. Jika melebihi batas waktu tersebut, pesanan otomatis kedaluwarsa dan slot jam akan kembali tersedia untuk pemain lain.
                     </p>
                 </details>
 
@@ -111,7 +108,7 @@
                         </span>
                     </summary>
                     <p class="mt-3 text-xs sm:text-sm text-muted leading-relaxed">
-                        VenYou mendukung pembayaran instan via <strong>QRIS</strong> yang kompatibel dengan seluruh aplikasi e-wallet (GoPay, OVO, Dana, ShopeePay, LinkAja) serta aplikasi Mobile Banking (BCA, Mandiri, BRI, BNI, dll.). Anda juga dapat melakukan transfer langsung ke rekening bank mitra yang tertera di halaman checkout.
+                        VenYou mendukung berbagai metode pembayaran otomatis melalui <strong>Payment Gateway</strong> yang kompatibel dengan seluruh aplikasi e-wallet (GoPay, OVO, Dana, ShopeePay, LinkAja), Virtual Account bank (BCA, Mandiri, BRI, BNI, dll.), serta transfer bank resmi. Semua pembayaran terverifikasi secara instan dan otomatis.
                     </p>
                 </details>
 

@@ -25,8 +25,6 @@
                 </a>
             @endforeach
         </div>
-        <button type="button" class="btn btn-secondary" disabled title="Segera hadir"><x-icon name="download" class="h-4 w-4" />Ekspor</button>
-        <a href="{{ Route::has('admin.bookings.index') ? route('admin.bookings.index') : '#' }}" class="btn btn-primary"><x-icon name="plus" class="h-4 w-4" />Reservasi</a>
     </x-admin.page-header>
 
     @if ($demo)
@@ -34,46 +32,51 @@
             <x-icon name="info" class="mt-0.5 h-4 w-4 shrink-0 text-brand" />
             <p class="text-ink">
                 <span class="font-semibold">Pratinjau data contoh.</span>
-                <span class="text-muted">Angka di bawah fiktif dan hanya tampil di lingkungan lokal (<code class="text-xs">VENYOU_DEMO_DATA=true</code>). Data asli muncul otomatis setelah tabel booking tersedia.</span>
+                <span class="text-muted">Angka di bawah merupakan data peraga pratinjau. Data riil muncul otomatis saat transaksi reservasi dibuat di sistem.</span>
             </p>
         </div>
     @endif
 
     {{-- KPI --}}
-    <section class="stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Ringkasan utama">
+    <section class="stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Ringkasan utama">
         @foreach ($kpis as $kpi)
-            <article class="card card-hover p-5">
-                <div class="flex items-start justify-between gap-3">
+            @php $kpiUrl = !empty($kpi['route']) && Route::has($kpi['route']) ? route($kpi['route']) : '#'; @endphp
+            <a href="{{ $kpiUrl }}" class="card card-hover p-4 block group transition-all duration-fast hover:border-brand/40" title="Buka menu {{ $kpi['label'] }}">
+                <div class="flex items-start justify-between gap-2.5">
                     <div class="min-w-0">
-                        <p class="text-xs font-semibold text-muted">{{ $kpi['label'] }}</p>
-                        <p class="tabular mt-2 text-[1.7rem] font-bold leading-none tracking-tight text-ink">{{ $fmt($kpi) }}</p>
+                        <p class="text-xs font-semibold text-muted group-hover:text-brand transition-colors">{{ $kpi['label'] }}</p>
+                        <p class="tabular mt-1.5 text-xl font-bold tracking-tight text-ink sm:text-2xl">{{ $fmt($kpi) }}</p>
                     </div>
-                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style="background: rgb(var(--c-{{ $kpi['color'] }}) / 0.12); color: rgb(var(--c-{{ $kpi['color'] }}))">
-                        <x-icon :name="$kpi['icon']" class="h-5 w-5" />
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105" style="background: rgb(var(--c-{{ $kpi['color'] }}) / 0.12); color: rgb(var(--c-{{ $kpi['color'] }}))">
+                        <x-icon :name="$kpi['icon']" class="h-4.5 w-4.5" />
                     </span>
                 </div>
 
-                <div class="mt-4 flex items-center justify-between gap-3">
-                    @if ($kpi['delta'] !== null)
-                        <span class="badge {{ $kpi['delta'] >= 0 ? 'badge-success' : 'badge-danger' }} !px-2">
-                            <x-icon :name="$kpi['delta'] >= 0 ? 'trending-up' : 'trending-down'" class="h-3 w-3" />
-                            {{ $kpi['delta'] >= 0 ? '+' : '' }}{{ number_format($kpi['delta'], 1, ',', '.') }}%
-                        </span>
-                    @else
-                        <span></span>
-                    @endif
-                    @if (count($kpi['spark']) > 1)
-                        <x-chart.spark :values="$kpi['spark']" :color="$kpi['color']" />
-                    @endif
+                @if ($kpi['delta'] !== null || count($kpi['spark']) > 1)
+                    <div class="mt-2.5 flex items-center justify-between gap-2">
+                        @if ($kpi['delta'] !== null)
+                            <span class="badge {{ $kpi['delta'] >= 0 ? 'badge-success' : 'badge-danger' }} !px-1.5 !text-[11px]">
+                                <x-icon :name="$kpi['delta'] >= 0 ? 'trending-up' : 'trending-down'" class="h-3 w-3" />
+                                {{ $kpi['delta'] >= 0 ? '+' : '' }}{{ number_format($kpi['delta'], 1, ',', '.') }}%
+                            </span>
+                        @endif
+                        @if (count($kpi['spark']) > 1)
+                            <x-chart.spark :values="$kpi['spark']" :color="$kpi['color']" />
+                        @endif
+                    </div>
+                @endif
+
+                <div class="mt-2.5 flex items-center justify-between text-[11px] text-muted">
+                    <span class="truncate">{{ $kpi['hint'] }}</span>
+                    <span class="text-brand font-medium opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5">Buka &rarr;</span>
                 </div>
-                <p class="mt-3 truncate text-xs text-muted">{{ $kpi['hint'] }}</p>
-            </article>
+            </a>
         @endforeach
     </section>
 
-    {{-- Pendapatan + Perlu tindakan --}}
-    <section class="mt-6 grid gap-6 lg:grid-cols-12">
-        <article class="card animate-fade-up flex flex-col lg:col-span-8" style="animation-delay: 120ms">
+    {{-- Tren Pendapatan --}}
+    <section class="mt-6">
+        <article class="card animate-fade-up flex flex-col" style="animation-delay: 120ms">
             <div class="card-header">
                 <div>
                     <h3 class="card-title">Tren Pendapatan</h3>
@@ -94,46 +97,11 @@
                 @endif
             </div>
         </article>
-
-        <article class="card animate-fade-up flex flex-col lg:col-span-4" style="animation-delay: 180ms">
-            <div class="card-header">
-                <div>
-                    <h3 class="card-title">Perlu Tindakan</h3>
-                    <p class="card-subtitle">Pembayaran menunggu verifikasi</p>
-                </div>
-                @if (count($pendingPayments))
-                    <span class="badge badge-warning">{{ count($pendingPayments) }} antre</span>
-                @endif
-            </div>
-
-            @forelse ($pendingPayments as $payment)
-                <a href="{{ Route::has('admin.payments.index') ? route('admin.payments.index') : '#' }}"
-                   class="flex items-center gap-3 border-b border-line px-5 py-3.5 transition-colors duration-fast last:border-0 hover:bg-canvas/70">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning"><x-icon name="credit-card" class="h-4 w-4" /></span>
-                    <span class="min-w-0 flex-1">
-                        <span class="block truncate text-sm font-semibold text-ink">{{ $payment['customer'] }}</span>
-                        <span class="block truncate text-xs text-muted">{{ $payment['code'] }} &middot; {{ $payment['method'] }}</span>
-                    </span>
-                    <span class="text-right">
-                        <span class="tabular block text-sm font-semibold text-ink">{{ Format::rupiahCompact($payment['amount']) }}</span>
-                        <span class="block text-[11px] text-subtle">{{ $payment['ago'] }}</span>
-                    </span>
-                </a>
-            @empty
-                <x-admin.empty-state icon="check-circle" title="Semua sudah beres" text="Tidak ada pembayaran yang menunggu verifikasi saat ini." />
-            @endforelse
-
-            @if (count($pendingPayments))
-                <div class="mt-auto border-t border-line p-3">
-                    <a href="{{ Route::has('admin.payments.index') ? route('admin.payments.index') : '#' }}" class="btn btn-secondary w-full">Buka antrean verifikasi <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
-                </div>
-            @endif
-        </article>
     </section>
 
-    {{-- Distribusi --}}
+    {{-- Distribusi Reservasi & Jam Sibuk --}}
     <section class="mt-6 grid gap-6 lg:grid-cols-12">
-        <article class="card animate-fade-up flex flex-col lg:col-span-4" style="animation-delay: 220ms">
+        <article class="card animate-fade-up flex flex-col lg:col-span-6" style="animation-delay: 180ms">
             <div class="card-header">
                 <div>
                     <h3 class="card-title">Status Reservasi</h3>
@@ -143,7 +111,7 @@
             <div class="flex flex-1 items-center p-5">
                 @if (count($statusBreakdown))
                     @php $totalBooking = array_sum(array_column($statusBreakdown, 'value')); @endphp
-                    <div class="flex w-full flex-col items-center gap-5 sm:flex-row lg:flex-col xl:flex-row">
+                    <div class="flex w-full flex-col items-center gap-5 sm:flex-row">
                         <x-chart.donut :segments="$statusBreakdown" :center="Format::number($totalBooking)" caption="Reservasi" />
                         <ul class="w-full space-y-2.5 text-sm">
                             @foreach ($statusBreakdown as $s)
@@ -160,32 +128,7 @@
             </div>
         </article>
 
-        <article class="card animate-fade-up flex flex-col lg:col-span-4" style="animation-delay: 260ms">
-            <div class="card-header">
-                <div>
-                    <h3 class="card-title">Okupansi per Venue</h3>
-                    <p class="card-subtitle">Persentase jam terpakai</p>
-                </div>
-            </div>
-            <div class="flex flex-1 flex-col justify-center space-y-4 p-5">
-                @forelse ($occupancy as $row)
-                    <div>
-                        <div class="mb-1.5 flex items-center justify-between text-sm">
-                            <span class="min-w-0 truncate font-medium text-ink">{{ $row['name'] }}</span>
-                            <span class="tabular ml-3 font-semibold text-ink">{{ $row['value'] }}%</span>
-                        </div>
-                        <div class="h-2 overflow-hidden rounded-full bg-line/70">
-                            <div class="chart-bar-x h-full rounded-full" style="width: {{ $row['value'] }}%; background: rgb(var(--c-chart-{{ ($loop->index % 6) + 1 }}))"></div>
-                        </div>
-                        <p class="mt-1 text-[11px] text-muted">{{ $row['sport'] }}</p>
-                    </div>
-                @empty
-                    <x-admin.empty-state icon="building" title="Belum ada venue" text="Tambahkan venue untuk melihat tingkat okupansinya." class="!py-8" />
-                @endforelse
-            </div>
-        </article>
-
-        <article class="card animate-fade-up flex flex-col lg:col-span-4" style="animation-delay: 300ms">
+        <article class="card animate-fade-up flex flex-col lg:col-span-6" style="animation-delay: 240ms">
             <div class="card-header">
                 <div>
                     <h3 class="card-title">Jam Terpadat</h3>
@@ -207,87 +150,6 @@
                     <x-admin.empty-state icon="clock" title="Belum ada pola jam" text="Pola jam sibuk terbentuk dari data reservasi." class="!py-8" />
                 @endif
             </div>
-        </article>
-    </section>
-
-    {{-- Reservasi terbaru + aktivitas --}}
-    <section class="mt-6 grid gap-6 lg:grid-cols-12">
-        <article class="card animate-fade-up flex flex-col overflow-hidden lg:col-span-8" style="animation-delay: 340ms">
-            <div class="card-header">
-                <div>
-                    <h3 class="card-title">Reservasi Terbaru</h3>
-                    <p class="card-subtitle">Reservasi terakhir yang masuk ke sistem</p>
-                </div>
-                <a href="{{ Route::has('admin.bookings.index') ? route('admin.bookings.index') : '#' }}" class="btn btn-ghost btn-sm text-brand">Lihat semua <x-icon name="arrow-up-right" class="h-3.5 w-3.5" /></a>
-            </div>
-
-            @if (count($recentBookings))
-                <div class="overflow-x-auto">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Customer</th>
-                                <th>Venue</th>
-                                <th>Jadwal</th>
-                                <th class="text-right">Total</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($recentBookings as $b)
-                                <tr>
-                                    <td>
-                                        <div class="flex items-center gap-2.5">
-                                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-[10px] font-bold text-brand">{{ collect(explode(' ', $b['customer']))->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('') }}</span>
-                                            <div class="whitespace-nowrap">
-                                                <p class="font-semibold text-ink">{{ $b['customer'] }}</p>
-                                                <p class="tabular text-[11px] text-subtle">{{ $b['code'] }}</p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td class="whitespace-nowrap text-ink">{{ $b['venue'] }}<span class="block text-[11px] text-subtle">{{ $b['court'] }}</span></td>
-                                    <td class="whitespace-nowrap text-ink">{{ $b['date'] }}<span class="block text-[11px] text-subtle">{{ $b['time'] }}</span></td>
-                                    <td class="tabular whitespace-nowrap text-right font-semibold text-ink">{{ Format::rupiah($b['total']) }}</td>
-                                    <td><x-admin.status :value="$b['status']" /></td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            @else
-                <x-admin.empty-state icon="calendar" title="Belum ada data booking" text="Reservasi terbaru akan muncul di sini setelah modul reservasi tersedia dan digunakan." />
-            @endif
-        </article>
-
-        <article class="card animate-fade-up flex flex-col lg:col-span-4" style="animation-delay: 380ms">
-            <div class="card-header">
-                <div>
-                    <h3 class="card-title">Aktivitas Terbaru</h3>
-                    <p class="card-subtitle">Jejak tindakan admin &amp; customer</p>
-                </div>
-                <a href="{{ Route::has('admin.activity-logs.index') ? route('admin.activity-logs.index') : '#' }}" class="btn btn-ghost btn-sm text-brand">Semua</a>
-            </div>
-
-            @if (count($activities))
-                <ol class="relative space-y-5 p-5">
-                    <span class="absolute bottom-7 left-[2.1rem] top-7 w-px bg-line" aria-hidden="true"></span>
-                    @foreach ($activities as $a)
-                        @php
-                            $tone = ['success' => 'bg-success/10 text-success', 'danger' => 'bg-danger/10 text-danger', 'warning' => 'bg-warning/10 text-warning', 'brand' => 'bg-brand/10 text-brand', 'neutral' => 'bg-muted/10 text-muted'][$a['tone']] ?? 'bg-muted/10 text-muted';
-                        @endphp
-                        <li class="relative flex gap-3">
-                            <span class="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ring-4 ring-surface {{ $tone }}"><x-icon :name="$a['icon']" class="h-3.5 w-3.5" /></span>
-                            <div class="min-w-0 text-sm">
-                                <p class="text-ink"><span class="font-semibold">{{ $a['actor'] }}</span> <span class="text-muted">{{ $a['action'] }}</span></p>
-                                <p class="truncate text-xs text-muted">{{ $a['target'] }}</p>
-                                <p class="mt-0.5 text-[11px] text-subtle">{{ $a['time'] }}</p>
-                            </div>
-                        </li>
-                    @endforeach
-                </ol>
-            @else
-                <x-admin.empty-state icon="history" title="Belum ada aktivitas" text="Jejak aktivitas akan tercatat otomatis setelah Activity Log aktif." />
-            @endif
         </article>
     </section>
 @endsection

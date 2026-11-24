@@ -3,11 +3,9 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Auth\UserBookingsController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\VenueCatalogController;
 use App\Models\Venue;
 use Illuminate\Support\Facades\Route;
@@ -43,6 +41,8 @@ Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 // Katalog venue
 Route::get('/venues', [VenueCatalogController::class, 'index'])->name('venues.index');
 Route::get('/venues/{venue:slug}', [VenueCatalogController::class, 'show'])->name('venues.show');
+Route::redirect('/venue', '/venues', 301);
+Route::get('/venue/{slug}', fn ($slug) => redirect('/venues/'.$slug, 301));
 
 // Halaman Kontak & Bantuan
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index');
@@ -50,15 +50,17 @@ Route::post('/kontak', [ContactController::class, 'send'])->middleware('throttle
 
 // Syarat & Ketentuan Layanan
 Route::view('/syarat-ketentuan', 'terms')->name('terms');
+Route::redirect('/syarat-dan-ketentuan', '/syarat-ketentuan', 301);
 
 // FAQ
 Route::view('/faq', 'faq')->name('faq.index');
 
-// Profil pengguna
+// Profil pengguna & riwayat booking (terpadu dalam 1 menu)
 Route::middleware('auth')->group(function () {
-    Route::get('/profil', fn () => view('profile.edit'))->name('profile.edit');
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
-    Route::get('/pesanan', [UserBookingsController::class, 'index'])->name('bookings.index');
+    Route::get('/pesanan', fn () => redirect()->route('profile.edit', ['tab' => 'pesanan']))->name('bookings.index');
+    Route::get('/dashboard', fn () => redirect()->route('profile.edit'))->name('dashboard');
 });
 
 // Pemesanan (pemesan tamu tidak perlu login; halaman status memakai signed URL)
@@ -69,7 +71,7 @@ Route::post('/booking/{booking:code}/cancel', [BookingController::class, 'cancel
 Route::get('/cek-pesanan', [BookingController::class, 'lookup'])->name('booking.lookup');
 Route::post('/cek-pesanan', [BookingController::class, 'find'])->middleware('throttle:10,1')->name('booking.find');
 
-// Pembayaran via VINSIA PAY (route bertanda tangan, dipanggil dari halaman status booking)
+// Pembayaran via Payment Gateway (route bertanda tangan, dipanggil dari halaman status booking)
 Route::post('/payment/{booking:code}/create', [PaymentController::class, 'create'])
     ->middleware('signed')->name('payment.create');
 Route::get('/payment/{booking:code}/status', [PaymentController::class, 'status'])
@@ -77,11 +79,6 @@ Route::get('/payment/{booking:code}/status', [PaymentController::class, 'status'
 // Webhook gateway: tanpa session/CSRF, diverifikasi lewat signature_key
 Route::post('/payment/webhook', [PaymentController::class, 'webhook'])
     ->name('payment.webhook');
-
-// Dashboard (memerlukan auth)
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
-});
 
 // Panel admin (/admin/*)
 require __DIR__.'/admin.php';

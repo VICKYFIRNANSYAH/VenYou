@@ -25,7 +25,7 @@
                 </h1>
 
                 <p class="text-muted text-base leading-relaxed max-w-md">
-                    Temukan venue futsal, badminton, hingga basket terdekat, cek jadwal kosong secara langsung, dan booking tanpa antre.
+                    Temukan venue futsal, badminton, hingga basket terdekat, cek jadwal kosong secara langsung, dan booking secara instan.
                 </p>
 
                 <div class="pt-2 flex flex-wrap items-center gap-4">
@@ -118,7 +118,6 @@
                             <option value="futsal">Futsal</option>
                             <option value="badminton">Badminton</option>
                             <option value="basket">Basket</option>
-                            <option value="mini-soccer">Mini Soccer</option>
                         </select>
                     </div>
                 </div>
@@ -171,7 +170,7 @@
                         Jadwal Langsung &amp; Tiket Otomatis
                     </h2>
                     <p class="mt-1 text-xs text-white/80">
-                        Pilih jam main, upload bukti bayar, dan tunjukkan kode booking saat tiba.
+                        Pilih jam main, bayar instan online, dan tunjukkan kode booking saat tiba.
                     </p>
                 </div>
 
@@ -317,9 +316,9 @@
                 <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-brand/15 text-brand font-display font-extrabold text-base">
                     02
                 </div>
-                <h3 class="font-display font-bold text-base text-ink">Bayar Instan via QRIS</h3>
+                <h3 class="font-display font-bold text-base text-ink">Booking dan Bayar</h3>
                 <p class="text-xs text-muted leading-relaxed">
-                    Scan QRIS dengan aplikasi bank atau e-wallet apa saja (BCA, Mandiri, GoPay, Dana). Slot langsung otomatis terkunci.
+                    Pilih metode pembayaran yang tersedia dan selesaikan transaksi secara aman. Slot jadwal langsung otomatis terkunci.
                 </p>
             </div>
 
@@ -331,7 +330,7 @@
                 </div>
                 <h3 class="font-display font-bold text-base text-ink">Tunjukkan E-Tiket di Lokasi</h3>
                 <p class="text-xs text-muted leading-relaxed">
-                    Saat tiba di venue, cukup tunjukkan kode booking di layar ponsel ke penjaga lapangan. Lapangan siap digunakan!
+                    Saat tiba di venue, cukup tunjukkan kode booking atau scan QR tiket di layar ponsel ke pengelola. Lapangan siap digunakan!
                 </p>
             </div>
         </div>
@@ -341,14 +340,11 @@
     <section class="mt-20 reveal-on-scroll">
         <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8 shadow-soft flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="space-y-1.5 text-center md:text-left">
-                <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-0.5 text-xs font-bold text-brand">
-                    Pusat Bantuan
-                </span>
                 <h2 class="text-xl sm:text-2xl font-bold font-display text-ink tracking-tight">
                     Punya Pertanyaan Seputar Sewa Lapangan?
                 </h2>
                 <p class="text-xs sm:text-sm text-muted max-w-xl">
-                    Pelajari metode pembayaran QRIS, sistem penguncian slot anti-bentrok, hingga ketentuan reschedule di halaman Tanya Jawab kami.
+                    Pelajari metode pembayaran, sistem penguncian slot anti-bentrok, hingga ketentuan reschedule di halaman Tanya Jawab kami.
                 </p>
             </div>
             <a href="{{ Route::has('faq.index') ? route('faq.index') : url('/faq') }}"
@@ -361,11 +357,11 @@
     {{-- Section: Mitra Venue (Tone Profesional & Solutif) --}}
     <section id="gabung-mitra" class="mt-20 reveal-on-scroll reveal-scale">
         <div class="rounded-3xl bg-brand-950 border border-white/10 p-8 sm:p-12 text-white shadow-float relative overflow-hidden">
-            <div class="relative z-10 max-w-2xl space-y-4">
+            <div class="relative z-10 w-full space-y-4">
                 <h2 class="text-2xl sm:text-3xl font-display font-black leading-tight">
-                    Punya Lapangan Futsal, Badminton, atau Mini Soccer?
+                    Punya Lapangan Olahraga? Gabung Jadi Mitra VenYou
                 </h2>
-                <p class="text-sm text-white/80 leading-relaxed max-w-xl">
+                <p class="text-sm text-white/80 leading-relaxed max-w-4xl">
                     Tinggalkan pencatatan manual di buku tulis yang rawan dobel booking. Hubungkan venue Anda ke sistem reservasi otomatis VenYou dan jangkau ribuan pemain aktif di kotamu.
                 </p>
                 <div class="pt-3 flex flex-wrap items-center gap-4">

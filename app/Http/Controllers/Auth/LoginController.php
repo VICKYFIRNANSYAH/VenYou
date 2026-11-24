@@ -71,8 +71,8 @@ class LoginController extends Controller
                 return redirect()->intended(route('admin.dashboard'));
             }
 
-            // Jika user biasa/customer
-            return redirect()->intended(route('dashboard'));
+            // Jika user biasa/customer, arahkan ke profil terpadu
+            return redirect()->intended(route('profile.edit'));
         }
 
         return back()->withErrors([
