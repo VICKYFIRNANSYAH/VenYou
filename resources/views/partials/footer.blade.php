@@ -1,13 +1,13 @@
 <footer class="bg-surface border-t border-line mt-16 pt-12 pb-8 text-sm text-muted">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 pb-10 border-b border-line">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-line">
             {{-- Brand & Deskripsi --}}
             <div class="lg:col-span-2 space-y-4">
                 <a href="{{ url('/') }}" class="inline-flex">
                     <x-brand-logo size="h-10 w-10" sub="Venue For You" />
                 </a>
                 <p class="text-xs text-muted leading-relaxed max-w-sm">
-                    Platform reservasi venue dan fasilitas olahraga terbaik. Temukan lapangan di sekitarmu, cek jadwal kosong secara real-time, dan booking tanpa antre.
+                    Platform reservasi venue dan fasilitas olahraga terbaik. Temukan lapangan di sekitarmu, cek jadwal kosong secara real-time, dan booking secara instan.
                 </p>
             </div>
 
@@ -22,18 +22,7 @@
                 </ul>
             </div>
 
-            {{-- Kolom 2: Cabang Olahraga --}}
-            <div>
-                <p class="font-bold text-ink text-xs uppercase tracking-wider mb-4">Kategori Populer</p>
-                <ul class="space-y-2.5 text-xs">
-                    <li><a href="{{ Route::has('venues.index') ? route('venues.index', ['sport' => 'futsal']) : '#katalog' }}" class="hover:text-brand transition-colors">Sewa Lapangan Futsal</a></li>
-                    <li><a href="{{ Route::has('venues.index') ? route('venues.index', ['sport' => 'badminton']) : '#katalog' }}" class="hover:text-brand transition-colors">Sewa Lapangan Badminton</a></li>
-                    <li><a href="{{ Route::has('venues.index') ? route('venues.index', ['sport' => 'basket']) : '#katalog' }}" class="hover:text-brand transition-colors">Sewa Lapangan Basket</a></li>
-                    <li><a href="{{ Route::has('venues.index') ? route('venues.index', ['sport' => 'mini-soccer']) : '#katalog' }}" class="hover:text-brand transition-colors">Sewa Mini Soccer</a></li>
-                </ul>
-            </div>
-
-            {{-- Kolom 3: Bantuan & Kontak --}}
+            {{-- Kolom 2: Bantuan & Kontak --}}
             <div>
                 <p class="font-bold text-ink text-xs uppercase tracking-wider mb-4">Bantuan</p>
                 <ul class="space-y-2.5 text-xs">
@@ -45,12 +34,9 @@
             </div>
         </div>
 
-        {{-- Bottom Copyright & Social --}}
-        <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+        {{-- Bottom Copyright --}}
+        <div class="pt-6 text-center sm:text-left text-xs">
             <p>&copy; {{ date('Y') }} <strong>VenYou</strong>. Hak cipta dilindungi undang-undang.</p>
-            <div class="flex items-center gap-4 text-muted">
-                <span>Dibuat untuk komunitas pecinta olahraga di Indonesia.</span>
-            </div>
         </div>
     </div>
 </footer>
