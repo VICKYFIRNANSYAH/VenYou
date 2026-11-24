@@ -40,6 +40,8 @@ Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 // Katalog venue
 Route::get('/venues', [VenueCatalogController::class, 'index'])->name('venues.index');
 Route::get('/venues/{venue:slug}', [VenueCatalogController::class, 'show'])->name('venues.show');
+Route::redirect('/venue', '/venues', 301);
+Route::get('/venue/{slug}', fn ($slug) => redirect('/venues/'.$slug, 301));
 
 // Halaman Kontak & Bantuan
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index');
@@ -47,6 +49,7 @@ Route::post('/kontak', [ContactController::class, 'send'])->middleware('throttle
 
 // Syarat & Ketentuan Layanan
 Route::view('/syarat-ketentuan', 'terms')->name('terms');
+Route::redirect('/syarat-dan-ketentuan', '/syarat-ketentuan', 301);
 
 // FAQ
 Route::view('/faq', 'faq')->name('faq.index');
