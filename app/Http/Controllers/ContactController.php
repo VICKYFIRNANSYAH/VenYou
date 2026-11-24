@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -36,8 +37,14 @@ class ContactController extends Controller
             'message.min' => 'Pesan minimal terdiri dari 10 karakter.',
         ]);
 
-        // Catatan: Di production, ini bisa memicu notification/email ke tim support.
-        // Untuk saat ini, kembalikan flash session sukses yang ramah pengguna.
+        // Catatan: Pemicu notifikasi dan log aktivitas sistem untuk admin
+        ActivityLog::log(
+            action: 'mengirim pesan bantuan',
+            target: "Topik: {$validated['topic']} dari {$validated['name']} ({$validated['email']})",
+            tone: 'brand',
+            icon: 'mail'
+        );
+
         return back()->with('success', 'Terima kasih, '.$validated['name'].'! Pesan Anda telah kami terima. Tim Customer Care VenYou akan segera menghubungi Anda.');
     }
 }

@@ -3,6 +3,11 @@
     $userName = $user?->name ?? 'Administrator';
     $userRole = $user?->role ?? 'admin';
     $initials = collect(preg_split('/\s+/', trim($userName)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('');
+
+    $notificationService = app(\App\Services\Admin\AdminNotificationService::class);
+    $notifData = $notificationService->getNotifications();
+    $unreadCount = $notifData['unread_count'];
+    $notifications = $notifData['items'];
 @endphp
 
 <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/85 px-4 backdrop-blur-md sm:px-6">
@@ -19,41 +24,71 @@
     </form>
 
     <div class="ml-auto flex items-center gap-1.5">
-        <a href="{{ route('venues.index') }}" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-1.5 text-xs font-semibold text-ink hover:border-brand hover:text-brand transition-colors" title="Buka Katalog Publik VenYou di Tab Baru">
-            <x-icon name="layers" class="h-3.5 w-3.5 text-brand" />
-            <span>Katalog Publik</span>
-            <x-icon name="external" class="h-3 w-3 text-muted" />
-        </a>
-
         <x-theme-toggle />
 
-        {{-- Notifikasi --}}
+        {{-- Notifikasi Interaktif Real-time --}}
         <details class="relative" data-dropdown>
-            <summary class="btn btn-ghost btn-icon relative list-none" aria-label="Notifikasi">
+            <summary class="btn btn-ghost btn-icon relative list-none" aria-label="Notifikasi ({{ $unreadCount }} perlu tindakan)">
                 <x-icon name="bell" class="h-[18px] w-[18px]" />
-                <span class="absolute right-2 top-2 h-2 w-2 rounded-full bg-danger ring-2 ring-surface"></span>
+                @if ($unreadCount > 0)
+                    <span class="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9px] font-bold text-white ring-2 ring-surface animate-pulse">
+                        {{ $unreadCount > 9 ? '9+' : $unreadCount }}
+                    </span>
+                @endif
             </summary>
-            <div class="card absolute right-0 mt-2 w-80 animate-slide-down shadow-pop">
-                <div class="card-header !py-3">
-                    <p class="card-title">Notifikasi</p>
-                    <span class="badge badge-brand">Baru</span>
-                </div>
-                <div class="divide-y divide-line text-sm">
-                    <a href="{{ Route::has('admin.payments.index') ? route('admin.payments.index') : '#' }}" class="flex gap-3 px-4 py-3 hover:bg-canvas">
-                        <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-warning/10 text-warning"><x-icon name="credit-card" class="h-4 w-4" /></span>
-                        <span>
-                            <span class="block font-semibold text-ink">Bukti pembayaran menunggu</span>
-                            <span class="block text-xs text-muted">Tinjau dan verifikasi pembayaran masuk.</span>
-                        </span>
-                    </a>
-                    <a href="{{ Route::has('admin.bookings.index') ? route('admin.bookings.index') : '#' }}" class="flex gap-3 px-4 py-3 hover:bg-canvas">
-                        <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand"><x-icon name="calendar-check" class="h-4 w-4" /></span>
-                        <span>
-                            <span class="block font-semibold text-ink">Reservasi baru masuk</span>
-                            <span class="block text-xs text-muted">Periksa jadwal agar tidak bentrok.</span>
-                        </span>
+            <div class="card absolute right-0 mt-2 w-80 sm:w-96 animate-slide-down shadow-pop overflow-hidden">
+                <div class="card-header !py-3 flex items-center justify-between border-b border-line">
+                    <div class="flex items-center gap-2">
+                        <p class="card-title text-sm font-bold text-ink">Notifikasi</p>
+                        @if ($unreadCount > 0)
+                            <span class="badge badge-warning text-[10px]">{{ $unreadCount }} Perlu Tindakan</span>
+                        @else
+                            <span class="badge badge-neutral text-[10px]">Terbaru</span>
+                        @endif
+                    </div>
+                    <a href="{{ route('admin.activity-logs.index') }}" class="text-[11px] font-semibold text-brand hover:underline">
+                        Activity Log &rarr;
                     </a>
                 </div>
+                <div class="max-h-96 overflow-y-auto divide-y divide-line text-sm">
+                    @forelse ($notifications as $n)
+                        @php
+                            $toneClass = match ($n['tone']) {
+                                'warning' => 'bg-warning/10 text-warning',
+                                'success' => 'bg-success/10 text-success',
+                                'danger' => 'bg-danger/10 text-danger',
+                                'brand' => 'bg-brand/10 text-brand',
+                                default => 'bg-muted/10 text-muted',
+                            };
+                        @endphp
+                        <a href="{{ $n['url'] }}" class="flex items-start gap-3 p-3.5 transition-colors duration-fast hover:bg-canvas {{ !empty($n['unread']) ? 'bg-brand/5' : '' }}">
+                            <span class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg {{ $toneClass }}">
+                                <x-icon :name="$n['icon']" class="h-4 w-4" />
+                            </span>
+                            <span class="min-w-0 flex-1">
+                                <span class="flex items-center justify-between gap-1">
+                                    <span class="block truncate font-bold text-xs text-ink">{{ $n['title'] }}</span>
+                                    <span class="tabular shrink-0 text-[10px] text-subtle">{{ $n['time'] }}</span>
+                                </span>
+                                <span class="block truncate text-xs font-semibold text-ink mt-0.5">{{ $n['subtitle'] }}</span>
+                                <span class="block truncate text-[11px] text-muted">{{ $n['detail'] }}</span>
+                            </span>
+                        </a>
+                    @empty
+                        <div class="p-6 text-center text-xs text-muted">
+                            <x-icon name="check-circle" class="mx-auto h-7 w-7 text-success mb-2" />
+                            <p class="font-bold text-ink">Tidak ada notifikasi baru</p>
+                            <p class="mt-0.5 text-muted">Semua pesanan dan aktivitas operasional telah terkelola.</p>
+                        </div>
+                    @endforelse
+                </div>
+                @if ($notifications->isNotEmpty())
+                    <div class="border-t border-line bg-canvas/50 p-2 text-center">
+                        <a href="{{ route('admin.bookings.index') }}" class="text-xs font-semibold text-brand hover:underline">
+                            Buka Daftar Reservasi Lengkap &rarr;
+                        </a>
+                    </div>
+                @endif
             </div>
         </details>
 
