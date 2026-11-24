@@ -29,6 +29,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
 
     // Operasional
     Route::get('/reservasi', [BookingController::class, 'index'])->name('bookings.index');
+    Route::post('/reservasi/scan', [BookingController::class, 'scan'])->name('bookings.scan');
+    Route::post('/reservasi/bulk-action', [BookingController::class, 'bulkAction'])->name('bookings.bulk');
+    Route::patch('/reservasi/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
     Route::get('/venue', [VenueController::class, 'index'])->name('venues.index');
     Route::post('/venue', [VenueController::class, 'store'])->name('venues.store');
     Route::post('/venue/resolve-location', [VenueController::class, 'resolveLocation'])->name('venues.resolve-location');
