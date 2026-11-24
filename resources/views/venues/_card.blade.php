@@ -37,11 +37,11 @@
         </h3>
 
         <ul class="mt-2.5 flex flex-wrap gap-1.5" aria-label="Fasilitas">
-            @foreach (array_slice($venue->facilities, 0, 3) as $facility)
+            @foreach (array_slice($venue->facilities ?? [], 0, 3) as $facility)
                 <li class="rounded-md border border-line bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink">{{ $facility }}</li>
             @endforeach
-            @if (count($venue->facilities) > 3)
-                <li class="rounded-md border border-line bg-canvas px-2 py-0.5 text-[11px] text-muted">+{{ count($venue->facilities) - 3 }}</li>
+            @if (count($venue->facilities ?? []) > 3)
+                <li class="rounded-md border border-line bg-canvas px-2 py-0.5 text-[11px] text-muted">+{{ count($venue->facilities ?? []) - 3 }}</li>
             @endif
         </ul>
 
