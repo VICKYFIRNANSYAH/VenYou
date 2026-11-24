@@ -1,39 +1,59 @@
 @extends('layouts.admin')
 
-@section('title', 'Verifikasi Pembayaran')
+@section('title', 'Transaksi Pembayaran')
 
 @section('content')
     @php use App\Support\Format; @endphp
 
-    <x-admin.page-header title="Verifikasi Pembayaran" subtitle="Periksa bukti transfer yang masuk, lalu setujui atau tolak." />
+    <x-admin.page-header title="Transaksi Pembayaran" subtitle="Riwayat transaksi pembayaran yang otomatis terverifikasi melalui Payment Gateway (QRIS, VA Bank & E-Wallet)." />
 
     @if (count($rows))
         <div class="card animate-fade-up overflow-hidden">
-            <x-admin.toolbar target="#tabel-pembayaran" placeholder="Cari referensi atau metode..."
-                             :statuses="['pending' => 'Menunggu', 'verified' => 'Terverifikasi', 'rejected' => 'Ditolak']" />
+            <x-admin.toolbar target="#tabel-pembayaran" placeholder="Cari referensi, kode booking, customer, atau saluran..."
+                             :statuses="['verified' => 'Terverifikasi (Lunas)', 'pending' => 'Menunggu Pembayaran']" />
 
             <div class="overflow-x-auto">
-                <table id="tabel-pembayaran" class="data-table">
+                <table id="tabel-pembayaran" class="data-table w-full">
                     <thead>
-                        <tr><th>Referensi</th><th>Metode</th><th>Tanggal</th><th class="text-right">Jumlah</th><th>Status</th><th class="text-right">Aksi</th></tr>
+                        <tr>
+                            <th>Referensi Transaksi</th>
+                            <th>Kode Booking</th>
+                            <th>Customer</th>
+                            <th>Saluran Gateway</th>
+                            <th>Waktu Masuk</th>
+                            <th class="text-right">Nominal</th>
+                            <th class="text-right">Status Gateway</th>
+                        </tr>
                     </thead>
                     <tbody>
                         @foreach ($rows as $p)
-                            <tr data-status="{{ $p['status'] }}">
-                                <td class="tabular whitespace-nowrap font-semibold text-ink">{{ $p['ref'] }}</td>
-                                <td class="whitespace-nowrap text-muted">{{ $p['method'] }}</td>
-                                <td class="whitespace-nowrap text-muted">{{ $p['date'] }}</td>
-                                <td class="tabular whitespace-nowrap text-right font-semibold text-ink">{{ Format::rupiah($p['amount']) }}</td>
-                                <td><x-admin.status :value="$p['status']" /></td>
-                                <td class="text-right">
-                                    @if ($p['status'] === 'pending')
-                                        <div class="inline-flex gap-1.5">
-                                            <button type="button" class="btn btn-secondary btn-sm" disabled>Tolak</button>
-                                            <button type="button" class="btn btn-primary btn-sm" disabled>Verifikasi</button>
-                                        </div>
-                                    @else
-                                        <button type="button" class="btn btn-ghost btn-sm" disabled>Detail</button>
-                                    @endif
+                            <tr class="hover:bg-canvas/60 transition-colors" data-status="{{ $p['status'] }}">
+                                <td class="tabular whitespace-nowrap font-mono text-xs font-semibold text-ink">
+                                    {{ $p['ref'] }}
+                                </td>
+                                <td class="whitespace-nowrap font-mono text-xs text-brand font-bold">
+                                    {{ $p['booking_code'] ?? '-' }}
+                                </td>
+                                <td class="whitespace-nowrap font-medium text-xs text-ink">
+                                    {{ $p['customer'] ?? 'Pelanggan' }}
+                                </td>
+                                <td class="whitespace-nowrap text-xs text-muted">
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-canvas border border-line text-ink font-medium">
+                                        <x-icon name="credit-card" class="h-3 w-3 text-brand" />
+                                        <span>{{ $p['method'] }}</span>
+                                    </span>
+                                </td>
+                                <td class="whitespace-nowrap text-xs text-muted">
+                                    {{ $p['date'] }}
+                                </td>
+                                <td class="tabular whitespace-nowrap text-right font-bold text-xs text-ink">
+                                    {{ Format::rupiah($p['amount']) }}
+                                </td>
+                                <td class="text-right whitespace-nowrap">
+                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-success bg-success/10 px-2.5 py-1 rounded-lg">
+                                        <x-icon name="check-circle" class="h-3.5 w-3.5" />
+                                        <span>Otomatis Terverifikasi</span>
+                                    </span>
                                 </td>
                             </tr>
                         @endforeach
@@ -44,8 +64,8 @@
         </div>
     @else
         <div class="card animate-fade-up">
-            <x-admin.empty-state icon="credit-card" title="Belum ada pembayaran"
-                                 text="Bukti bayar yang diunggah customer akan antre di sini untuk diverifikasi setelah modul Pembayaran (Orang 4) tersedia." />
+            <x-admin.empty-state icon="credit-card" title="Belum ada transaksi pembayaran"
+                                 text="Seluruh transaksi pembayaran yang diproses otomatis melalui payment gateway akan tampil di sini." />
         </div>
     @endif
 @endsection
