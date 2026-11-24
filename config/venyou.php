@@ -12,10 +12,10 @@ return [
     | admin menampilkan DATA CONTOH (diberi label jelas di UI) agar tata letak
     | dapat ditinjau. Tabel yang sudah ada di database selalu dipakai lebih dulu.
     |
-    | WAJIB false di produksi (default). Aktifkan hanya di .env lokal.
+    | Safeguard: Di environment production, demo data OTOMATIS false (tidak aktif).
     |
     */
-    'demo_data' => (bool) env('VENYOU_DEMO_DATA', false),
+    'demo_data' => env('APP_ENV') === 'production' ? false : (bool) env('VENYOU_DEMO_DATA', false),
 
     /*
     |--------------------------------------------------------------------------

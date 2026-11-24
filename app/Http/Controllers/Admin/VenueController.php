@@ -23,10 +23,11 @@ class VenueController extends Controller
 
     public function index(): View
     {
-        $realVenues = Venue::with(['allCourts', 'photos', 'reviews'])->orderBy('name')->get();
+        $paginator = null;
 
-        if ($realVenues->isNotEmpty()) {
-            $venues = $realVenues->map(function (Venue $v) {
+        if (Venue::exists()) {
+            $paginator = Venue::with(['allCourts', 'photos', 'reviews'])->orderBy('name')->paginate(12)->withQueryString();
+            $venues = collect($paginator->items())->map(function (Venue $v) {
                 return [
                     'id' => $v->id,
                     'name' => $v->name,
@@ -85,6 +86,7 @@ class VenueController extends Controller
 
         return view('admin.venues.index', [
             'venues' => $venues,
+            'paginator' => $paginator,
             'sports' => Venue::SPORTS,
             'cities' => $cities,
         ]);

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\SlotUnavailableException;
+use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\Court;
 use App\Models\Venue;
@@ -220,6 +221,8 @@ class BookingService
             'cancelled_at' => now(),
         ]);
 
+        ActivityLog::log('membatalkan reservasi', $booking->code, 'danger', 'x');
+
         return true;
     }
 
@@ -238,6 +241,8 @@ class BookingService
             'status' => Booking::STATUS_CHECKED,
         ]);
 
+        ActivityLog::log('melakukan check-in via QR', $booking->code, 'brand', 'qr');
+
         return true;
     }
 
@@ -248,6 +253,8 @@ class BookingService
             $booking->update([
                 'status' => Booking::STATUS_COMPLETED,
             ]);
+
+            ActivityLog::log('menandai reservasi selesai', $booking->code, 'success', 'check-circle');
 
             return true;
         }
@@ -262,6 +269,8 @@ class BookingService
             $booking->update([
                 'status' => Booking::STATUS_CONFIRMED,
             ]);
+
+            ActivityLog::log('mengonfirmasi pembayaran lunas', $booking->code, 'success', 'check-circle');
 
             return true;
         }
