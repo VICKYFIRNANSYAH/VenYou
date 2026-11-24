@@ -6,10 +6,6 @@
     <div class="mx-auto max-w-6xl space-y-10 py-4 sm:py-8">
         {{-- Header Section --}}
         <div class="text-center max-w-2xl mx-auto space-y-3">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-brand/10 px-3.5 py-1 text-xs font-bold text-brand">
-                <x-icon name="mail" class="h-3.5 w-3.5" />
-                <span>Pusat Bantuan &amp; Kontak</span>
-            </span>
             <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
                 Hubungi Tim VenYou
             </h1>

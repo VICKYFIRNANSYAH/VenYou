@@ -6,14 +6,11 @@
 <div class="mx-auto max-w-4xl py-6 sm:py-10">
     {{-- Header --}}
     <div class="text-center max-w-2xl mx-auto space-y-3 pb-8 sm:pb-12 border-b border-line">
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1 text-xs font-bold text-brand">
-            Pusat Bantuan
-        </span>
         <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             Pertanyaan yang Sering Diajukan
         </h1>
         <p class="text-sm text-muted leading-relaxed">
-            Temukan jawaban lengkap seputar cara pemesanan, pembayaran QRIS, sistem anti-bentrok, hingga ketentuan main di lapangan mitra VenYou.
+            Temukan jawaban lengkap seputar cara pemesanan, metode pembayaran, sistem anti-bentrok, hingga ketentuan main di lapangan mitra VenYou.
         </p>
     </div>
 
