@@ -34,7 +34,7 @@ class LoginTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('profile.edit'));
     }
 
     public function test_user_dapat_login_menggunakan_username_atau_nama(): void
@@ -52,7 +52,7 @@ class LoginTest extends TestCase
         ]);
 
         $this->assertAuthenticatedAs($user);
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('profile.edit'));
     }
 
     public function test_user_admin_dapat_login_dan_diarahkan_ke_admin_dashboard(): void

@@ -1,165 +1,401 @@
 @extends('layouts.app')
 
-@section('title', 'Profil Saya - VenYou')
+@section('title', 'Profil Saya - '.config('app.name', 'VenYou'))
 
 @section('content')
-<div class="mx-auto max-w-3xl py-12 px-4 sm:px-6 lg:px-8">
-    {{-- Header --}}
-    <div class="mb-8">
-        <h1 class="text-2xl font-bold text-ink">Profil Saya</h1>
-        <p class="mt-1 text-muted">Kelola informasi akun dan preferensi Anda.</p>
+@php
+    use App\Support\Format;
+@endphp
+
+<div class="mx-auto max-w-5xl py-8 px-4 sm:px-6 lg:px-8">
+    {{-- Header Pengguna --}}
+    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-line pb-6">
+        <div class="flex items-center gap-4">
+            <div class="relative">
+                @if ($user->avatarUrl())
+                    <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-16 w-16 rounded-full object-cover ring-2 ring-line">
+                @else
+                    <div class="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-ink ring-2 ring-line">
+                        {{ $initials }}
+                    </div>
+                @endif
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-ink">{{ $user->name }}</h1>
+                <p class="text-xs sm:text-sm text-muted flex flex-wrap items-center gap-2 mt-0.5">
+                    <span>{{ $user->email }}</span>
+                    @if ($user->phone)
+                        <span>&bull;</span>
+                        <span>{{ $user->phone }}</span>
+                    @endif
+                    <span>&bull;</span>
+                    <span class="badge {{ ($user->role ?? 'customer') === 'admin' ? 'badge-brand' : 'badge-neutral' }} !text-[10px] !py-0 !px-2">
+                        {{ ($user->role ?? 'customer') === 'admin' ? 'Admin' : 'Customer' }}
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <div>
+            <a href="{{ route('venues.index') }}" class="btn btn-primary inline-flex items-center gap-2 shadow-xs">
+                <x-icon name="plus" class="h-4 w-4" />
+                <span>Booking Lapangan</span>
+            </a>
+        </div>
     </div>
 
     {{-- Flash messages --}}
     @if (session('success'))
-        <div class="mb-6 rounded-lg bg-green-500/10 border border-green-500/30 p-4 text-green-400 text-sm">
-            {{ session('success') }}
+        <div class="mb-6 rounded-xl bg-success/10 border border-success/30 p-4 text-success text-sm flex items-center gap-2">
+            <x-icon name="check-circle" class="h-5 w-5 shrink-0" />
+            <span>{{ session('success') }}</span>
         </div>
     @endif
     @if (session('error'))
-        <div class="mb-6 rounded-lg bg-red-500/10 border border-red-500/30 p-4 text-red-400 text-sm">
-            {{ session('error') }}
+        <div class="mb-6 rounded-xl bg-danger/10 border border-danger/30 p-4 text-danger text-sm flex items-center gap-2">
+            <x-icon name="alert-circle" class="h-5 w-5 shrink-0" />
+            <span>{{ session('error') }}</span>
         </div>
     @endif
 
-    {{-- Form profil --}}
-    <form method="POST" action="{{ route('profile.update') }}" class="space-y-6" enctype="multipart/form-data">
-        @csrf
-        @method('PUT')
+    {{-- Navigasi Tab Profil & Riwayat Booking --}}
+    <div class="border-b border-line mb-8 flex gap-2">
+        <a href="{{ route('profile.edit', ['tab' => 'profil']) }}"
+           class="pb-3 px-4 font-semibold text-sm border-b-2 transition-colors flex items-center gap-2 {{ $activeTab === 'profil' ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink' }}">
+            <x-icon name="user" class="h-4 w-4" />
+            <span>Profil &amp; Keamanan</span>
+        </a>
+        <a href="{{ route('profile.edit', ['tab' => 'pesanan']) }}"
+           class="pb-3 px-4 font-semibold text-sm border-b-2 transition-colors flex items-center gap-2 {{ $activeTab === 'pesanan' ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink' }}">
+            <x-icon name="history" class="h-4 w-4" />
+            <span>Riwayat Booking</span>
+            @if ($stats['totalBookings'] > 0)
+                <span class="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">
+                    {{ $stats['totalBookings'] }}
+                </span>
+            @endif
+        </a>
+    </div>
 
-        {{-- Avatar --}}
-        <div class="card p-6">
-            <h2 class="mb-4 text-lg font-semibold text-ink">Foto Profil</h2>
-            <div class="flex items-center gap-4">
-                <div class="relative">
-                    @if (auth()->user()->avatarUrl())
-                        <img src="{{ auth()->user()->avatarUrl() }}" alt="Avatar" class="h-20 w-20 rounded-full object-cover ring-2 ring-line">
-                    @else
-                        <div class="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink">
-                            {{ $initials }}
+    @if ($activeTab === 'pesanan')
+        {{-- ==================== TAB RIWAYAT BOOKING ==================== --}}
+        <div class="space-y-6">
+            {{-- 4 Kartu Statistik Ringkas --}}
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="card p-4">
+                    <div class="flex items-center justify-between text-muted text-xs font-semibold">
+                        <span>Total Booking</span>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-soft text-brand"><x-icon name="calendar" class="h-4 w-4" /></span>
+                    </div>
+                    <p class="mt-2 text-xl font-bold text-ink">{{ Format::number($stats['totalBookings']) }}</p>
+                    <p class="text-[11px] text-muted">Semua pesanan</p>
+                </div>
+
+                <div class="card p-4">
+                    <div class="flex items-center justify-between text-muted text-xs font-semibold">
+                        <span>Jadwal Mendatang</span>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-soft text-brand"><x-icon name="clock" class="h-4 w-4" /></span>
+                    </div>
+                    <p class="mt-2 text-xl font-bold text-ink">{{ Format::number($stats['upcomingBookings']) }}</p>
+                    <p class="text-[11px] text-muted">Sesi aktif belum selesai</p>
+                </div>
+
+                <div class="card p-4">
+                    <div class="flex items-center justify-between text-muted text-xs font-semibold">
+                        <span>Menunggu Bayar</span>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-warning/10 text-warning"><x-icon name="credit-card" class="h-4 w-4" /></span>
+                    </div>
+                    <p class="mt-2 text-xl font-bold text-ink">{{ Format::number($stats['pendingPayments']) }}</p>
+                    <p class="text-[11px] text-muted">Belum terbayar</p>
+                </div>
+
+                <div class="card p-4">
+                    <div class="flex items-center justify-between text-muted text-xs font-semibold">
+                        <span>Selesai Main</span>
+                        <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-success/10 text-success"><x-icon name="check" class="h-4 w-4" /></span>
+                    </div>
+                    <p class="mt-2 text-xl font-bold text-ink">{{ Format::number($stats['completedBookings']) }}</p>
+                    <p class="text-[11px] text-muted">Reservasi sukses</p>
+                </div>
+            </div>
+
+            {{-- Filter & Pencarian --}}
+            <div class="card p-4">
+                <form method="GET" action="{{ route('profile.edit') }}" class="flex flex-wrap items-center gap-3">
+                    <input type="hidden" name="tab" value="pesanan">
+                    <div class="flex-1 min-w-[220px]">
+                        <div class="relative">
+                            <x-icon name="search" class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
+                            <input type="text" name="search" value="{{ request('search') }}"
+                                   placeholder="Cari kode booking, venue, lapangan..."
+                                   class="input pl-9 w-full !text-xs sm:!text-sm">
+                        </div>
+                    </div>
+
+                    <div class="min-w-[160px]">
+                        <select name="status" class="input w-full !text-xs sm:!text-sm">
+                            <option value="">Semua Status</option>
+                            <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Pembayaran</option>
+                            <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
+                            <option value="checked" {{ request('status') === 'checked' ? 'selected' : '' }}>Sedang Main</option>
+                            <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
+                            <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
+                            <option value="noshow" {{ request('status') === 'noshow' ? 'selected' : '' }}>No Show</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary !text-xs sm:!text-sm">
+                        <x-icon name="filter" class="h-3.5 w-3.5" />
+                        <span>Filter</span>
+                    </button>
+
+                    @if (request()->hasAny(['search', 'status']))
+                        <a href="{{ route('profile.edit', ['tab' => 'pesanan']) }}" class="btn btn-secondary !text-xs sm:!text-sm">
+                            <x-icon name="x" class="h-3.5 w-3.5" />
+                            <span>Reset</span>
+                        </a>
+                    @endif
+                </form>
+            </div>
+
+            {{-- Daftar Riwayat Booking --}}
+            @if ($bookings->isEmpty())
+                <div class="card p-12 text-center">
+                    <x-icon name="calendar" class="mx-auto h-12 w-12 text-subtle" />
+                    <h3 class="mt-4 text-base font-semibold text-ink">Belum ada riwayat booking</h3>
+                    <p class="mt-1 text-xs text-muted max-w-sm mx-auto">
+                        @if (request()->hasAny(['search', 'status']))
+                            Tidak ditemukan booking yang sesuai dengan kriteria filter.
+                        @else
+                            Anda belum pernah melakukan booking lapangan. Cari venue favorit dan buat reservasi sekarang!
+                        @endif
+                    </p>
+                    <a href="{{ route('venues.index') }}" class="mt-4 inline-flex items-center gap-1.5 btn btn-primary !text-xs">
+                        <x-icon name="plus" class="h-3.5 w-3.5" />
+                        <span>Booking Sekarang</span>
+                    </a>
+                </div>
+            @else
+                <div class="card overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-canvas border-b border-line text-xs font-semibold text-muted uppercase tracking-wider">
+                                <tr>
+                                    <th class="px-5 py-3">Kode Booking</th>
+                                    <th class="px-5 py-3">Venue &amp; Lapangan</th>
+                                    <th class="px-5 py-3">Jadwal Main</th>
+                                    <th class="px-5 py-3">Status</th>
+                                    <th class="px-5 py-3 text-right">Total Biaya</th>
+                                    <th class="px-5 py-3 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-line">
+                                @foreach ($bookings as $b)
+                                    <tr class="hover:bg-canvas/60 transition-colors">
+                                        <td class="px-5 py-3.5 font-mono font-semibold text-ink">
+                                            <a href="{{ route('booking.show', $b->code) }}" class="hover:text-brand transition-colors">
+                                                {{ $b->code }}
+                                            </a>
+                                            <span class="block text-[11px] font-sans font-normal text-muted">
+                                                {{ $b->created_at->format('d/m/Y H:i') }}
+                                            </span>
+                                        </td>
+                                        <td class="px-5 py-3.5">
+                                            <p class="font-semibold text-ink">{{ $b->court?->venue?->name ?? 'Venue' }}</p>
+                                            <p class="text-xs text-muted">{{ $b->court?->name ?? 'Lapangan' }}</p>
+                                        </td>
+                                        <td class="px-5 py-3.5">
+                                            <p class="font-medium text-ink">{{ $b->booking_date->format('d M Y') }}</p>
+                                            <p class="text-xs text-muted">{{ substr($b->start_time, 0, 5) }} &ndash; {{ substr($b->end_time, 0, 5) }} WIB</p>
+                                        </td>
+                                        <td class="px-5 py-3.5">
+                                            @php
+                                                $statusBadge = match($b->status) {
+                                                    'confirmed' => 'badge-success',
+                                                    'pending' => 'badge-warning',
+                                                    'checked' => 'badge-brand',
+                                                    'completed' => 'badge-neutral',
+                                                    'cancelled', 'noshow' => 'badge-danger',
+                                                    default => 'badge-neutral',
+                                                };
+                                                $statusLabel = match($b->status) {
+                                                    'confirmed' => 'Dikonfirmasi',
+                                                    'pending' => 'Menunggu Pembayaran',
+                                                    'checked' => 'Sedang Main',
+                                                    'completed' => 'Selesai',
+                                                    'cancelled' => 'Dibatalkan',
+                                                    'noshow' => 'No Show',
+                                                    default => ucfirst($b->status),
+                                                };
+                                            @endphp
+                                            <span class="badge {{ $statusBadge }} !text-[11px]">
+                                                {{ $statusLabel }}
+                                            </span>
+                                        </td>
+                                        <td class="px-5 py-3.5 text-right font-mono font-semibold text-ink">
+                                            {{ Format::rupiah($b->total_price) }}
+                                        </td>
+                                        <td class="px-5 py-3.5 text-right">
+                                            <a href="{{ route('booking.show', $b->code) }}"
+                                               class="btn btn-secondary !py-1 !px-2.5 !text-xs inline-flex items-center gap-1">
+                                                <x-icon name="ticket" class="h-3.5 w-3.5" />
+                                                <span>E-Tiket</span>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @if ($bookings->hasPages())
+                        <div class="p-4 border-t border-line">
+                            {{ $bookings->links() }}
                         </div>
                     @endif
                 </div>
+            @endif
+        </div>
+
+    @else
+        {{-- ==================== TAB PROFIL & KEAMANAN ==================== --}}
+        <form method="POST" action="{{ route('profile.update') }}" class="space-y-6" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
+
+            {{-- Foto Profil --}}
+            <div class="card p-6">
+                <h2 class="mb-4 text-base font-semibold text-ink">Foto Profil</h2>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        @if ($user->avatarUrl())
+                            <img src="{{ $user->avatarUrl() }}" alt="Avatar" class="h-20 w-20 rounded-full object-cover ring-2 ring-line">
+                        @else
+                            <div class="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
+                                {{ $initials }}
+                            </div>
+                        @endif
+                    </div>
+                    <div>
+                        <label class="btn btn-secondary cursor-pointer" for="avatar">
+                            <x-icon name="camera" class="h-4 w-4" />
+                            <span>Ganti Foto</span>
+                            <input type="file" id="avatar" name="avatar" accept="image/*" class="sr-only" onchange="this.form.submit()">
+                        </label>
+                        <p class="mt-1.5 text-xs text-muted">Format: JPG, PNG, atau WebP. Maksimal 2MB.</p>
+                        @error('avatar')
+                            <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- Informasi Dasar --}}
+            <div class="card p-6 space-y-4">
+                <h2 class="text-base font-semibold text-ink">Informasi Akun</h2>
+
                 <div>
-                    <label class="btn btn-secondary" for="avatar">
-                        <x-icon name="camera" class="h-4 w-4" /> Ganti Foto
-                        <input type="file" id="avatar" name="avatar" accept="image/*" class="sr-only" @change="this.form.submit()">
+                    <label for="name" class="label">Nama Lengkap <span class="text-danger">*</span></label>
+                    <input type="text" id="name" name="name" value="{{ old('name', $user->name) }}" required
+                           class="input mt-1 w-full" autocomplete="name" placeholder="Nama lengkap Anda">
+                    @error('name')
+                        <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="email" class="label">Alamat Email <span class="text-danger">*</span></label>
+                    <input type="email" id="email" name="email" value="{{ old('email', $user->email) }}" required
+                           class="input mt-1 w-full" autocomplete="email" placeholder="email@domain.com">
+                    @error('email')
+                        <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="phone" class="label">Nomor WhatsApp</label>
+                    <input type="tel" id="phone" name="phone" value="{{ old('phone', $user->phone) }}"
+                           class="input mt-1 w-full" autocomplete="tel" placeholder="08xxxxxxxxxx">
+                    <p class="mt-1 text-xs text-muted">Nomor aktif untuk pengiriman notifikasi booking dan pemulihan akun.</p>
+                    @error('phone')
+                        <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
+            {{-- Keamanan / Ganti Password --}}
+            <div class="card p-6 space-y-4 border-line">
+                <h2 class="flex items-center gap-2 text-base font-semibold text-ink">
+                    <x-icon name="lock" class="h-4 w-4 text-brand" />
+                    <span>Ubah Kata Sandi</span>
+                </h2>
+                <p class="text-xs text-muted">Kosongkan kolom ini jika Anda tidak ingin mengubah kata sandi.</p>
+
+                <div>
+                    <label for="current_password" class="label">Kata Sandi Saat Ini</label>
+                    <input type="password" id="current_password" name="current_password"
+                           class="input mt-1 w-full" autocomplete="current-password" placeholder="Masukkan kata sandi lama">
+                    @error('current_password')
+                        <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="password" class="label">Kata Sandi Baru</label>
+                        <input type="password" id="password" name="password"
+                               class="input mt-1 w-full" autocomplete="new-password" placeholder="Minimal 8 karakter">
+                        @error('password')
+                            <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="password_confirmation" class="label">Konfirmasi Kata Sandi Baru</label>
+                        <input type="password" id="password_confirmation" name="password_confirmation"
+                               class="input mt-1 w-full" autocomplete="new-password" placeholder="Ulangi kata sandi baru">
+                        @error('password_confirmation')
+                            <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- Preferensi --}}
+            <div class="card p-6 space-y-4">
+                <h2 class="text-base font-semibold text-ink">Preferensi</h2>
+
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="font-medium text-sm text-ink">Mode Gelap</p>
+                        <p class="text-xs text-muted">Sesuaikan kenyamanan tampilan visual</p>
+                    </div>
+                    <x-theme-toggle />
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-line">
+                    <div>
+                        <p class="font-medium text-sm text-ink">Notifikasi WhatsApp</p>
+                        <p class="text-xs text-muted">Pengingat jadwal main dan status pembayaran</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" class="sr-only peer" checked>
+                        <div class="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
                     </label>
-                    <p class="mt-1 text-xs text-muted">Maksimal 2MB. Format: JPG, PNG, WebP.</p>
                 </div>
             </div>
-        </div>
 
-        {{-- Informasi dasar --}}
-        <div class="card p-6 space-y-4">
-            <h2 class="text-lg font-semibold text-ink">Informasi Dasar</h2>
-
-            <div>
-                <label for="name" class="label">Nama Lengkap <span class="text-danger">*</span></label>
-                <input type="text" id="name" name="name" value="{{ old('name', auth()->user()->name) }}" required
-                       class="input mt-1 w-full" autocomplete="name" placeholder="Nama lengkap">
-                @error('name')
-                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
-                @enderror
+            {{-- Tombol Aksi --}}
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <a href="{{ url('/') }}" class="btn btn-secondary">
+                    <span>Batal</span>
+                </a>
+                <button type="submit" class="btn btn-primary inline-flex items-center gap-1.5 shadow-xs">
+                    <x-icon name="check" class="h-4 w-4" />
+                    <span>Simpan Perubahan</span>
+                </button>
             </div>
-
-            <div>
-                <label for="email" class="label">Email <span class="text-danger">*</span></label>
-                <input type="email" id="email" name="email" value="{{ old('email', auth()->user()->email) }}" required
-                       class="input mt-1 w-full" autocomplete="email" placeholder="email@domain.com">
-                @error('email')
-                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
-                <label for="phone" class="label">Nomor WhatsApp</label>
-                <input type="tel" id="phone" name="phone" value="{{ old('phone', auth()->user()->phone) }}"
-                       class="input mt-1 w-full" autocomplete="tel" placeholder="08xx-xxxx-xxxx">
-                <p class="mt-1 text-xs text-muted">Digunakan untuk notifikasi booking & login.</p>
-                @error('phone')
-                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
-                @enderror
-            </div>
-        </div>
-
-        {{-- Ganti kata sandi --}}
-        <div class="card p-6 space-y-4 border-danger/20">
-            <h2 class="flex items-center gap-2 text-lg font-semibold text-ink">
-                <x-icon name="lock" class="h-5 w-5 text-danger" /> Keamanan
-            </h2>
-            <p class="text-sm text-muted">Kosongkan jika tidak ingin mengubah kata sandi.</p>
-
-            <div>
-                <label for="current_password" class="label">Kata Sandi Saat Ini <span class="text-danger">*</span></label>
-                <input type="password" id="current_password" name="current_password"
-                       class="input mt-1 w-full" autocomplete="current-password" placeholder="Masukkan kata sandi saat ini">
-                @error('current_password')
-                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
-                <label for="password" class="label">Kata Sandi Baru <span class="text-danger">*</span></label>
-                <input type="password" id="password" name="password"
-                       class="input mt-1 w-full" autocomplete="new-password" placeholder="Minimal 8 karakter">
-                @error('password')
-                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div>
-                <label for="password_confirmation" class="label">Konfirmasi Kata Sandi Baru <span class="text-danger">*</span></label>
-                <input type="password" id="password_confirmation" name="password_confirmation"
-                       class="input mt-1 w-full" autocomplete="new-password" placeholder="Ulangi kata sandi baru">
-                @error('password_confirmation')
-                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
-                @enderror
-            </div>
-        </div>
-
-        {{-- Preferensi --}}
-        <div class="card p-6 space-y-4">
-            <h2 class="text-lg font-semibold text-ink">Preferensi</h2>
-
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="font-medium text-ink">Mode Gelap</p>
-                    <p class="text-sm text-muted">Ikuti preferensi sistem</p>
-                </div>
-                <x-theme-toggle />
-            </div>
-
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="font-medium text-ink">Notifikasi WhatsApp</p>
-                    <p class="text-sm text-muted">Reminder booking & status pembayaran</p>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" class="sr-only peer" checked>
-                    <div class="w-11 h-6 bg-line peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-brand/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
-                </label>
-            </div>
-
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="font-medium text-ink">Notifikasi Email</p>
-                    <p class="text-sm text-muted">Invoice, konfirmasi, & promo</p>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" class="sr-only peer" checked>
-                    <div class="w-11 h-6 bg-line peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-brand/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
-                </label>
-            </div>
-        </div>
-
-        {{-- Tombol simpan --}}
-        <div class="flex justify-end gap-3">
-            <a href="{{ route('dashboard') }}" class="btn btn-secondary">Batal</a>
-            <button type="submit" class="btn btn-primary">
-                <x-icon name="save" class="h-4 w-4" /> Simpan Perubahan
-            </button>
-        </div>
-    </form>
+        </form>
+    @endif
 </div>
 @endsection

@@ -102,7 +102,7 @@
                     <p class="card-subtitle">Pembayaran menunggu verifikasi</p>
                 </div>
                 @if (count($pendingPayments))
-                    <span class="badge badge-warning">{{ count($pendingPayments) }} antre</span>
+                    <span class="badge badge-warning">{{ count($pendingPayments) }} menunggu</span>
                 @endif
             </div>
 
@@ -125,7 +125,7 @@
 
             @if (count($pendingPayments))
                 <div class="mt-auto border-t border-line p-3">
-                    <a href="{{ Route::has('admin.payments.index') ? route('admin.payments.index') : '#' }}" class="btn btn-secondary w-full">Buka antrean verifikasi <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
+                    <a href="{{ Route::has('admin.payments.index') ? route('admin.payments.index') : '#' }}" class="btn btn-secondary w-full">Buka daftar verifikasi <x-icon name="arrow-up-right" class="h-4 w-4" /></a>
                 </div>
             @endif
         </article>
