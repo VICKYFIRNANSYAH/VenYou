@@ -45,10 +45,13 @@ class NavbarAuthTest extends TestCase
 
         // Bagian auth berganti ke dropdown profil dan nama
         $response->assertSee('Muhammad Vicky Firnansyah Long Name Test');
-        $response->assertSee('Profil &amp; Dashboard', false);
+        $response->assertSee('Profil Saya');
+        $response->assertSee('Riwayat Booking');
+        $response->assertSee('Dashboard');
         $response->assertSee('Keluar');
 
-        // Tombol tamu tidak lagi muncul
+        // Tautan admin & tombol tamu tidak muncul
+        $response->assertDontSee('Panel Admin');
         $response->assertDontSee('btn-primary rounded-full px-5">Daftar', false);
     }
 
@@ -71,7 +74,6 @@ class NavbarAuthTest extends TestCase
         $response->assertSee('Kontak');
 
         // Dropdown profil menampilkan opsi admin
-        $response->assertSee('Profil Pengelola');
         $response->assertSee('Panel Admin');
         $response->assertSee('Keluar');
         $response->assertSee('Admin');

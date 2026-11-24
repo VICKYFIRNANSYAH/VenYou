@@ -10,6 +10,7 @@
     $userName = $user?->name ?? '';
     $userRole = $user?->role ?? 'customer';
     $userEmail = $user?->email ?? '';
+    $isAdmin = $userRole === 'admin';
     $initials = $userName
         ? collect(preg_split('/\s+/', trim($userName)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('')
         : 'U';
@@ -19,7 +20,7 @@
         class="sticky top-0 z-30 border-b border-line/70 bg-surface/85 backdrop-blur-md transition-all @hasSection('hero') -mb-[4.5rem] @endif">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex h-[4.5rem] items-center justify-between">
-            <a href="{{ url('/') }}" class="flex items-center">
+            <a href="{{ url('/') }}" class="flex items-center" aria-label="VenYou - Beranda">
                 <x-brand-logo size="h-10 w-10" sub="Venue For You" />
             </a>
 
@@ -64,8 +65,8 @@
                                 <p class="text-[11px] font-medium text-muted">Masuk sebagai</p>
                                 <p class="text-sm font-bold text-ink truncate mt-0.5" title="{{ $userName }}">{{ $userName }}</p>
                                 <div class="mt-1 flex items-center gap-1.5">
-                                    <span class="badge {{ $userRole === 'admin' ? 'badge-brand' : 'badge-neutral' }} !text-[10px] !py-0 !px-2">
-                                        {{ $userRole === 'admin' ? 'Admin' : 'Customer' }}
+                                    <span class="badge {{ $isAdmin ? 'badge-brand' : 'badge-neutral' }} !text-[10px] !py-0 !px-2">
+                                        {{ $isAdmin ? 'Admin' : 'Customer' }}
                                     </span>
                                     @if ($userEmail)
                                         <span class="text-[11px] text-muted truncate max-w-[140px]" title="{{ $userEmail }}">{{ $userEmail }}</span>
@@ -75,29 +76,37 @@
 
                             <div class="py-1">
                                 {{-- Pilihan Profil --}}
-                                @if ($userRole === 'admin' && Route::has('admin.settings.profile'))
+                                @if (Route::has('profile.edit'))
+                                    <a href="{{ route('profile.edit') }}" class="nav-link">
+                                        <x-icon name="user" class="h-4 w-4" />
+                                        <span>Profil Saya</span>
+                                    </a>
+                                @elseif ($isAdmin && Route::has('admin.settings.profile'))
                                     <a href="{{ route('admin.settings.profile') }}" class="nav-link">
                                         <x-icon name="user" class="h-4 w-4" />
                                         <span>Profil Pengelola</span>
                                     </a>
-                                @elseif (Route::has('dashboard'))
-                                    <a href="{{ route('dashboard') }}" class="nav-link">
-                                        <x-icon name="user" class="h-4 w-4" />
-                                        <span>Profil &amp; Dashboard</span>
-                                    </a>
                                 @endif
 
-                                @if ($userRole === 'admin' && Route::has('admin.dashboard'))
-                                    <a href="{{ route('admin.dashboard') }}" class="nav-link">
-                                        <x-icon name="dashboard" class="h-4 w-4" />
-                                        <span>Panel Admin</span>
-                                    </a>
-                                @endif
-
-                                @if ($userRole !== 'admin' && Route::has('bookings.index'))
+                                @if (Route::has('bookings.index'))
                                     <a href="{{ route('bookings.index') }}" class="nav-link">
-                                        <x-icon name="calendar" class="h-4 w-4" />
+                                        <x-icon name="history" class="h-4 w-4" />
                                         <span>Riwayat Booking</span>
+                                    </a>
+                                @endif
+
+                                @if (Route::has('dashboard'))
+                                    <a href="{{ route('dashboard') }}" class="nav-link">
+                                        <x-icon name="dashboard" class="h-4 w-4" />
+                                        <span>Dashboard</span>
+                                    </a>
+                                @endif
+
+                                @if ($isAdmin && Route::has('admin.dashboard'))
+                                    <div class="my-1.5 h-px bg-line"></div>
+                                    <a href="{{ route('admin.dashboard') }}" class="nav-link">
+                                        <x-icon name="shield" class="h-4 w-4" />
+                                        <span>Panel Admin</span>
                                     </a>
                                 @endif
                             </div>
