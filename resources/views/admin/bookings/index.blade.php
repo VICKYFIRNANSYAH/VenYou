@@ -129,8 +129,6 @@
             @csrf
             <div id="bulk-inputs-container"></div>
             <select name="action" required class="input text-xs !py-1 !bg-surface !text-ink border-0 rounded-lg">
-                <option value="checkin">✓ Check-in Massal</option>
-                <option value="complete">✓ Tandai Selesai</option>
                 <option value="cancel">✕ Batalkan Pesanan</option>
             </select>
             <button type="submit" class="btn btn-primary btn-sm !py-1 text-xs">
@@ -238,28 +236,6 @@
                                 {{-- Aksi Cepat --}}
                                 <td class="text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5 justify-end">
-                                        {{-- Tombol Check-in Langsung jika status confirmed --}}
-                                        @if ($b['status'] === 'confirmed' && $hasRealId)
-                                            <form method="POST" action="{{ route('admin.bookings.status', $bId) }}" class="inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="checked">
-                                                <button type="submit" class="btn btn-primary !py-1 !px-2.5 text-xs inline-flex items-center gap-1 font-semibold" title="Konfirmasi Check-in pemain tiba di lokasi">
-                                                    <x-icon name="check-circle" class="h-3.5 w-3.5" />
-                                                    <span>Check-in</span>
-                                                </button>
-                                            </form>
-                                        @elseif ($b['status'] === 'checked' && $hasRealId)
-                                            <form method="POST" action="{{ route('admin.bookings.status', $bId) }}" class="inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="completed">
-                                                <button type="submit" class="btn btn-secondary !py-1 !px-2.5 text-xs text-muted hover:text-ink" title="Tandai pemain telah selesai bermain">
-                                                    <span>Selesai</span>
-                                                </button>
-                                            </form>
-                                        @endif
-
                                         {{-- Menu Lainnya --}}
                                         <details class="relative inline-block text-left" data-dropdown>
                                             <summary class="btn btn-ghost btn-icon !h-7 !w-7 list-none text-muted hover:text-ink cursor-pointer" aria-label="Menu Aksi">
@@ -365,7 +341,7 @@
         </div>
     @endif
 
-    {{-- MODAL SCAN QR RESERVASI & CHECK-IN CEPAT --}}
+    {{-- MODAL SCAN QR RESERVASI --}}
     <dialog id="modal-scan-qr" class="modal">
         <div class="modal-box max-w-lg p-0 overflow-hidden bg-surface rounded-2xl border border-line shadow-2xl">
             <div class="bg-surface px-6 py-4 border-b border-line flex items-center justify-between">
@@ -374,8 +350,8 @@
                         <x-icon name="qr" class="h-5 w-5" />
                     </span>
                     <div>
-                        <h3 class="text-base font-bold text-ink">Scan QR & Check-in Pemain</h3>
-                        <p class="text-xs text-muted">Arahkan kamera ke QR tiket pelanggan atau ketik kode booking</p>
+                        <h3 class="text-base font-bold text-ink">Pindai QR E-Tiket Pelanggan</h3>
+                        <p class="text-xs text-muted">Arahkan kamera ke QR tiket pelanggan atau masukkan kode booking</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeQrScannerModal()" class="text-muted hover:text-ink p-1 rounded-lg">
@@ -426,62 +402,93 @@
                             <p class="text-xs text-muted">Klik "Mulai Kamera" untuk mengaktifkan pemindaian video</p>
                         </div>
                     </div>
-
-                    {{-- Opsi Auto Check-in --}}
-                    <label class="inline-flex items-center gap-2 cursor-pointer pt-1">
-                        <input type="checkbox" id="auto-checkin-toggle" checked class="rounded border-line text-brand focus:ring-brand">
-                        <span class="text-xs text-ink font-medium select-none">
-                            Otomatis Check-in setelah scan QR berhasil
-                        </span>
-                    </label>
                 </div>
 
-                {{-- Card Hasil Pemindaian & Verifikasi Tiket --}}
-                <div id="scan-feedback-container" class="hidden rounded-xl border p-4 space-y-3 animate-fade-in">
-                    <div class="flex items-start gap-3">
-                        <div id="scan-feedback-icon" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-bold"></div>
-                        <div class="flex-1 min-w-0">
-                            <h4 id="scan-feedback-title" class="text-sm font-bold text-ink"></h4>
-                            <p id="scan-feedback-message" class="text-xs mt-0.5 leading-relaxed"></p>
-                        </div>
-                    </div>
-
-                    {{-- Rincian Booking yang Baru Discan --}}
-                    <div id="scanned-booking-details" class="hidden rounded-lg bg-surface border border-line p-3 text-xs space-y-1.5 font-medium">
-                        <div class="flex justify-between text-muted">
-                            <span>Kode:</span>
-                            <span id="res-code" class="font-mono text-ink font-bold"></span>
-                        </div>
-                        <div class="flex justify-between text-muted">
-                            <span>Pemesan:</span>
-                            <span id="res-customer" class="text-ink font-bold"></span>
-                        </div>
-                        <div class="flex justify-between text-muted">
-                            <span>Venue / Lapangan:</span>
-                            <span id="res-venue" class="text-ink text-right"></span>
-                        </div>
-                        <div class="flex justify-between text-muted">
-                            <span>Jadwal:</span>
-                            <span id="res-schedule" class="text-ink font-mono"></span>
-                        </div>
-                        <div class="flex justify-between text-muted border-t border-line pt-1">
-                            <span>Status Pembayaran:</span>
-                            <span id="res-payment" class="text-success font-bold">✓ Lunas (Payment Gateway)</span>
-                        </div>
-                    </div>
-
-                    {{-- Tombol Konfirmasi Check-in Manual --}}
-                    <div id="scan-manual-confirm-btn-wrap" class="hidden pt-1">
-                        <button type="button" onclick="confirmManualCheckin()" class="btn btn-primary w-full !py-2 text-xs font-bold shadow-xs">
-                            ✓ Konfirmasi Masuk Lapangan (Check-in)
-                        </button>
-                    </div>
+                <div id="scanner-loading-notice" class="hidden rounded-lg bg-brand-soft border border-brand/20 p-2.5 text-center text-xs text-brand font-medium">
+                    <span class="animate-spin inline-block mr-1.5">⏳</span> Sedang memvalidasi kode tiket...
                 </div>
             </div>
 
             <div class="bg-canvas px-6 py-3 border-t border-line flex justify-end">
                 <button type="button" onclick="closeQrScannerModal()" class="btn btn-secondary text-xs">
-                    Selesai / Tutup
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </dialog>
+
+    {{-- MODAL POP-UP VERIFIKASI TIKET & MULAI MAIN --}}
+    <dialog id="modal-scan-verification" class="modal">
+        <div class="modal-box max-w-md p-0 overflow-hidden bg-surface rounded-2xl border border-line shadow-2xl animate-fade-in">
+            <div class="bg-surface px-6 py-4 border-b border-line flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="p-2 rounded-xl bg-success/10 text-success">
+                        <x-icon name="check-circle" class="h-5 w-5" />
+                    </span>
+                    <div>
+                        <h3 class="text-base font-bold text-ink">Verifikasi Tiket Pelanggan</h3>
+                        <p class="text-xs text-muted">Tiket valid. Periksa data sebelum mengizinkan pemain masuk.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeVerificationModal()" class="text-muted hover:text-ink p-1 rounded-lg">
+                    <x-icon name="x" class="h-5 w-5" />
+                </button>
+            </div>
+
+            <div class="p-6 space-y-4">
+                {{-- Status Gateway & Code Banner --}}
+                <div class="rounded-xl border border-success/30 bg-success/10 p-4 flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-semibold text-muted uppercase tracking-wider block">Kode Reservasi</span>
+                        <span id="popup-verify-code" class="font-mono text-base font-extrabold text-ink"></span>
+                    </div>
+                    <span class="badge badge-success text-xs font-semibold inline-flex items-center gap-1">
+                        <x-icon name="check-circle" class="h-3.5 w-3.5" /> Pembayaran Lunas
+                    </span>
+                </div>
+
+                {{-- Detail Informasi Tiket --}}
+                <div class="space-y-3 text-xs divide-y divide-line rounded-xl border border-line bg-canvas/40 p-4">
+                    <div class="flex justify-between items-center pt-1">
+                        <span class="text-muted">Nama Pemesan</span>
+                        <span id="popup-verify-customer" class="font-bold text-ink text-sm"></span>
+                    </div>
+                    <div class="flex justify-between items-center pt-2.5">
+                        <span class="text-muted">Nomor WhatsApp</span>
+                        <span id="popup-verify-phone" class="font-mono text-ink"></span>
+                    </div>
+                    <div class="flex justify-between items-start pt-2.5">
+                        <span class="text-muted">Venue & Lapangan</span>
+                        <div class="text-right">
+                            <span id="popup-verify-venue" class="font-semibold text-ink block"></span>
+                            <span id="popup-verify-court" class="text-muted font-normal"></span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-start pt-2.5">
+                        <span class="text-muted">Jadwal Main</span>
+                        <div class="text-right">
+                            <span id="popup-verify-date" class="font-semibold text-ink block"></span>
+                            <span id="popup-verify-time" class="font-mono text-muted"></span>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center pt-2.5">
+                        <span class="text-muted">Total Pembayaran</span>
+                        <span id="popup-verify-total" class="font-bold text-brand text-sm"></span>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-lg bg-brand-soft border border-brand/20 text-[11px] text-ink leading-relaxed">
+                    Klik <strong>Verifikasi</strong> di bawah untuk mencatat kehadiran pemain di venue dan memulai sesi permainan di lapangan.
+                </div>
+            </div>
+
+            <div class="bg-canvas px-6 py-3.5 border-t border-line flex items-center justify-between gap-3">
+                <button type="button" onclick="closeVerificationModal()" class="btn btn-secondary !py-2 text-xs flex-1">
+                    Batal
+                </button>
+                <button type="button" id="btn-do-verify" onclick="executeVerification()" class="btn btn-primary !py-2 text-xs font-bold flex-1 inline-flex items-center justify-center gap-1.5 shadow-sm">
+                    <x-icon name="check-circle" class="h-4 w-4" />
+                    <span>Verifikasi</span>
                 </button>
             </div>
         </div>
@@ -555,10 +562,10 @@
                 const modal = document.getElementById('modal-scan-qr');
                 if (!modal) return;
                 modal.showModal();
-                resetScanFeedback();
 
                 const manualInput = document.getElementById('manual-booking-code');
                 if (manualInput) {
+                    manualInput.value = '';
                     setTimeout(() => manualInput.focus(), 200);
                 }
             }
@@ -637,10 +644,9 @@
             }
 
             function processScannedCode(code) {
-                const autoCheckin = document.getElementById('auto-checkin-toggle')?.checked ?? false;
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
-
-                showScanningState();
+                const notice = document.getElementById('scanner-loading-notice');
+                if (notice) notice.classList.remove('hidden');
 
                 fetch('{{ route("admin.bookings.scan") }}', {
                     method: 'POST',
@@ -651,110 +657,69 @@
                     },
                     body: JSON.stringify({
                         code: code,
-                        auto_checkin: autoCheckin
+                        auto_checkin: false
                     })
                 })
-                .then(res => res.json())
-                .then(data => {
-                    renderScanResult(data);
+                .then(res => res.json().then(data => ({ status: res.status, ok: res.ok, body: data })))
+                .then(({ status, ok, body }) => {
+                    if (notice) notice.classList.add('hidden');
+
+                    if (!ok || !body.success) {
+                        alert(body.message || 'Tiket tidak ditemukan atau status tiket tidak valid.');
+                        return;
+                    }
+
+                    if (body.status === 'already_checked') {
+                        alert(body.message || 'Pemain dengan tiket ini sudah diverifikasi dan saat ini sedang bermain di lapangan.');
+                        return;
+                    }
+
+                    // Scan valid & terkonfirmasi -> Buka pop up modal verifikasi
+                    closeQrScannerModal();
+                    openVerificationModal(body.booking);
                 })
                 .catch(() => {
-                    renderScanError('Terjadi kesalahan jaringan saat memverifikasi tiket.');
+                    if (notice) notice.classList.add('hidden');
+                    alert('Terjadi kendala jaringan saat memverifikasi tiket.');
                 });
             }
 
-            function showScanningState() {
-                const card = document.getElementById('scan-feedback-container');
-                const title = document.getElementById('scan-feedback-title');
-                const msg = document.getElementById('scan-feedback-message');
-                const icon = document.getElementById('scan-feedback-icon');
+            function openVerificationModal(booking) {
+                currentScannedBooking = booking;
 
-                card.className = 'rounded-xl border border-line bg-canvas p-4 space-y-3 animate-fade-in';
-                card.classList.remove('hidden');
+                document.getElementById('popup-verify-code').textContent = booking.code;
+                document.getElementById('popup-verify-customer').textContent = booking.customer_name;
+                document.getElementById('popup-verify-phone').textContent = booking.customer_phone || '-';
+                document.getElementById('popup-verify-venue').textContent = booking.venue_name;
+                document.getElementById('popup-verify-court').textContent = booking.court_name;
+                document.getElementById('popup-verify-date').textContent = booking.date_formatted;
+                document.getElementById('popup-verify-time').textContent = `${booking.time_range} (${booking.duration_hours} jam)`;
+                document.getElementById('popup-verify-total').textContent = booking.total_formatted;
 
-                icon.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand';
-                icon.innerHTML = `<span class="animate-spin text-lg">⏳</span>`;
-
-                title.textContent = 'Memverifikasi Tiket...';
-                msg.textContent = 'Sedang mencocokkan data reservasi di database...';
-
-                document.getElementById('scanned-booking-details').classList.add('hidden');
-                document.getElementById('scan-manual-confirm-btn-wrap').classList.add('hidden');
-            }
-
-            function renderScanResult(data) {
-                const card = document.getElementById('scan-feedback-container');
-                const title = document.getElementById('scan-feedback-title');
-                const msg = document.getElementById('scan-feedback-message');
-                const icon = document.getElementById('scan-feedback-icon');
-                const details = document.getElementById('scanned-booking-details');
-                const confirmWrap = document.getElementById('scan-manual-confirm-btn-wrap');
-
-                card.classList.remove('hidden');
-
-                if (data.success) {
-                    currentScannedBooking = data.booking;
-
-                    if (data.status === 'already_checked') {
-                        // Peringatan: Sudah pernah check-in
-                        card.className = 'rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-3 animate-fade-in';
-                        icon.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-600 text-lg font-bold';
-                        icon.textContent = '⚠️';
-                        title.textContent = 'Tiket Sudah Check-in Sebelumnya';
-                        msg.textContent = data.message;
-                        confirmWrap.classList.add('hidden');
-                    } else if (data.status === 'checked') {
-                        // Sukses auto check-in
-                        card.className = 'rounded-xl border border-success/30 bg-success/10 p-4 space-y-3 animate-fade-in';
-                        icon.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success/20 text-success text-lg font-bold';
-                        icon.textContent = '✓';
-                        title.textContent = 'Check-in Berhasil!';
-                        msg.textContent = data.message;
-                        confirmWrap.classList.add('hidden');
-                    } else {
-                        // Tiket valid, menunggu konfirmasi check-in manual
-                        card.className = 'rounded-xl border border-success/30 bg-success/10 p-4 space-y-3 animate-fade-in';
-                        icon.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success/20 text-success text-lg font-bold';
-                        icon.textContent = '✓';
-                        title.textContent = 'Tiket Valid & Lunas';
-                        msg.textContent = data.message;
-                        confirmWrap.classList.remove('hidden');
-                    }
-
-                    // Isi detail reservasi
-                    document.getElementById('res-code').textContent = data.booking.code;
-                    document.getElementById('res-customer').textContent = `${data.booking.customer_name} (${data.booking.customer_phone || '-'})`;
-                    document.getElementById('res-venue').textContent = `${data.booking.venue_name} - ${data.booking.court_name}`;
-                    document.getElementById('res-schedule').textContent = `${data.booking.date_formatted}, ${data.booking.time_range}`;
-                    details.classList.remove('hidden');
-
-                } else {
-                    // Gagal
-                    renderScanError(data.message || 'Tiket tidak valid.');
+                const btnVerify = document.getElementById('btn-do-verify');
+                if (btnVerify) {
+                    btnVerify.disabled = false;
+                    btnVerify.innerHTML = `<span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg><span>Verifikasi</span></span>`;
                 }
+
+                const modal = document.getElementById('modal-scan-verification');
+                if (modal) modal.showModal();
             }
 
-            function renderScanError(message) {
-                const card = document.getElementById('scan-feedback-container');
-                const title = document.getElementById('scan-feedback-title');
-                const msg = document.getElementById('scan-feedback-message');
-                const icon = document.getElementById('scan-feedback-icon');
-
-                card.className = 'rounded-xl border border-danger/30 bg-danger/10 p-4 space-y-3 animate-fade-in';
-                card.classList.remove('hidden');
-
-                icon.className = 'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger/20 text-danger text-lg font-bold';
-                icon.textContent = '✕';
-
-                title.textContent = 'Verifikasi Gagal';
-                msg.textContent = message;
-
-                document.getElementById('scanned-booking-details').classList.add('hidden');
-                document.getElementById('scan-manual-confirm-btn-wrap').classList.add('hidden');
+            function closeVerificationModal() {
+                const modal = document.getElementById('modal-scan-verification');
+                if (modal) modal.close();
+                currentScannedBooking = null;
             }
 
-            function confirmManualCheckin() {
+            function executeVerification() {
                 if (!currentScannedBooking || !currentScannedBooking.id) return;
+                const btnVerify = document.getElementById('btn-do-verify');
+                if (btnVerify) {
+                    btnVerify.disabled = true;
+                    btnVerify.innerHTML = `<span class="inline-flex items-center gap-1.5"><span class="animate-spin text-sm">⏳</span><span>Memverifikasi...</span></span>`;
+                }
+
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
 
                 fetch(`/admin/reservasi/${currentScannedBooking.id}/status`, {
@@ -765,18 +730,20 @@
                         'Accept': 'application/json'
                     },
                     body: JSON.stringify({ status: 'checked' })
-                }).then(() => {
-                    alert('✓ Berhasil! Pemain telah di-check in masuk lapangan.');
+                })
+                .then(res => res.json())
+                .then(data => {
+                    alert('✓ Verifikasi Berhasil! Pemain resmi masuk lapangan dan status menjadi Sedang Bermain.');
+                    closeVerificationModal();
                     window.location.reload();
-                }).catch(() => {
-                    alert('Gagal memperbarui status.');
+                })
+                .catch(() => {
+                    alert('Gagal melakukan verifikasi tiket. Silakan coba kembali.');
+                    if (btnVerify) {
+                        btnVerify.disabled = false;
+                        btnVerify.innerHTML = `<span>Verifikasi</span>`;
+                    }
                 });
-            }
-
-            function resetScanFeedback() {
-                const card = document.getElementById('scan-feedback-container');
-                if (card) card.classList.add('hidden');
-                currentScannedBooking = null;
             }
 
             function playBeepSound() {
@@ -788,6 +755,14 @@
                     gain.connect(ctx.destination);
                     osc.type = "sine";
                     osc.frequency.value = 880; // Nada A5
+                    gain.gain.value = 0.1;
+                    osc.start();
+                    setTimeout(() => {
+                        osc.stop();
+                        ctx.close();
+                    }, 150);
+                } catch(e) {}
+            }
                     gain.gain.value = 0.1;
                     osc.start();
                     setTimeout(() => {

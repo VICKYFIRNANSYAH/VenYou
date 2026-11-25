@@ -14,6 +14,8 @@ class UserBookingsController extends Controller
      */
     public function index(Request $request): View
     {
+        Booking::syncCompleted();
+
         $query = Booking::query()
             ->where('user_id', $request->user()->id)
             ->with(['court.venue'])

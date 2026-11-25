@@ -49,10 +49,18 @@
                             </div>
                         </div>
                     @elseif ($status === 'confirmed' || $status === 'checked' || $status === 'completed')
-                        <div class="bg-success/10 px-6 py-5">
+                        <div class="{{ $status === 'completed' ? 'bg-canvas' : 'bg-success/10' }} px-6 py-5">
                             <x-admin.status :value="$status" />
-                            <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Pesanan terkonfirmasi</h1>
-                            <p class="mt-1 text-sm text-muted">Tunjukkan QR Code atau kode booking ini kepada penjaga venue saat tiba untuk Check-in.</p>
+                            @if ($status === 'checked')
+                                <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Sedang Bermain</h1>
+                                <p class="mt-1 text-sm text-muted">Tiket telah diverifikasi. Sesi bermain Anda di lapangan sedang berlangsung hingga jam sewa berakhir.</p>
+                            @elseif ($status === 'completed')
+                                <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Sesi Selesai</h1>
+                                <p class="mt-1 text-sm text-muted">Waktu sewa lapangan Anda telah berakhir. Terima kasih telah memesan melalui VenYou.</p>
+                            @else
+                                <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Pesanan terkonfirmasi</h1>
+                                <p class="mt-1 text-sm text-muted">Tunjukkan QR Code atau kode booking ini kepada petugas venue saat tiba untuk verifikasi kehadiran.</p>
+                            @endif
                         </div>
                         <div class="p-6 flex flex-col sm:flex-row items-center gap-6 border-t border-line bg-canvas/30">
                             <div class="bg-white p-3 rounded-2xl shadow-sm border border-line flex flex-col items-center">
@@ -72,7 +80,11 @@
                                 </p>
                                 @if ($status === 'checked')
                                     <div class="mt-2 inline-flex items-center gap-1.5 text-xs text-success font-semibold bg-success/10 px-2.5 py-1 rounded-lg">
-                                        <x-icon name="check-circle" class="h-4 w-4" /> Sudah Check-in di Venue
+                                        <x-icon name="check-circle" class="h-4 w-4" /> Sudah Check-in di Venue · Sedang Bermain
+                                    </div>
+                                @elseif ($status === 'completed')
+                                    <div class="mt-2 inline-flex items-center gap-1.5 text-xs text-muted font-semibold bg-canvas px-2.5 py-1 rounded-lg border border-line">
+                                        <x-icon name="check-circle" class="h-4 w-4 text-muted" /> Sesi Bermain Telah Selesai
                                     </div>
                                 @endif
                             </div>

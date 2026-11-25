@@ -1,25 +1,25 @@
 @props(['value'])
 
 {{--
-    Badge status seragam untuk seluruh tabel admin.
+    Badge status seragam untuk seluruh tabel admin dan detail pesanan.
     Pakai: <x-admin.status :value="$booking['status']" />
-    Tambah status baru cukup di array $map (label + kelas badge + warna titik).
+    Bahasa profesional dan terstruktur untuk siklus reservasi.
 --}}
 @php
     $map = [
-        'confirmed' => ['Terkonfirmasi', 'badge-brand', 'bg-status-confirmed'],
-        'checked' => ['Check-in', 'badge-warning', 'bg-status-checked'],
-        'completed' => ['Selesai', 'badge-success', 'bg-status-completed'],
-        'noshow' => ['No-show', 'badge-danger', 'bg-status-noshow'],
-        'cancelled' => ['Dibatalkan', 'badge-neutral', 'bg-status-cancelled'],
-        'pending' => ['Menunggu', 'badge-warning', 'bg-status-checked'],
-        'verified' => ['Terverifikasi', 'badge-success', 'bg-status-completed'],
-        'rejected' => ['Ditolak', 'badge-danger', 'bg-status-noshow'],
-        'active' => ['Aktif', 'badge-success', 'bg-status-completed'],
-        'inactive' => ['Nonaktif', 'badge-neutral', 'bg-status-cancelled'],
-        'maintenance' => ['Perawatan', 'badge-warning', 'bg-status-checked'],
+        'confirmed' => ['Pembayaran Lunas', 'badge-brand', 'bg-brand'],
+        'checked' => ['Sedang Bermain', 'badge-success', 'bg-emerald-500 animate-pulse'],
+        'completed' => ['Selesai', 'badge-neutral', 'bg-slate-400'],
+        'noshow' => ['Tidak Hadir', 'badge-danger', 'bg-danger'],
+        'cancelled' => ['Dibatalkan', 'badge-neutral', 'bg-muted'],
+        'pending' => ['Menunggu Pembayaran', 'badge-warning', 'bg-amber-500'],
+        'verified' => ['Terverifikasi', 'badge-success', 'bg-success'],
+        'rejected' => ['Ditolak', 'badge-danger', 'bg-danger'],
+        'active' => ['Aktif', 'badge-success', 'bg-success'],
+        'inactive' => ['Nonaktif', 'badge-neutral', 'bg-muted'],
+        'maintenance' => ['Perawatan', 'badge-warning', 'bg-warning'],
     ];
-    [$label, $class, $dot] = $map[$value] ?? [ucfirst((string) $value), 'badge-neutral', 'bg-status-cancelled'];
+    [$label, $class, $dot] = $map[$value] ?? [ucfirst((string) $value), 'badge-neutral', 'bg-muted'];
 @endphp
 
 <span class="badge {{ $class }}">

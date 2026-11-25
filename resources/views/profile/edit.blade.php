@@ -136,11 +136,11 @@
                         <select name="status" class="input w-full !text-xs sm:!text-sm">
                             <option value="">Semua Status</option>
                             <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Pembayaran</option>
-                            <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
-                            <option value="checked" {{ request('status') === 'checked' ? 'selected' : '' }}>Sedang Main</option>
+                            <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Pembayaran Lunas</option>
+                            <option value="checked" {{ request('status') === 'checked' ? 'selected' : '' }}>Sedang Bermain</option>
                             <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
                             <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
-                            <option value="noshow" {{ request('status') === 'noshow' ? 'selected' : '' }}>No Show</option>
+                            <option value="noshow" {{ request('status') === 'noshow' ? 'selected' : '' }}>Tidak Hadir</option>
                         </select>
                     </div>
 
@@ -209,28 +209,7 @@
                                             <p class="text-xs text-muted">{{ substr($b->start_time, 0, 5) }} &ndash; {{ substr($b->end_time, 0, 5) }} WIB</p>
                                         </td>
                                         <td class="px-5 py-3.5">
-                                            @php
-                                                $statusBadge = match($b->status) {
-                                                    'confirmed' => 'badge-success',
-                                                    'pending' => 'badge-warning',
-                                                    'checked' => 'badge-brand',
-                                                    'completed' => 'badge-neutral',
-                                                    'cancelled', 'noshow' => 'badge-danger',
-                                                    default => 'badge-neutral',
-                                                };
-                                                $statusLabel = match($b->status) {
-                                                    'confirmed' => 'Dikonfirmasi',
-                                                    'pending' => 'Menunggu Pembayaran',
-                                                    'checked' => 'Sedang Main',
-                                                    'completed' => 'Selesai',
-                                                    'cancelled' => 'Dibatalkan',
-                                                    'noshow' => 'No Show',
-                                                    default => ucfirst($b->status),
-                                                };
-                                            @endphp
-                                            <span class="badge {{ $statusBadge }} !text-[11px]">
-                                                {{ $statusLabel }}
-                                            </span>
+                                            <x-admin.status :value="$b->displayStatus()" />
                                         </td>
                                         <td class="px-5 py-3.5 text-right font-mono font-semibold text-ink">
                                             {{ Format::rupiah($b->total_price) }}

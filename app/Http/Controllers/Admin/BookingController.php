@@ -23,6 +23,8 @@ class BookingController extends Controller
 
     public function index(Request $request): View
     {
+        Booking::syncCompleted();
+
         $venues = Venue::orderBy('name')->get(['id', 'name']);
 
         $query = Booking::with(['court.venue', 'user'])->latest('id');
@@ -181,13 +183,25 @@ class BookingController extends Controller
             'is_paid' => in_array($booking->status, [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED, Booking::STATUS_COMPLETED], true),
         ];
 
-        // 1. Jika tiket sudah pernah check-in sebelumnya
+        // 1. Jika tiket sudah pernah check-in sebelumnya / sedang bermain
         if ($booking->status === Booking::STATUS_CHECKED) {
+            if ($booking->isPastEndTime()) {
+                $booking->update(['status' => Booking::STATUS_COMPLETED]);
+
+                return response()->json([
+                    'success' => false,
+                    'status' => 'completed',
+                    'can_checkin' => false,
+                    'message' => 'Reservasi ini telah selesai digunakan sebelumnya.',
+                    'booking' => $bookingData,
+                ], 400);
+            }
+
             return response()->json([
                 'success' => true,
                 'status' => 'already_checked',
                 'can_checkin' => false,
-                'message' => 'PERINGATAN: Tiket ini SUDAH CHECK-IN sebelumnya pada '.$booking->updated_at->translatedFormat('H:i').' WIB.',
+                'message' => 'PERINGATAN: Tiket ini SUDAH CHECK-IN sebelumnya pada '.$booking->updated_at->translatedFormat('H:i').' WIB. Pemain sedang bermain di lapangan.',
                 'booking' => $bookingData,
             ]);
         }
@@ -259,7 +273,7 @@ class BookingController extends Controller
     /**
      * Ubah status reservasi individual (check-in, selesai, batalkan, konfirmasi).
      */
-    public function updateStatus(Request $request, Booking $booking): RedirectResponse
+    public function updateStatus(Request $request, Booking $booking): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:checked,completed,cancelled,confirmed'],
@@ -270,7 +284,7 @@ class BookingController extends Controller
         switch ($newStatus) {
             case Booking::STATUS_CHECKED:
                 $this->bookingService->checkIn($booking);
-                $msg = "Reservasi {$booking->code} berhasil di-check in.";
+                $msg = "Reservasi {$booking->code} berhasil diverifikasi. Pemain resmi masuk lapangan.";
                 break;
 
             case Booking::STATUS_COMPLETED:
@@ -291,6 +305,19 @@ class BookingController extends Controller
             default:
                 $msg = 'Status reservasi berhasil diperbarui.';
                 break;
+        }
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $msg,
+                'status' => $booking->fresh()->status,
+                'booking' => [
+                    'id' => $booking->id,
+                    'code' => $booking->code,
+                    'status' => $booking->fresh()->status,
+                ],
+            ]);
         }
 
         return back()->with('success', $msg);
