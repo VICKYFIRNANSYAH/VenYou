@@ -274,4 +274,34 @@ class PaymentTest extends TestCase
 
         $this->sendWebhook($payload)->assertOk();
     }
+
+    public function test_status_endpoint_reconciles_and_confirms_booking_when_gateway_reports_settlement(): void
+    {
+        $this->pendingPayment();
+
+        Http::fake([
+            'pay.vinsia.web.id/v2/VY-ORDER-1/status' => Http::response([
+                'order_id' => 'VY-ORDER-1',
+                'transaction_status' => 'settlement',
+                'transaction_id' => 'TX-RECONCILE-1',
+                'payment_type' => 'qris',
+            ], 200),
+        ]);
+
+        $statusUrl = URL::signedRoute('payment.status', ['booking' => $this->booking->code]);
+        $response = $this->getJson($statusUrl);
+
+        $response->assertOk()
+            ->assertJson([
+                'local' => 'paid',
+                'booking_status' => 'confirmed',
+            ]);
+
+        $this->assertSame(Booking::STATUS_CONFIRMED, $this->booking->fresh()->status);
+        $this->assertDatabaseHas('payments', [
+            'order_id' => 'VY-ORDER-1',
+            'status' => Payment::STATUS_PAID,
+            'transaction_id' => 'TX-RECONCILE-1',
+        ]);
+    }
 }

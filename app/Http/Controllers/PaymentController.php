@@ -124,20 +124,14 @@ class PaymentController extends Controller
         $isPaid = in_array($status, ['settlement', 'capture'], true);
         $isFailed = in_array($status, ['expire', 'cancel', 'deny'], true);
 
-        DB::transaction(function () use ($payment, $payload, $isPaid, $isFailed) {
+        if ($isPaid) {
+            $this->markPaymentPaid($payment, $payload);
+        } elseif ($isFailed) {
             $payment->update([
-                'status' => $isPaid ? Payment::STATUS_PAID : ($isFailed ? Payment::STATUS_FAILED : Payment::STATUS_PENDING),
-                'payment_type' => $payload['payment_type'] ?? null,
-                'transaction_id' => $payload['transaction_id'] ?? null,
-                'paid_at' => $isPaid ? now() : null,
+                'status' => Payment::STATUS_FAILED,
                 'payload' => $payload,
             ]);
-
-            if ($isPaid && $payment->booking->status === Booking::STATUS_PENDING) {
-                $payment->booking()->update(['status' => Booking::STATUS_CONFIRMED]);
-                Log::info('VINSIA PAY: booking dikonfirmasi', ['booking' => $payment->booking->code]);
-            }
-        });
+        }
 
         return response()->json(['status' => 'ok']);
     }
@@ -153,6 +147,38 @@ class PaymentController extends Controller
 
         $remote = $this->vinsiaPay->getStatus($payment->order_id);
 
-        return response()->json(['local' => $payment->status, 'remote' => $remote]);
+        if ($remote) {
+            $status = strtolower($remote['transaction_status'] ?? '');
+            if (in_array($status, ['settlement', 'capture'], true)) {
+                $this->markPaymentPaid($payment, $remote);
+            } elseif (in_array($status, ['expire', 'cancel', 'deny'], true)) {
+                $payment->update(['status' => Payment::STATUS_FAILED, 'payload' => $remote]);
+            }
+        }
+
+        return response()->json([
+            'local' => $payment->fresh()->status,
+            'booking_status' => $booking->fresh()->status,
+            'remote' => $remote,
+        ]);
+    }
+
+    /** Tandai pembayaran lunas dan konfirmasi pesanan */
+    private function markPaymentPaid(Payment $payment, array $payload): void
+    {
+        DB::transaction(function () use ($payment, $payload) {
+            $payment->update([
+                'status' => Payment::STATUS_PAID,
+                'payment_type' => $payload['payment_type'] ?? $payment->payment_type,
+                'transaction_id' => $payload['transaction_id'] ?? $payment->transaction_id,
+                'paid_at' => $payment->paid_at ?? now(),
+                'payload' => $payload,
+            ]);
+
+            if ($payment->booking && $payment->booking->status === Booking::STATUS_PENDING) {
+                $payment->booking->update(['status' => Booking::STATUS_CONFIRMED]);
+                Log::info('VINSIA PAY: booking dikonfirmasi', ['booking' => $payment->booking->code]);
+            }
+        });
     }
 }
