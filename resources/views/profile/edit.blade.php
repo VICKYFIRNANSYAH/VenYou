@@ -59,7 +59,7 @@
     @endif
 
     {{-- Navigasi Tab Profil & Riwayat Booking --}}
-    <div class="border-b border-line mb-8 flex gap-2">
+    <div class="border-b border-line mb-8 flex gap-2 overflow-x-auto whitespace-nowrap">
         <a href="{{ route('profile.edit', ['tab' => 'profil']) }}"
            class="pb-3 px-4 font-semibold text-sm border-b-2 transition-colors flex items-center gap-2 {{ $activeTab === 'profil' ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink' }}">
             <x-icon name="user" class="h-4 w-4" />

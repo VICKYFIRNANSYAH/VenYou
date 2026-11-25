@@ -12,7 +12,7 @@
     </div>
 
     @if (count($statuses))
-        <select data-table-status="{{ $target }}" class="input !w-auto !py-2" aria-label="Filter status">
+        <select data-table-status="{{ $target }}" class="input w-full sm:!w-auto !py-2" aria-label="Filter status">
             <option value="">Semua status</option>
             @foreach ($statuses as $value => $label)
                 <option value="{{ $value }}">{{ $label }}</option>
