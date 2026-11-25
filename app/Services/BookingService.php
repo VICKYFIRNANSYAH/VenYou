@@ -191,9 +191,11 @@ class BookingService
                 throw new SlotUnavailableException;
             }
 
+            $effectiveUserId = $userId ?? User::where('email', $customer['email'])->value('id');
+
             $booking = Booking::create([
                 'code' => $this->generateCode(),
-                'user_id' => $userId,
+                'user_id' => $effectiveUserId,
                 'court_id' => $locked->id,
                 'customer_name' => $customer['name'],
                 'customer_phone' => $customer['phone'],

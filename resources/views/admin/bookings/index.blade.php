@@ -260,11 +260,6 @@
                                             </form>
                                         @endif
 
-                                        {{-- Tombol Detail Tiket --}}
-                                        <button type="button" onclick="openBookingDetailModal('{{ $bId }}')" class="btn btn-ghost btn-icon !h-7 !w-7 text-ink hover:text-brand" title="Lihat E-Tiket & QR Code">
-                                            <x-icon name="qr" class="h-4 w-4" />
-                                        </button>
-
                                         {{-- Menu Lainnya --}}
                                         <details class="relative inline-block text-left" data-dropdown>
                                             <summary class="btn btn-ghost btn-icon !h-7 !w-7 list-none text-muted hover:text-ink cursor-pointer" aria-label="Menu Aksi">
@@ -416,7 +411,7 @@
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-ink flex items-center gap-1.5">
                             <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            Scanner Kamera Langsung
+                            Pindai Kamera
                         </span>
                         <button type="button" id="btn-toggle-camera" onclick="toggleCameraScanner()" class="text-xs font-medium text-brand hover:underline">
                             Mulai Kamera
