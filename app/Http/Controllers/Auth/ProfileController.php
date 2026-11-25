@@ -7,6 +7,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Booking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -84,8 +85,17 @@ class ProfileController extends Controller
         $user = $request->user();
         $data = $request->validated();
 
+        // Jangan ubah password jika field password baru dikosongkan
+        if (empty($data['password'])) {
+            unset($data['password']);
+        }
+        unset($data['current_password']);
+
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
+            if ($user->avatar && ! str_starts_with($user->avatar, 'http')) {
+                Storage::disk('public')->delete($user->avatar);
+            }
             $path = $request->file('avatar')->store('avatars', 'public');
             $data['avatar'] = $path;
         }

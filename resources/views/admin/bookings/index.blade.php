@@ -15,7 +15,7 @@
     </x-admin.page-header>
 
     {{-- Ringkasan Metrik Reservasi --}}
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 mb-6">
+    <div id="booking-stats-wrapper" class="grid grid-cols-2 gap-3 sm:grid-cols-4 mb-6">
         <div class="card p-4 flex items-center gap-3.5 border-line">
             <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
                 <x-icon name="calendar-check" class="h-5 w-5" />
@@ -59,14 +59,14 @@
 
     {{-- Filter & Parameter Pencarian --}}
     <div class="card p-4 mb-4">
-        <form method="GET" action="{{ route('admin.bookings.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <form id="booking-filter-form" method="GET" action="{{ route('admin.bookings.index') }}" onsubmit="event.preventDefault(); applyBookingFilter();" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <input type="hidden" name="status" value="{{ $filters['status'] ?? 'all' }}">
 
             {{-- Cari teks --}}
             <div class="lg:col-span-2">
                 <label class="text-[11px] font-semibold text-muted block mb-1">Cari Pemesan / Kode</label>
                 <div class="relative">
-                    <input type="text" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Cari kode booking, nama, email, nomor HP..." class="input w-full text-xs !py-1.5 pl-8">
+                    <input type="text" id="booking-search-input" name="search" value="{{ $filters['search'] ?? '' }}" placeholder="Cari kode booking, nama, email, nomor HP..." class="input w-full text-xs !py-1.5 pl-8" autocomplete="off">
                     <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted">
                         <x-icon name="search" class="h-3.5 w-3.5" />
                     </span>
@@ -76,7 +76,7 @@
             {{-- Filter Venue --}}
             <div>
                 <label class="text-[11px] font-semibold text-muted block mb-1">Lokasi Venue</label>
-                <select name="venue_id" class="input w-full text-xs !py-1.5" onchange="this.form.submit()">
+                <select name="venue_id" class="input w-full text-xs !py-1.5" onchange="applyBookingFilter()">
                     <option value="">Semua Venue</option>
                     @foreach ($venues as $v)
                         <option value="{{ $v->id }}" @selected(($filters['venue_id'] ?? '') == $v->id)>{{ $v->name }}</option>
@@ -88,27 +88,29 @@
             <div class="flex items-end gap-2">
                 <div class="flex-1">
                     <label class="text-[11px] font-semibold text-muted block mb-1">Waktu Main</label>
-                    <select name="date" class="input w-full text-xs !py-1.5" onchange="this.form.submit()">
+                    <select name="date" class="input w-full text-xs !py-1.5" onchange="applyBookingFilter()">
                         <option value="" @selected(empty($filters['date']))>Semua Jadwal</option>
                         <option value="today" @selected(($filters['date'] ?? '') === 'today')>Hari Ini</option>
                         <option value="tomorrow" @selected(($filters['date'] ?? '') === 'tomorrow')>Besok</option>
                         <option value="this_week" @selected(($filters['date'] ?? '') === 'this_week')>Minggu Ini</option>
                     </select>
                 </div>
-                <button type="submit" class="btn btn-secondary !py-1.5 !px-3 text-xs" title="Terapkan filter">
+                <button type="submit" class="btn btn-secondary !py-1.5 !px-3 text-xs inline-flex items-center gap-1.5" title="Terapkan filter">
+                    <span id="booking-filter-spinner" class="hidden animate-spin h-3 w-3 border-2 border-brand border-t-transparent rounded-full"></span>
                     <span>Filter</span>
                 </button>
-                @if (!empty($filters['search']) || (!empty($filters['status']) && $filters['status'] !== 'all') || !empty($filters['venue_id']) || !empty($filters['date']))
-                    <a href="{{ route('admin.bookings.index') }}" class="btn btn-ghost !py-1.5 !px-2.5 text-xs text-danger" title="Reset filter">
-                        <x-icon name="x" class="h-3.5 w-3.5" />
-                    </a>
-                @endif
+                @php
+                    $hasActiveFilters = !empty($filters['search']) || (!empty($filters['status']) && $filters['status'] !== 'all') || !empty($filters['venue_id']) || !empty($filters['date']);
+                @endphp
+                <a href="{{ route('admin.bookings.index') }}" id="booking-filter-reset-btn" onclick="event.preventDefault(); resetBookingFilter();" class="btn btn-ghost !py-1.5 !px-2.5 text-xs text-danger {{ $hasActiveFilters ? '' : 'hidden' }}" title="Reset filter">
+                    <x-icon name="x" class="h-3.5 w-3.5" />
+                </a>
             </div>
         </form>
     </div>
 
     {{-- Tab Navigasi Status (Gaya Portal Rebate di Bawah Filter) --}}
-    <div class="flex items-center gap-1.5 border-b border-line mb-4 overflow-x-auto text-xs font-semibold scrollbar-none">
+    <div id="booking-tabs-wrapper" class="flex items-center gap-1.5 border-b border-line mb-4 overflow-x-auto text-xs font-semibold scrollbar-none">
         @php
             $currentStatus = $filters['status'] ?? 'all';
             $tabs = [
@@ -130,6 +132,7 @@
                 $url = route('admin.bookings.index', $queryParams);
             @endphp
             <a href="{{ $url }}"
+               onclick="event.preventDefault(); switchBookingTab('{{ $key }}', '{{ $url }}');"
                class="px-3.5 py-2 -mb-px inline-flex items-center gap-2 transition-all duration-fast border-b-2 {{ $isActive ? 'border-brand text-brand font-bold bg-brand/5 rounded-t-md' : 'border-transparent text-muted hover:text-ink hover:border-line' }}">
                 <span>{{ $tab['label'] }}</span>
                 @if (($tab['count'] ?? 0) > 0)
@@ -162,180 +165,182 @@
     </div>
 
     {{-- Tabel Reservasi --}}
-    @if (count($rows))
-        <div class="card animate-fade-up overflow-hidden">
-            <div class="overflow-x-auto">
-                <table id="tabel-reservasi" class="data-table w-full">
-                    <thead>
-                        <tr>
-                            <th class="w-8 text-center !px-3">
-                                <input type="checkbox" id="select-all-bookings" onchange="toggleSelectAllBookings(this.checked)" class="rounded border-line text-brand focus:ring-brand cursor-pointer" title="Pilih semua baris">
-                            </th>
-                            <th class="whitespace-nowrap">Kode Booking</th>
-                            <th class="whitespace-nowrap">Customer</th>
-                            <th>Venue & Lapangan</th>
-                            <th class="whitespace-nowrap">Tanggal Main</th>
-                            <th class="whitespace-nowrap">Jam Main</th>
-                            <th class="text-right whitespace-nowrap">Total Biaya</th>
-                            <th class="whitespace-nowrap">Status Tiket</th>
-                            <th class="text-right whitespace-nowrap">Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($rows as $b)
-                            @php
-                                $bId = $b['id'] ?? $loop->iteration;
-                                $hasRealId = !empty($b['id']);
-                            @endphp
-                            <tr class="booking-row hover:bg-canvas/60 transition-colors" data-status="{{ $b['status'] }}">
-                                {{-- Checkbox --}}
-                                <td class="text-center !px-3">
-                                    <input type="checkbox" value="{{ $bId }}" onchange="handleBookingSelectChange(this)" class="booking-select-checkbox rounded border-line text-brand focus:ring-brand cursor-pointer">
-                                </td>
-
-                                {{-- Kode Booking --}}
-                                <td class="whitespace-nowrap">
-                                    <button type="button" onclick="openBookingDetailModal('{{ $bId }}')" class="font-mono text-xs font-bold text-ink hover:text-brand transition-colors whitespace-nowrap inline-flex items-center gap-1.5" title="Klik untuk lihat rincian">
-                                        <span class="tracking-wide">{{ $b['code'] }}</span>
-                                    </button>
-                                </td>
-
-                                {{-- Customer Info (Hanya Nama Saja) --}}
-                                <td class="whitespace-nowrap">
-                                    <span class="font-semibold text-xs text-ink">{{ $b['customer'] }}</span>
-                                </td>
-
-                                {{-- Venue & Court --}}
-                                <td>
-                                    <div class="font-medium text-xs text-ink whitespace-nowrap">{{ $b['venue'] }}</div>
-                                    <div class="text-[11px] text-muted mt-0.5 whitespace-nowrap">
-                                        {{ $b['court'] }}
-                                    </div>
-                                </td>
-
-                                {{-- Tanggal Main --}}
-                                <td class="whitespace-nowrap">
-                                    <span class="font-medium text-xs text-ink">{{ $b['date'] }}</span>
-                                </td>
-
-                                {{-- Jam Main --}}
-                                <td class="whitespace-nowrap">
-                                    <span class="text-xs text-muted font-mono">{{ $b['time'] }}</span>
-                                    <span class="text-[11px] text-subtle font-mono">({{ $b['duration'] ?? 1 }} jam)</span>
-                                </td>
-
-                                {{-- Total Biaya (Tanpa Lunas Gateway) --}}
-                                <td class="text-right whitespace-nowrap">
-                                    <span class="tabular font-bold text-xs text-ink">{{ Format::rupiah($b['total']) }}</span>
-                                </td>
-
-                                {{-- Status Tiket --}}
-                                <td class="whitespace-nowrap">
-                                    <x-admin.status :value="$b['status']" />
-                                    @if (!empty($b['checked_in_at']))
-                                        <p class="text-[10px] text-muted mt-0.5">Check-in: {{ $b['checked_in_at'] }}</p>
-                                    @endif
-                                </td>
-
-                                {{-- Aksi Cepat (Tombol Langsung, Tanpa Titik Tiga) --}}
-                                <td class="text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5 justify-end">
-                                        <button type="button" onclick="openBookingDetailModal('{{ $bId }}')" class="btn btn-ghost btn-xs text-ink hover:text-brand inline-flex items-center gap-1 !px-2.5 !py-1 rounded border border-line hover:border-brand/40 bg-surface shadow-2xs" title="Lihat rincian pemesanan">
-                                            <x-icon name="eye" class="h-3.5 w-3.5 text-muted" />
-                                            <span class="text-xs font-semibold">Rincian</span>
-                                        </button>
-
-                                        @if (in_array($b['status'], ['pending', 'confirmed']) && $hasRealId)
-                                            <form method="POST" action="{{ route('admin.bookings.status', $bId) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan {{ $b['code'] }}? Slot lapangan akan dibuka kembali.');">
-                                                @csrf
-                                                @method('PATCH')
-                                                <input type="hidden" name="status" value="cancelled">
-                                                <button type="submit" class="btn btn-ghost btn-xs text-danger hover:bg-danger/10 inline-flex items-center gap-1 !px-2.5 !py-1 rounded border border-line hover:border-danger/40 bg-surface shadow-2xs" title="Batalkan pesanan">
-                                                    <x-icon name="x" class="h-3.5 w-3.5" />
-                                                    <span class="text-xs font-semibold">Batal</span>
-                                                </button>
-                                            </form>
-                                        @endif
-                                    </div>
-                                </td>
+    <div id="booking-table-wrapper" class="transition-opacity duration-150">
+        @if (count($rows))
+            <div class="card animate-fade-up overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table id="tabel-reservasi" class="data-table w-full">
+                        <thead>
+                            <tr>
+                                <th class="w-8 text-center !px-3">
+                                    <input type="checkbox" id="select-all-bookings" onchange="toggleSelectAllBookings(this.checked)" class="rounded border-line text-brand focus:ring-brand cursor-pointer" title="Pilih semua baris">
+                                </th>
+                                <th class="whitespace-nowrap">Kode Booking</th>
+                                <th class="whitespace-nowrap">Customer</th>
+                                <th>Venue & Lapangan</th>
+                                <th class="whitespace-nowrap">Tanggal Main</th>
+                                <th class="whitespace-nowrap">Jam Main</th>
+                                <th class="text-right whitespace-nowrap">Total Biaya</th>
+                                <th class="whitespace-nowrap">Status Tiket</th>
+                                <th class="text-right whitespace-nowrap">Aksi</th>
                             </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($rows as $b)
+                                @php
+                                    $bId = $b['id'] ?? $loop->iteration;
+                                    $hasRealId = !empty($b['id']);
+                                @endphp
+                                <tr class="booking-row hover:bg-canvas/60 transition-colors" data-status="{{ $b['status'] }}">
+                                    {{-- Checkbox --}}
+                                    <td class="text-center !px-3">
+                                        <input type="checkbox" value="{{ $bId }}" onchange="handleBookingSelectChange(this)" class="booking-select-checkbox rounded border-line text-brand focus:ring-brand cursor-pointer">
+                                    </td>
 
-                            {{-- Modal Detail & E-Tiket QR Code untuk Baris Ini --}}
-                            <dialog id="modal-detail-booking-{{ $bId }}" class="modal">
-                                <div class="modal-box max-w-md p-0 overflow-hidden bg-surface rounded-2xl border border-line shadow-2xl">
-                                    <div class="bg-brand p-5 text-white flex items-center justify-between">
-                                        <div>
-                                            <span class="text-[10px] font-bold uppercase tracking-wider text-white/80">E-Tiket Reservasi</span>
-                                            <h3 class="text-xl font-extrabold font-mono mt-0.5">{{ $b['code'] }}</h3>
-                                        </div>
-                                        <button type="button" onclick="document.getElementById('modal-detail-booking-{{ $bId }}').close()" class="text-white/80 hover:text-white text-sm p-1">
-                                            ✕
+                                    {{-- Kode Booking --}}
+                                    <td class="whitespace-nowrap">
+                                        <button type="button" onclick="openBookingDetailModal('{{ $bId }}')" class="font-mono text-xs font-bold text-ink hover:text-brand transition-colors whitespace-nowrap inline-flex items-center gap-1.5" title="Klik untuk lihat rincian">
+                                            <span class="tracking-wide">{{ $b['code'] }}</span>
                                         </button>
-                                    </div>
+                                    </td>
 
-                                    <div class="p-6 space-y-5">
-                                        {{-- QR Code Display --}}
-                                        <div class="bg-white p-4 rounded-xl border border-line flex flex-col items-center justify-center shadow-xs">
-                                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ urlencode($b['code']) }}" 
-                                                 alt="QR Code {{ $b['code'] }}" 
-                                                 class="h-44 w-44 object-contain"
-                                                 loading="lazy">
-                                            <p class="text-xs font-mono font-bold text-ink mt-2">{{ $b['code'] }}</p>
-                                            <p class="text-[11px] text-muted text-center mt-0.5">Pindai QR ini melalui scanner kamera admin untuk check-in instan.</p>
+                                    {{-- Customer Info (Hanya Nama Saja) --}}
+                                    <td class="whitespace-nowrap">
+                                        <span class="font-semibold text-xs text-ink">{{ $b['customer'] }}</span>
+                                    </td>
+
+                                    {{-- Venue & Court --}}
+                                    <td>
+                                        <div class="font-medium text-xs text-ink whitespace-nowrap">{{ $b['venue'] }}</div>
+                                        <div class="text-[11px] text-muted mt-0.5 whitespace-nowrap">
+                                            {{ $b['court'] }}
+                                        </div>
+                                    </td>
+
+                                    {{-- Tanggal Main --}}
+                                    <td class="whitespace-nowrap">
+                                        <span class="font-medium text-xs text-ink">{{ $b['date'] }}</span>
+                                    </td>
+
+                                    {{-- Jam Main --}}
+                                    <td class="whitespace-nowrap">
+                                        <span class="text-xs text-muted font-mono">{{ $b['time'] }}</span>
+                                        <span class="text-[11px] text-subtle font-mono">({{ $b['duration'] ?? 1 }} jam)</span>
+                                    </td>
+
+                                    {{-- Total Biaya (Tanpa Lunas Gateway) --}}
+                                    <td class="text-right whitespace-nowrap">
+                                        <span class="tabular font-bold text-xs text-ink">{{ Format::rupiah($b['total']) }}</span>
+                                    </td>
+
+                                    {{-- Status Tiket --}}
+                                    <td class="whitespace-nowrap">
+                                        <x-admin.status :value="$b['status']" />
+                                        @if (!empty($b['checked_in_at']))
+                                            <p class="text-[10px] text-muted mt-0.5">Check-in: {{ $b['checked_in_at'] }}</p>
+                                        @endif
+                                    </td>
+
+                                    {{-- Aksi Cepat (Tombol Langsung, Tanpa Titik Tiga) --}}
+                                    <td class="text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center gap-1.5 justify-end">
+                                            <button type="button" onclick="openBookingDetailModal('{{ $bId }}')" class="btn btn-ghost btn-xs text-ink hover:text-brand inline-flex items-center gap-1 !px-2.5 !py-1 rounded border border-line hover:border-brand/40 bg-surface shadow-2xs" title="Lihat rincian pemesanan">
+                                                <x-icon name="eye" class="h-3.5 w-3.5 text-muted" />
+                                                <span class="text-xs font-semibold">Rincian</span>
+                                            </button>
+
+                                            @if (in_array($b['status'], ['pending', 'confirmed']) && $hasRealId)
+                                                <form method="POST" action="{{ route('admin.bookings.status', $bId) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan {{ $b['code'] }}? Slot lapangan akan dibuka kembali.');">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <input type="hidden" name="status" value="cancelled">
+                                                    <button type="submit" class="btn btn-ghost btn-xs text-danger hover:bg-danger/10 inline-flex items-center gap-1 !px-2.5 !py-1 rounded border border-line hover:border-danger/40 bg-surface shadow-2xs" title="Batalkan pesanan">
+                                                        <x-icon name="x" class="h-3.5 w-3.5" />
+                                                        <span class="text-xs font-semibold">Batal</span>
+                                                    </button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                {{-- Modal Detail & E-Tiket QR Code untuk Baris Ini --}}
+                                <dialog id="modal-detail-booking-{{ $bId }}" class="modal">
+                                    <div class="modal-box max-w-md p-0 overflow-hidden bg-surface rounded-2xl border border-line shadow-2xl">
+                                        <div class="bg-brand p-5 text-white flex items-center justify-between">
+                                            <div>
+                                                <span class="text-[10px] font-bold uppercase tracking-wider text-white/80">E-Tiket Reservasi</span>
+                                                <h3 class="text-xl font-extrabold font-mono mt-0.5">{{ $b['code'] }}</h3>
+                                            </div>
+                                            <button type="button" onclick="document.getElementById('modal-detail-booking-{{ $bId }}').close()" class="text-white/80 hover:text-white text-sm p-1">
+                                                ✕
+                                            </button>
                                         </div>
 
-                                        {{-- Informasi Pemesanan --}}
-                                        <div class="space-y-2.5 text-xs divide-y divide-line">
-                                            <div class="flex justify-between pt-1">
-                                                <span class="text-muted">Nama Pemesan</span>
-                                                <span class="font-semibold text-ink">{{ $b['customer'] }}</span>
+                                        <div class="p-6 space-y-5">
+                                            {{-- QR Code Display --}}
+                                            <div class="bg-white p-4 rounded-xl border border-line flex flex-col items-center justify-center shadow-xs">
+                                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ urlencode($b['code']) }}" 
+                                                     alt="QR Code {{ $b['code'] }}" 
+                                                     class="h-44 w-44 object-contain"
+                                                     loading="lazy">
+                                                <p class="text-xs font-mono font-bold text-ink mt-2">{{ $b['code'] }}</p>
+                                                <p class="text-[11px] text-muted text-center mt-0.5">Pindai QR ini melalui scanner kamera admin untuk check-in instan.</p>
                                             </div>
-                                            <div class="flex justify-between pt-2">
-                                                <span class="text-muted">Kontak WhatsApp</span>
-                                                <span class="font-mono text-ink">{{ $b['customer_phone'] ?? '-' }}</span>
-                                            </div>
-                                            <div class="flex justify-between pt-2">
-                                                <span class="text-muted">Venue & Lapangan</span>
-                                                <span class="font-semibold text-ink text-right">{{ $b['venue'] }} <br><span class="text-muted font-normal">{{ $b['court'] }}</span></span>
-                                            </div>
-                                            <div class="flex justify-between pt-2">
-                                                <span class="text-muted">Tanggal & Jam Main</span>
-                                                <span class="font-semibold text-ink text-right">{{ $b['date'] }} <br><span class="font-mono text-muted">{{ $b['time'] }} ({{ $b['duration'] ?? 1 }} jam)</span></span>
-                                            </div>
-                                            <div class="flex justify-between pt-2">
-                                                <span class="text-muted">Total Pembayaran</span>
-                                                <span class="font-bold text-brand text-sm">{{ Format::rupiah($b['total']) }}</span>
-                                            </div>
-                                            <div class="flex justify-between items-center pt-2">
-                                                <span class="text-muted">Status Reservasi</span>
-                                                <x-admin.status :value="$b['status']" />
+
+                                            {{-- Informasi Pemesanan --}}
+                                            <div class="space-y-2.5 text-xs divide-y divide-line">
+                                                <div class="flex justify-between pt-1">
+                                                    <span class="text-muted">Nama Pemesan</span>
+                                                    <span class="font-semibold text-ink">{{ $b['customer'] }}</span>
+                                                </div>
+                                                <div class="flex justify-between pt-2">
+                                                    <span class="text-muted">Kontak WhatsApp</span>
+                                                    <span class="font-mono text-ink">{{ $b['customer_phone'] ?? '-' }}</span>
+                                                </div>
+                                                <div class="flex justify-between pt-2">
+                                                    <span class="text-muted">Venue & Lapangan</span>
+                                                    <span class="font-semibold text-ink text-right">{{ $b['venue'] }} <br><span class="text-muted font-normal">{{ $b['court'] }}</span></span>
+                                                </div>
+                                                <div class="flex justify-between pt-2">
+                                                    <span class="text-muted">Tanggal & Jam Main</span>
+                                                    <span class="font-semibold text-ink text-right">{{ $b['date'] }} <br><span class="font-mono text-muted">{{ $b['time'] }} ({{ $b['duration'] ?? 1 }} jam)</span></span>
+                                                </div>
+                                                <div class="flex justify-between pt-2">
+                                                    <span class="text-muted">Total Pembayaran</span>
+                                                    <span class="font-bold text-brand text-sm">{{ Format::rupiah($b['total']) }}</span>
+                                                </div>
+                                                <div class="flex justify-between items-center pt-2">
+                                                    <span class="text-muted">Status Reservasi</span>
+                                                    <x-admin.status :value="$b['status']" />
+                                                </div>
                                             </div>
                                         </div>
-                                    </div>
 
-                                    <div class="bg-canvas px-6 py-3.5 border-t border-line flex items-center justify-between">
-                                        <button type="button" onclick="window.print()" class="btn btn-secondary !py-1.5 text-xs inline-flex items-center gap-1.5">
-                                            <x-icon name="download" class="h-3.5 w-3.5" />
-                                            <span>Cetak Tiket</span>
-                                        </button>
-                                        <button type="button" onclick="document.getElementById('modal-detail-booking-{{ $bId }}').close()" class="btn btn-primary !py-1.5 text-xs">
-                                            Tutup
-                                        </button>
+                                        <div class="bg-canvas px-6 py-3.5 border-t border-line flex items-center justify-between">
+                                            <button type="button" onclick="window.print()" class="btn btn-secondary !py-1.5 text-xs inline-flex items-center gap-1.5">
+                                                <x-icon name="download" class="h-3.5 w-3.5" />
+                                                <span>Cetak Tiket</span>
+                                            </button>
+                                            <button type="button" onclick="document.getElementById('modal-detail-booking-{{ $bId }}').close()" class="btn btn-primary !py-1.5 text-xs">
+                                                Tutup
+                                            </button>
+                                        </div>
                                     </div>
-                                </div>
-                            </dialog>
-                        @endforeach
-                    </tbody>
-                </table>
+                                </dialog>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+                <x-admin.pagination :paginator="$paginator ?? null" />
             </div>
-            <x-admin.pagination :paginator="$paginator ?? null" />
-        </div>
-    @else
-        <div class="card animate-fade-up">
-            <x-admin.empty-state icon="calendar-check" title="Tidak ada data reservasi"
-                                 text="Belum ada reservasi yang sesuai dengan parameter filter atau pencarian Anda." />
-        </div>
-    @endif
+        @else
+            <div class="card animate-fade-up">
+                <x-admin.empty-state icon="calendar-check" title="Tidak ada data reservasi"
+                                     text="Belum ada reservasi yang sesuai dengan parameter filter atau pencarian Anda." />
+            </div>
+        @endif
+    </div>
 
     {{-- MODAL SCAN QR RESERVASI --}}
     <dialog id="modal-scan-qr" class="modal">
@@ -492,6 +497,173 @@
         {{-- Library HTML5 QR Code Scanner Ringan & Mandiri --}}
         <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
         <script>
+            // ==========================================
+            // AJAX Seamless Filter & Tab Navigation
+            // ==========================================
+            let filterDebounceTimer = null;
+            let filterAbortCtrl = null;
+
+            function applyBookingFilter(customUrl = null, updateHistory = true) {
+                const form = document.getElementById('booking-filter-form');
+                if (!form) return;
+
+                let targetUrl = customUrl;
+                if (!targetUrl) {
+                    const formData = new FormData(form);
+                    const params = new URLSearchParams();
+                    for (const [k, v] of formData.entries()) {
+                        const trimmed = typeof v === 'string' ? v.trim() : v;
+                        if (trimmed !== '' && !(k === 'status' && trimmed === 'all')) {
+                            params.append(k, trimmed);
+                        }
+                    }
+                    targetUrl = form.action + (params.toString() ? '?' + params.toString() : '');
+                }
+
+                const tableWrapper = document.getElementById('booking-table-wrapper');
+                const tabsWrapper = document.getElementById('booking-tabs-wrapper');
+                const statsWrapper = document.getElementById('booking-stats-wrapper');
+                const spinner = document.getElementById('booking-filter-spinner');
+                const resetBtn = document.getElementById('booking-filter-reset-btn');
+
+                if (tableWrapper) {
+                    tableWrapper.classList.add('opacity-40', 'pointer-events-none');
+                }
+                if (spinner) spinner.classList.remove('hidden');
+
+                if (filterAbortCtrl) {
+                    filterAbortCtrl.abort();
+                }
+                filterAbortCtrl = new AbortController();
+
+                fetch(targetUrl, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    signal: filterAbortCtrl.signal
+                })
+                .then(res => res.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+
+                    // Swap Table Content
+                    const newTable = doc.getElementById('booking-table-wrapper');
+                    if (newTable && tableWrapper) {
+                        tableWrapper.innerHTML = newTable.innerHTML;
+                    }
+
+                    // Swap Tabs Content
+                    const newTabs = doc.getElementById('booking-tabs-wrapper');
+                    if (newTabs && tabsWrapper) {
+                        tabsWrapper.innerHTML = newTabs.innerHTML;
+                    }
+
+                    // Swap Stats Content
+                    const newStats = doc.getElementById('booking-stats-wrapper');
+                    if (newStats && statsWrapper) {
+                        statsWrapper.innerHTML = newStats.innerHTML;
+                    }
+
+                    // Toggle Reset Button
+                    const urlObj = new URL(targetUrl, window.location.origin);
+                    const hasFilters = urlObj.searchParams.has('search') ||
+                        (urlObj.searchParams.has('status') && urlObj.searchParams.get('status') !== 'all') ||
+                        urlObj.searchParams.has('venue_id') ||
+                        urlObj.searchParams.has('date');
+
+                    if (resetBtn) {
+                        resetBtn.classList.toggle('hidden', !hasFilters);
+                    }
+
+                    // Sync Form Inputs if URL was external/link
+                    const statusVal = urlObj.searchParams.get('status') || 'all';
+                    const searchVal = urlObj.searchParams.get('search') || '';
+                    const venueVal = urlObj.searchParams.get('venue_id') || '';
+                    const dateVal = urlObj.searchParams.get('date') || '';
+
+                    const statusInput = form.querySelector('input[name="status"]');
+                    if (statusInput) statusInput.value = statusVal;
+
+                    const searchInput = form.querySelector('input[name="search"]');
+                    if (searchInput && document.activeElement !== searchInput) {
+                        searchInput.value = searchVal;
+                    }
+
+                    const venueSelect = form.querySelector('select[name="venue_id"]');
+                    if (venueSelect) venueSelect.value = venueVal;
+
+                    const dateSelect = form.querySelector('select[name="date"]');
+                    if (dateSelect) dateSelect.value = dateVal;
+
+                    // Update Browser URL (pushState)
+                    if (updateHistory && window.location.href !== targetUrl) {
+                        window.history.pushState({ path: targetUrl }, '', targetUrl);
+                    }
+
+                    // Reset Bulk Bar Selection
+                    if (typeof toggleSelectAllBookings === 'function') {
+                        toggleSelectAllBookings(false);
+                    }
+                })
+                .catch(err => {
+                    if (err.name !== 'AbortError') {
+                        console.error('AJAX Filter failed:', err);
+                    }
+                })
+                .finally(() => {
+                    if (tableWrapper) {
+                        tableWrapper.classList.remove('opacity-40', 'pointer-events-none');
+                    }
+                    if (spinner) spinner.classList.add('hidden');
+                });
+            }
+
+            function switchBookingTab(status, url) {
+                const form = document.getElementById('booking-filter-form');
+                if (form) {
+                    const statusInput = form.querySelector('input[name="status"]');
+                    if (statusInput) statusInput.value = status;
+                }
+                applyBookingFilter(url);
+            }
+
+            function resetBookingFilter() {
+                const form = document.getElementById('booking-filter-form');
+                if (form) {
+                    form.reset();
+                    const statusInput = form.querySelector('input[name="status"]');
+                    if (statusInput) statusInput.value = 'all';
+                }
+                applyBookingFilter('{{ route("admin.bookings.index") }}');
+            }
+
+            document.addEventListener('DOMContentLoaded', () => {
+                const searchInput = document.getElementById('booking-search-input');
+                if (searchInput) {
+                    searchInput.addEventListener('input', () => {
+                        clearTimeout(filterDebounceTimer);
+                        filterDebounceTimer = setTimeout(() => {
+                            applyBookingFilter();
+                        }, 300);
+                    });
+                }
+
+                // Delegasi pagination link
+                document.addEventListener('click', (e) => {
+                    const pagLink = e.target.closest('#booking-table-wrapper nav a, #booking-table-wrapper .pagination a');
+                    if (pagLink && pagLink.href) {
+                        e.preventDefault();
+                        applyBookingFilter(pagLink.href);
+                    }
+                });
+
+                // Browser back / forward buttons
+                window.addEventListener('popstate', () => {
+                    applyBookingFilter(window.location.href, false);
+                });
+            });
+
             // Multi-Select Checkboxes & Bulk Action Bar
             function handleBookingSelectChange(checkbox) {
                 const row = checkbox.closest('tr');
@@ -743,7 +915,7 @@
                 .then(data => {
                     alert('✓ Verifikasi Berhasil! Pemain resmi masuk lapangan dan status menjadi Sedang Bermain.');
                     closeVerificationModal();
-                    window.location.reload();
+                    applyBookingFilter();
                 })
                 .catch(() => {
                     alert('Gagal melakukan verifikasi tiket. Silakan coba kembali.');

@@ -29,4 +29,51 @@ class Payment extends Model
     {
         return $this->belongsTo(Booking::class);
     }
+
+    public function channelLabel(): string
+    {
+        $payload = is_array($this->payload) ? $this->payload : (json_decode($this->payload ?? '', true) ?? []);
+
+        // 1. Label eksplisit dari payload payment gateway
+        $explicit = $payload['data']['payment_method_label']
+            ?? $payload['payment_method_label']
+            ?? null;
+
+        if (! empty($explicit) && is_string($explicit)) {
+            return $explicit;
+        }
+
+        // 2. Cek bank dari payload VA (Midtrans / Vinsia Pay)
+        $bank = $payload['data']['va_numbers'][0]['bank']
+            ?? $payload['va_numbers'][0]['bank']
+            ?? $payload['data']['payment_channel']
+            ?? $payload['data']['payment_details']['bank']
+            ?? $payload['bank']
+            ?? null;
+
+        if (! empty($bank) && is_string($bank)) {
+            return strtoupper($bank).' Virtual Account';
+        }
+
+        // 3. Mapping berdasarkan payment_type
+        $type = strtolower((string) ($this->payment_type ?? $payload['payment_type'] ?? ''));
+
+        return match ($type) {
+            'bca_va' => 'BCA Virtual Account',
+            'bni_va' => 'BNI Virtual Account',
+            'bri_va' => 'BRI Virtual Account',
+            'mandiri_va', 'echannel' => 'Mandiri Bill',
+            'permata_va' => 'Permata Virtual Account',
+            'cimb_va' => 'CIMB Virtual Account',
+            'bank_transfer' => 'Virtual Account',
+            'qris' => 'QRIS',
+            'gopay' => 'GoPay',
+            'shopeepay' => 'ShopeePay',
+            'ovo' => 'OVO',
+            'dana' => 'DANA',
+            'cstore' => 'Convenience Store',
+            'credit_card' => 'Kartu Kredit',
+            default => ! empty($type) ? ucwords(str_replace(['_', '-'], ' ', $type)) : 'Payment Gateway',
+        };
+    }
 }

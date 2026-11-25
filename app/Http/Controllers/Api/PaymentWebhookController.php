@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Booking;
+use App\Models\Payment;
 use App\Services\BookingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -64,6 +65,17 @@ class PaymentWebhookController extends Controller
                 );
             }
 
+            $payment = $booking->latestPayment;
+            if ($payment && $payment->status !== Payment::STATUS_PAID) {
+                $payment->update([
+                    'status' => Payment::STATUS_PAID,
+                    'payment_type' => $request->input('payment_type') ?? $payment->payment_type,
+                    'transaction_id' => $request->input('transaction_id') ?? $payment->transaction_id,
+                    'paid_at' => $payment->paid_at ?? now(),
+                    'payload' => $request->all(),
+                ]);
+            }
+
             return response()->json([
                 'status' => 'success',
                 'message' => "Pembayaran reservasi {$code} berhasil diverifikasi otomatis.",
@@ -86,6 +98,14 @@ class PaymentWebhookController extends Controller
                     tone: 'danger',
                     icon: 'x'
                 );
+            }
+
+            $payment = $booking->latestPayment;
+            if ($payment && $payment->status === Payment::STATUS_PENDING) {
+                $payment->update([
+                    'status' => Payment::STATUS_FAILED,
+                    'payload' => $request->all(),
+                ]);
             }
 
             return response()->json([

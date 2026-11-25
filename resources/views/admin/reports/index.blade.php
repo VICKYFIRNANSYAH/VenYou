@@ -55,29 +55,29 @@
         </form>
 
         {{-- Ringkasan Metrik Laporan --}}
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-fade-up">
-            <article class="card p-5">
-                <span class="text-xs font-semibold text-muted block">Total Omzet Lunas</span>
-                <p class="tabular mt-2 text-2xl font-extrabold text-brand tracking-tight">{{ Format::rupiah($summary['total_revenue']) }}</p>
-                <p class="mt-1 text-[11px] text-muted">Berdasarkan filter periode terpilih</p>
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-4 animate-fade-up">
+            <article class="card p-3.5 sm:p-4">
+                <span class="text-xs font-semibold text-muted block truncate">Total Omzet Lunas</span>
+                <p class="tabular mt-1.5 text-lg sm:text-xl font-bold text-brand tracking-tight truncate">{{ Format::rupiah($summary['total_revenue']) }}</p>
+                <p class="mt-1.5 text-[11px] text-muted truncate">Berdasarkan filter periode terpilih</p>
             </article>
 
-            <article class="card p-5">
-                <span class="text-xs font-semibold text-muted block">Total Jam Terpakai</span>
-                <p class="tabular mt-2 text-2xl font-extrabold text-ink tracking-tight">{{ Format::number($summary['total_hours']) }} <span class="text-sm font-normal text-muted">jam</span></p>
-                <p class="mt-1 text-[11px] text-muted">Akumulasi durasi sewa lapangan</p>
+            <article class="card p-3.5 sm:p-4">
+                <span class="text-xs font-semibold text-muted block truncate">Total Jam Terpakai</span>
+                <p class="tabular mt-1.5 text-lg sm:text-xl font-bold text-ink tracking-tight truncate">{{ Format::number($summary['total_hours']) }} <span class="text-xs font-normal text-muted">jam</span></p>
+                <p class="mt-1.5 text-[11px] text-muted truncate">Akumulasi durasi sewa lapangan</p>
             </article>
 
-            <article class="card p-5">
-                <span class="text-xs font-semibold text-muted block">Jumlah Transaksi Lunas</span>
-                <p class="tabular mt-2 text-2xl font-extrabold text-ink tracking-tight">{{ Format::number($summary['total_transactions']) }} <span class="text-sm font-normal text-muted">pesanan</span></p>
-                <p class="mt-1 text-[11px] text-muted">Tiket terkonfirmasi & selesai</p>
+            <article class="card p-3.5 sm:p-4">
+                <span class="text-xs font-semibold text-muted block truncate">Jumlah Transaksi Lunas</span>
+                <p class="tabular mt-1.5 text-lg sm:text-xl font-bold text-ink tracking-tight truncate">{{ Format::number($summary['total_transactions']) }} <span class="text-xs font-normal text-muted">pesanan</span></p>
+                <p class="mt-1.5 text-[11px] text-muted truncate">Tiket terkonfirmasi & selesai</p>
             </article>
 
-            <article class="card p-5">
-                <span class="text-xs font-semibold text-muted block">Rata-rata Nilai Pesanan</span>
-                <p class="tabular mt-2 text-2xl font-extrabold text-ink tracking-tight">{{ Format::rupiah($summary['avg_ticket']) }}</p>
-                <p class="mt-1 text-[11px] text-muted">Nilai rata-rata per transaksi</p>
+            <article class="card p-3.5 sm:p-4">
+                <span class="text-xs font-semibold text-muted block truncate">Rata-rata Nilai Pesanan</span>
+                <p class="tabular mt-1.5 text-lg sm:text-xl font-bold text-ink tracking-tight truncate">{{ Format::rupiah($summary['avg_ticket']) }}</p>
+                <p class="mt-1.5 text-[11px] text-muted truncate">Nilai rata-rata per transaksi</p>
             </article>
         </div>
 

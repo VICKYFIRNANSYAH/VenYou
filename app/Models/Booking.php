@@ -6,6 +6,8 @@ use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
 {
@@ -44,6 +46,25 @@ class Booking extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function latestPayment(): HasOne
+    {
+        return $this->hasOne(Payment::class)->latestOfMany();
+    }
+
+    public function paymentMethodLabel(): string
+    {
+        $payment = $this->relationLoaded('latestPayment')
+            ? $this->latestPayment
+            : ($this->relationLoaded('payments') ? $this->payments->sortByDesc('id')->first() : $this->latestPayment);
+
+        return $payment?->channelLabel() ?? 'Payment Gateway';
     }
 
     /** Booking yang sedang memakai slot: sudah dikonfirmasi, atau menunggu bayar dan belum kedaluwarsa. */

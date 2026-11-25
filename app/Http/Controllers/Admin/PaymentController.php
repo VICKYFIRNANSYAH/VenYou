@@ -14,7 +14,7 @@ class PaymentController extends Controller
     public function index(Request $request): View
     {
         $paginator = null;
-        $confirmedQuery = Booking::with('court.venue')
+        $confirmedQuery = Booking::with(['court.venue', 'latestPayment'])
             ->whereIn('status', [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED, Booking::STATUS_COMPLETED])
             ->latest('id');
 
@@ -24,13 +24,13 @@ class PaymentController extends Controller
         if (Booking::whereIn('status', [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED, Booking::STATUS_COMPLETED])->exists()) {
             $paginator = $confirmedQuery->paginate(15)->withQueryString();
             $rows = collect($paginator->items())->map(function (Booking $b) {
-                // Simulasi saluran payment gateway
-                $channels = ['Virtual Account BCA', 'Virtual Account Mandiri', 'Virtual Account BRI', 'E-Wallet Transfer'];
-                $channel = $channels[$b->id % count($channels)];
+                $payment = $b->latestPayment;
+                $channel = $b->paymentMethodLabel();
+                $ref = $payment?->transaction_id ?? $payment?->order_id ?? ('PAY-'.$b->code);
 
                 return [
                     'id' => $b->id,
-                    'ref' => 'PAY-'.$b->code,
+                    'ref' => $ref,
                     'booking_code' => $b->code,
                     'customer' => $b->customer_name,
                     'method' => $channel,

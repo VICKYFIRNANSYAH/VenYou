@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -18,7 +19,7 @@ class ProfileUpdateRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
@@ -27,7 +28,7 @@ class ProfileUpdateRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($this->user()->id)],
             'phone' => ['nullable', 'string', 'max:20', Rule::unique('users')->ignore($this->user()->id)],
             'avatar' => ['nullable', 'image', 'max:2048', 'mimes:jpeg,png,webp'],
-            'current_password' => ['nullable', 'string', 'current_password'],
+            'current_password' => ['nullable', 'required_with:password', 'string', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];
     }
@@ -50,6 +51,7 @@ class ProfileUpdateRequest extends FormRequest
             'avatar.image' => 'File harus berupa gambar.',
             'avatar.max' => 'Ukuran gambar maksimal 2MB.',
             'avatar.mimes' => 'Format gambar harus JPG, PNG, atau WebP.',
+            'current_password.required_with' => 'Kata sandi saat ini wajib diisi untuk mengubah kata sandi.',
             'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
             'password.min' => 'Kata sandi baru minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
