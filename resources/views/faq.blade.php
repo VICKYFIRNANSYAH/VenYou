@@ -5,7 +5,7 @@
 @section('content')
 <div class="mx-auto max-w-4xl py-6 sm:py-10">
     {{-- Header --}}
-    <div class="text-center max-w-2xl mx-auto space-y-3 pb-8 sm:pb-12 border-b border-line">
+    <div class="text-center max-w-2xl mx-auto space-y-3 pb-8 sm:pb-12 border-b border-line reveal-on-scroll">
         <h1 class="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             Pertanyaan yang Sering Diajukan
         </h1>
@@ -17,7 +17,7 @@
     {{-- Daftar FAQ per Kategori --}}
     <div class="mt-10 space-y-10">
         {{-- Kategori 1: Pemesanan & Akun --}}
-        <section class="space-y-4">
+        <section class="space-y-4 reveal-on-scroll">
             <div class="flex items-center gap-2.5 pb-2 border-b border-line">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand font-bold text-sm">
                     1
@@ -87,7 +87,7 @@
         </section>
 
         {{-- Kategori 2: Pembayaran & E-Tiket --}}
-        <section class="space-y-4">
+        <section class="space-y-4 reveal-on-scroll">
             <div class="flex items-center gap-2.5 pb-2 border-b border-line">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand font-bold text-sm">
                     2
@@ -143,7 +143,7 @@
         </section>
 
         {{-- Kategori 3: Pembatalan, Reschedule & Tata Tertib --}}
-        <section class="space-y-4">
+        <section class="space-y-4 reveal-on-scroll">
             <div class="flex items-center gap-2.5 pb-2 border-b border-line">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand font-bold text-sm">
                     3
@@ -199,7 +199,7 @@
         </section>
 
         {{-- Kategori 4: Kemitraan Pemilik Venue --}}
-        <section class="space-y-4">
+        <section class="space-y-4 reveal-on-scroll">
             <div class="flex items-center gap-2.5 pb-2 border-b border-line">
                 <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft text-brand font-bold text-sm">
                     4
@@ -228,7 +228,7 @@
     </div>
 
     {{-- Box Bantuan / Kontak --}}
-    <div class="mt-14 rounded-2xl border border-line bg-surface p-6 sm:p-8 shadow-soft text-center space-y-4">
+    <div class="mt-14 rounded-2xl border border-line bg-surface p-6 sm:p-8 shadow-soft text-center space-y-4 reveal-on-scroll">
         <h3 class="text-lg font-bold font-display text-ink">
             Masih Punya Pertanyaan Lain?
         </h3>

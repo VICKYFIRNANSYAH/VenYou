@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 const navOffset = 80; // tinggi navbar + padding napas
                 const elementPosition = targetElement.getBoundingClientRect().top;
-                const offsetPosition = elementPosition + window.pageYOffset - navOffset;
+                const offsetPosition = Math.max(0, elementPosition + window.pageYOffset - navOffset);
 
                 window.scrollTo({ top: offsetPosition, behavior: 'smooth' });
 
@@ -65,26 +65,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 3. Animasi muncul saat di-scroll (Intersection Observer)
+    // 3. Animasi reveal saat elemen di-scroll masuk ke viewport (Intersection Observer)
     const revealElements = document.querySelectorAll('.reveal-on-scroll');
-    if (!revealElements.length) return;
+    if (revealElements.length) {
+        if ('IntersectionObserver' in window) {
+            const observer = new IntersectionObserver(
+                (entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-revealed');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.1, rootMargin: '0px 0px -40px 0px' },
+            );
 
-    if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(
-            (entries, obs) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('is-revealed');
-                        obs.unobserve(entry.target);
-                    }
-                });
-            },
-            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' },
-        );
-
-        revealElements.forEach((el) => observer.observe(el));
-    } else {
-        // Fallback untuk browser lawas
-        revealElements.forEach((el) => el.classList.add('is-revealed'));
+            revealElements.forEach((el) => observer.observe(el));
+        } else {
+            // Fallback untuk browser tanpa observer
+            revealElements.forEach((el) => el.classList.add('is-revealed'));
+        }
     }
 });

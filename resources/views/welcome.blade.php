@@ -25,7 +25,7 @@
             @endphp
 
             @foreach ($slides as $idx => $s)
-                <div class="hero-slide absolute inset-0 transition-all duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none' }}"
+                <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}"
                      data-slide-index="{{ $idx }}">
                     <img src="{{ $s['image'] }}"
                          alt="{{ $s['alt'] }}"
@@ -35,14 +35,16 @@
 
             {{-- Overlay Gradasi Organik: Memastikan teks di kiri kontras tinggi, foto tetap bersinar megah --}}
             {{-- Lapisan 1: Gradasi horizontal lembut (Desktop: pekat di kiri, transparan di kanan) --}}
-            <div class="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/92 to-transparent/30 sm:to-transparent/40 lg:via-canvas/85 lg:to-transparent"></div>
+            <div class="absolute inset-0 bg-linear-to-r from-canvas via-canvas/92 to-transparent sm:to-transparent lg:via-canvas/85 lg:to-transparent"></div>
 
-            {{-- Lapisan 2: Gradasi vertikal (Mobile: pekat di atas & bawah search bar) --}}
-            <div class="absolute inset-0 bg-gradient-to-b from-canvas/60 via-transparent to-canvas sm:hidden"></div>
+            {{-- Lapisan Transisi Bawah: Memudar halus ke warna background kanvas di bawahnya (tanpa potongan garis kaku) --}}
+            <div class="absolute inset-x-0 bottom-0 h-64 sm:h-80 lg:h-96 pointer-events-none z-10"
+                 style="background: linear-gradient(to top, rgb(var(--c-canvas)) 0%, rgb(var(--c-canvas)) 22%, rgb(var(--c-canvas) / 0.9) 48%, rgb(var(--c-canvas) / 0.4) 75%, transparent 100%);"></div>
+            <div class="absolute inset-0 bg-linear-to-b from-canvas/60 via-transparent to-transparent sm:hidden pointer-events-none"></div>
 
             {{-- Lapisan 3: Organic decorative wave blur di sudut layar (gaya Pomaii) --}}
-            <div class="absolute -right-20 -bottom-20 h-72 w-72 rounded-full bg-brand/10 blur-3xl pointer-events-none"></div>
-            <div class="absolute -left-20 top-20 h-60 w-60 rounded-full bg-brand/5 blur-2xl pointer-events-none"></div>
+            <div class="absolute right-0 bottom-0 h-72 w-72 rounded-full bg-brand/10 blur-3xl pointer-events-none"></div>
+            <div class="absolute left-0 top-20 h-60 w-60 rounded-full bg-brand/5 blur-2xl pointer-events-none"></div>
         </div>
 
         {{-- 2. Konten Utama Hero: Headline & CTA Bersih dan Elegan --}}
@@ -50,11 +52,11 @@
             <div class="pt-6 pb-10 lg:pt-10 lg:pb-14 max-w-2xl space-y-6">
                 <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-black leading-[1.08] text-ink tracking-tight">
                     Lapangan terbaik
-                    <span class="block text-brand">untuk olahragamu.</span>
+                    <span class="block text-brand">untuk mainmu.</span>
                 </h1>
 
                 <p class="text-muted text-base sm:text-lg leading-relaxed max-w-xl">
-                    Temukan venue olahraga terdekat, cek jadwal kosong secara langsung, dan booking secara instan tanpa ribet.
+                    Temukan venue futsal, badminton, hingga basket terdekat, cek jadwal kosong secara langsung, dan booking secara instan.
                 </p>
 
                 <div class="pt-2 flex flex-wrap items-center gap-4">
@@ -171,11 +173,11 @@
             function showSlide(index) {
                 slides.forEach((slide, idx) => {
                     if (idx === index) {
-                        slide.classList.remove('opacity-0', 'scale-105', 'pointer-events-none');
-                        slide.classList.add('opacity-100', 'scale-100');
+                        slide.classList.remove('opacity-0', 'pointer-events-none');
+                        slide.classList.add('opacity-100');
                     } else {
-                        slide.classList.remove('opacity-100', 'scale-100');
-                        slide.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+                        slide.classList.remove('opacity-100');
+                        slide.classList.add('opacity-0', 'pointer-events-none');
                     }
                 });
                 currentSlide = index;
@@ -214,7 +216,7 @@
     {{-- Lower Showcase: Promo + Stats & Venue Populer --}}
     <section id="katalog" class="mt-8 grid gap-6 lg:grid-cols-12">
         {{-- Kiri: Promo Card + Stats --}}
-        <div class="lg:col-span-4 flex flex-col gap-5">
+        <div class="lg:col-span-4 flex flex-col gap-5 reveal-on-scroll">
             <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#1D63ED] via-[#1552CC] to-[#0E43B3] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
                 <img src="{{ asset('images/venue-futsal.jpg') }}"
                      alt="Lapangan Futsal"
@@ -257,7 +259,7 @@
 
         {{-- Kanan: Venue Populer --}}
         <div class="lg:col-span-8">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center justify-between mb-4 reveal-on-scroll">
                 <div>
                     <h2 class="text-lg font-bold text-ink">Rating Tertinggi</h2>
                     <p class="text-xs text-muted">3 venue terbaik di setiap cabang olahraga</p>
@@ -315,7 +317,8 @@
                         $priceLabel = isset($venue->price_start) ? Format::rupiahCompact($venue->price_start) : 'Rp 100rb';
                     @endphp
                     <a href="{{ $targetUrl }}"
-                       class="group relative h-60 overflow-hidden rounded-2xl shadow-soft flex flex-col justify-between p-4 text-white bg-slate-800 transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float">
+                       class="group relative h-60 overflow-hidden rounded-2xl shadow-soft flex flex-col justify-between p-4 text-white bg-slate-800 transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float reveal-on-scroll"
+                       style="transition-delay: {{ $loop->index * 120 }}ms;">
                         <img src="{{ $venueImage }}"
                              alt="{{ $venue->name }}"
                              class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
