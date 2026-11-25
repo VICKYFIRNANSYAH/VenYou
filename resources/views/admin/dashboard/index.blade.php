@@ -38,25 +38,25 @@
     @endif
 
     {{-- KPI --}}
-    <section class="stagger grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Ringkasan utama">
+    <section class="stagger grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Ringkasan utama">
         @foreach ($kpis as $kpi)
             @php $kpiUrl = !empty($kpi['route']) && Route::has($kpi['route']) ? route($kpi['route']) : '#'; @endphp
-            <a href="{{ $kpiUrl }}" class="card card-hover p-4 block group transition-all duration-fast hover:border-brand/40" title="Buka menu {{ $kpi['label'] }}">
-                <div class="flex items-start justify-between gap-2.5">
-                    <div class="min-w-0">
-                        <p class="text-xs font-semibold text-muted group-hover:text-brand transition-colors">{{ $kpi['label'] }}</p>
-                        <p class="tabular mt-1.5 text-xl font-bold tracking-tight text-ink sm:text-2xl">{{ $fmt($kpi) }}</p>
+            <a href="{{ $kpiUrl }}" class="card card-hover p-3.5 sm:p-4 block group transition-all duration-fast hover:border-brand/40" title="Buka menu {{ $kpi['label'] }}">
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold text-muted group-hover:text-brand transition-colors truncate">{{ $kpi['label'] }}</p>
+                        <p class="tabular mt-1 text-lg sm:text-xl font-bold tracking-tight text-ink truncate">{{ $fmt($kpi) }}</p>
                     </div>
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105" style="background: rgb(var(--c-{{ $kpi['color'] }}) / 0.12); color: rgb(var(--c-{{ $kpi['color'] }}))">
-                        <x-icon :name="$kpi['icon']" class="h-4.5 w-4.5" />
+                    <span class="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105" style="background: rgb(var(--c-{{ $kpi['color'] }}) / 0.12); color: rgb(var(--c-{{ $kpi['color'] }}))">
+                        <x-icon :name="$kpi['icon']" class="h-4 w-4" />
                     </span>
                 </div>
 
                 @if ($kpi['delta'] !== null || count($kpi['spark']) > 1)
-                    <div class="mt-2.5 flex items-center justify-between gap-2">
+                    <div class="mt-2 flex items-center justify-between gap-1.5">
                         @if ($kpi['delta'] !== null)
-                            <span class="badge {{ $kpi['delta'] >= 0 ? 'badge-success' : 'badge-danger' }} !px-1.5 !text-[11px]">
-                                <x-icon :name="$kpi['delta'] >= 0 ? 'trending-up' : 'trending-down'" class="h-3 w-3" />
+                            <span class="badge {{ $kpi['delta'] >= 0 ? 'badge-success' : 'badge-danger' }} !px-1.5 !text-[10px]">
+                                <x-icon :name="$kpi['delta'] >= 0 ? 'trending-up' : 'trending-down'" class="h-2.5 w-2.5" />
                                 {{ $kpi['delta'] >= 0 ? '+' : '' }}{{ number_format($kpi['delta'], 1, ',', '.') }}%
                             </span>
                         @endif
@@ -66,9 +66,9 @@
                     </div>
                 @endif
 
-                <div class="mt-2.5 flex items-center justify-between text-[11px] text-muted">
+                <div class="mt-2 flex items-center justify-between text-[11px] text-muted">
                     <span class="truncate">{{ $kpi['hint'] }}</span>
-                    <span class="text-brand font-medium opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5">Buka &rarr;</span>
+                    <span class="text-brand font-medium opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-0.5 shrink-0 ml-1">Buka &rarr;</span>
                 </div>
             </a>
         @endforeach

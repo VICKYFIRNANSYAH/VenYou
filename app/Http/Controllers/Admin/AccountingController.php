@@ -20,7 +20,7 @@ class AccountingController extends Controller
             $out = 0;
             $pending = (int) $pendingQuery->sum('total_amount');
 
-            $recent = Booking::with('court.venue')
+            $recent = Booking::with(['court.venue', 'latestPayment'])
                 ->latest('id')
                 ->limit(15)
                 ->get();
@@ -29,9 +29,10 @@ class AccountingController extends Controller
                 $isPaid = in_array($b->status, [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED, Booking::STATUS_COMPLETED], true);
 
                 return [
+                    'title' => 'Pembayaran reservasi '.($b->court?->venue?->name ?? 'Venue'),
                     'label' => 'Pembayaran reservasi '.($b->court?->venue?->name ?? 'Venue'),
                     'ref' => $b->code,
-                    'method' => 'Payment Gateway',
+                    'method' => $b->paymentMethodLabel(),
                     'type' => 'in',
                     'amount' => $b->total_amount,
                     'status' => $isPaid ? 'verified' : ($b->status === Booking::STATUS_PENDING ? 'pending' : 'cancelled'),
