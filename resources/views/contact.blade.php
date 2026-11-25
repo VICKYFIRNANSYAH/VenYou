@@ -5,7 +5,7 @@
 @section('content')
     <div class="mx-auto max-w-6xl space-y-10 py-4 sm:py-8">
         {{-- Header Section --}}
-        <div class="text-center max-w-2xl mx-auto space-y-3">
+        <div class="text-center max-w-2xl mx-auto space-y-3 reveal-on-scroll">
             <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
                 Hubungi Tim VenYou
             </h1>
@@ -28,7 +28,7 @@
         {{-- Main Grid: Contact Form & Info Cards --}}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {{-- Kolom Kiri: Formulir Kontak --}}
-            <div class="lg:col-span-7 card p-6 sm:p-8 space-y-6">
+            <div class="lg:col-span-7 card p-6 sm:p-8 space-y-6 reveal-on-scroll">
                 <div>
                     <h2 class="text-lg font-bold text-ink">Kirim Pesan</h2>
                     <p class="text-xs text-muted mt-1">
@@ -137,7 +137,7 @@
             </div>
 
             {{-- Kolom Kanan: Saluran Bantuan Langsung & Info Operasional --}}
-            <div class="lg:col-span-5 space-y-4">
+            <div class="lg:col-span-5 space-y-4 reveal-on-scroll">
                 {{-- Card WhatsApp Tercepat --}}
                 <div class="card p-6 border-brand/30 bg-surface space-y-4 relative overflow-hidden">
                     <div class="flex items-center justify-between">
