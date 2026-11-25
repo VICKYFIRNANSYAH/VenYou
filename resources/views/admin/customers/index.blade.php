@@ -6,7 +6,10 @@
     @php use App\Support\Format; @endphp
 
     <x-admin.page-header title="Customer" subtitle="Daftar pelanggan, riwayat reservasi, dan total transaksi mereka.">
-        <button type="button" class="btn btn-secondary" disabled title="Segera hadir"><x-icon name="download" class="h-4 w-4" />Ekspor</button>
+        <a href="{{ route('admin.customers.export') }}" class="btn btn-secondary inline-flex items-center gap-1.5" title="Ekspor data pelanggan ke Excel (.xlsx)">
+            <x-icon name="download" class="h-4 w-4 text-success" />
+            <span>Ekspor XLSX</span>
+        </a>
     </x-admin.page-header>
 
     @if ($isDemo)

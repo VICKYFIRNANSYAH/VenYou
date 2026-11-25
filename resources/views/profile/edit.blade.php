@@ -178,7 +178,7 @@
             @else
                 <div class="card overflow-hidden">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs sm:text-sm">
+                        <table id="tabel-booking-customer" class="data-table w-full text-left text-xs sm:text-sm">
                             <thead class="bg-canvas border-b border-line text-xs font-semibold text-muted uppercase tracking-wider">
                                 <tr>
                                     <th class="px-5 py-3">Kode Booking</th>
@@ -186,13 +186,13 @@
                                     <th class="px-5 py-3">Jadwal Main</th>
                                     <th class="px-5 py-3">Status</th>
                                     <th class="px-5 py-3 text-right">Total Biaya</th>
-                                    <th class="px-5 py-3 text-right">Aksi</th>
+                                    <th class="px-5 py-3 text-right" data-sortable="false">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-line">
                                 @foreach ($bookings as $b)
                                     <tr class="hover:bg-canvas/60 transition-colors">
-                                        <td class="px-5 py-3.5 font-mono font-semibold text-ink">
+                                        <td class="px-5 py-3.5 font-mono font-semibold text-ink" data-sort-value="{{ $b->created_at?->timestamp ?? 0 }}">
                                             <a href="{{ route('booking.show', $b->code) }}" class="hover:text-brand transition-colors">
                                                 {{ $b->code }}
                                             </a>
@@ -204,15 +204,15 @@
                                             <p class="font-semibold text-ink">{{ $b->court?->venue?->name ?? 'Venue' }}</p>
                                             <p class="text-xs text-muted">{{ $b->court?->name ?? 'Lapangan' }}</p>
                                         </td>
-                                        <td class="px-5 py-3.5">
+                                        <td class="px-5 py-3.5" data-sort-value="{{ $b->booking_date->format('Y-m-d') }} {{ $b->start_time }}">
                                             <p class="font-medium text-ink">{{ $b->booking_date->format('d M Y') }}</p>
                                             <p class="text-xs text-muted">{{ substr($b->start_time, 0, 5) }} &ndash; {{ substr($b->end_time, 0, 5) }} WIB</p>
                                         </td>
-                                        <td class="px-5 py-3.5">
+                                        <td class="px-5 py-3.5" data-sort-value="{{ $b->displayStatus() }}">
                                             <x-admin.status :value="$b->displayStatus()" />
                                         </td>
-                                        <td class="px-5 py-3.5 text-right font-mono font-semibold text-ink">
-                                            {{ Format::rupiah($b->total_price) }}
+                                        <td class="px-5 py-3.5 text-right font-mono font-semibold text-ink" data-sort-value="{{ (int) $b->total_amount }}">
+                                            {{ Format::rupiah($b->total_amount) }}
                                         </td>
                                         <td class="px-5 py-3.5 text-right">
                                             <a href="{{ route('booking.show', $b->code) }}"
@@ -248,9 +248,13 @@
                 <div class="flex items-center gap-4">
                     <div class="relative">
                         @if ($user->avatarUrl())
-                            <img src="{{ $user->avatarUrl() }}" alt="Avatar" class="h-20 w-20 rounded-full object-cover ring-2 ring-line">
+                            <img id="avatar-preview-img" src="{{ $user->avatarUrl() }}" alt="Avatar" class="h-20 w-20 rounded-full object-cover ring-2 ring-line">
+                            <div id="avatar-fallback-initial" class="hidden flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
+                                {{ $initials }}
+                            </div>
                         @else
-                            <div class="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
+                            <img id="avatar-preview-img" src="" alt="Avatar" class="hidden h-20 w-20 rounded-full object-cover ring-2 ring-line">
+                            <div id="avatar-fallback-initial" class="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
                                 {{ $initials }}
                             </div>
                         @endif
@@ -258,8 +262,8 @@
                     <div>
                         <label class="btn btn-secondary cursor-pointer" for="avatar">
                             <x-icon name="camera" class="h-4 w-4" />
-                            <span>Ganti Foto</span>
-                            <input type="file" id="avatar" name="avatar" accept="image/*" class="sr-only" onchange="this.form.submit()">
+                            <span>Pilih Foto</span>
+                            <input type="file" id="avatar" name="avatar" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="previewUserAvatar(event)">
                         </label>
                         <p class="mt-1.5 text-xs text-muted">Format: JPG, PNG, atau WebP. Maksimal 2MB.</p>
                         @error('avatar')
@@ -366,4 +370,20 @@
         </form>
     @endif
 </div>
+
+<script>
+    function previewUserAvatar(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const img = document.getElementById('avatar-preview-img');
+        const fallback = document.getElementById('avatar-fallback-initial');
+        if (img) {
+            img.src = URL.createObjectURL(file);
+            img.classList.remove('hidden');
+        }
+        if (fallback) {
+            fallback.classList.add('hidden');
+        }
+    }
+</script>
 @endsection

@@ -4,7 +4,10 @@
 
 @section('content')
     <x-admin.page-header title="Activity Log" subtitle="Jejak audit seluruh tindakan penting: siapa melakukan apa, dan kapan.">
-        <button type="button" class="btn btn-secondary" disabled title="Segera hadir"><x-icon name="download" class="h-4 w-4" />Ekspor</button>
+        <a href="{{ route('admin.activity-logs.export') }}" class="btn btn-secondary inline-flex items-center gap-1.5" title="Ekspor audit log aktivitas ke Excel (.xlsx)">
+            <x-icon name="download" class="h-4 w-4 text-success" />
+            <span>Ekspor XLSX</span>
+        </a>
     </x-admin.page-header>
 
     @if (count($rows))

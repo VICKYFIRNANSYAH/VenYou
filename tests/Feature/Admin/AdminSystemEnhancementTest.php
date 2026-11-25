@@ -230,8 +230,28 @@ class AdminSystemEnhancementTest extends TestCase
             ->assertSee('Total Omzet Lunas');
 
         // 2. Unduhan CSV
-        $resCsv = $this->actingAs($this->admin)->get(route('admin.reports.export'));
+        $resCsv = $this->actingAs($this->admin)->get(route('admin.reports.export', ['format' => 'csv']));
         $resCsv->assertOk();
         $this->assertStringContainsString('text/csv', (string) $resCsv->headers->get('content-type'));
+
+        // 3. Unduhan XLSX Laporan
+        $resXlsx = $this->actingAs($this->admin)->get(route('admin.reports.export.xlsx'));
+        $resXlsx->assertOk();
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $resXlsx->headers->get('content-type'));
+
+        // 4. Unduhan XLSX Accounting
+        $resAcc = $this->actingAs($this->admin)->get(route('admin.accounting.export'));
+        $resAcc->assertOk();
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $resAcc->headers->get('content-type'));
+
+        // 5. Unduhan XLSX Customer
+        $resCust = $this->actingAs($this->admin)->get(route('admin.customers.export'));
+        $resCust->assertOk();
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $resCust->headers->get('content-type'));
+
+        // 6. Unduhan XLSX Activity Log
+        $resLog = $this->actingAs($this->admin)->get(route('admin.activity-logs.export'));
+        $resLog->assertOk();
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $resLog->headers->get('content-type'));
     }
 }

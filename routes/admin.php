@@ -49,18 +49,23 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::delete('/courts/{court}', [CourtController::class, 'destroy'])->name('courts.destroy');
 
     Route::get('/customer', [CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/customer/export', [CustomerController::class, 'export'])->name('customers.export');
     Route::redirect('/pembayaran', '/admin/accounting/pembayaran', 301);
 
     // Keuangan
     Route::prefix('accounting')->group(function () {
         Route::get('/', [AccountingController::class, 'index'])->name('accounting.index');
+        Route::get('/export', [AccountingController::class, 'export'])->name('accounting.export');
         Route::get('/pembayaran', [PaymentController::class, 'index'])->name('payments.index');
         Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('/laporan/export-csv', [ReportController::class, 'exportCsv'])->name('reports.export');
+        Route::get('/laporan/export', [ReportController::class, 'export'])->name('reports.export');
+        Route::get('/laporan/export-csv', [ReportController::class, 'exportCsv']);
+        Route::get('/laporan/export-xlsx', [ReportController::class, 'exportXlsx'])->name('reports.export.xlsx');
     });
 
     // Sistem
     Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+    Route::get('/activity-log/export', [ActivityLogController::class, 'export'])->name('activity-logs.export');
 
     Route::prefix('pengaturan')->name('settings.')->group(function () {
         Route::get('/profil', [ProfileController::class, 'index'])->name('profile');

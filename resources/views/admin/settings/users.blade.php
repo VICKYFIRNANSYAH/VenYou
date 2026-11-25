@@ -57,6 +57,8 @@
                                 <td class="text-center">
                                     @if (!empty($u['id']) && auth()->id() !== $u['id'])
                                         <input type="checkbox" class="user-select-checkbox rounded border-line text-brand focus:ring-brand" value="{{ $u['id'] }}" onchange="handleUserSelectChange(this)">
+                                    @else
+                                        <input type="checkbox" disabled class="rounded border-line text-muted/30 opacity-30 cursor-not-allowed" title="Akun Anda sendiri (tidak dapat dipilih/dihapus massal)">
                                     @endif
                                 </td>
                                 <td>
