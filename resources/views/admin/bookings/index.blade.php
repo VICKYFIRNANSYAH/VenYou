@@ -361,17 +361,18 @@
             </div>
 
             <div class="p-6 space-y-4">
-                {{-- Input Cepat Kode Booking / Barcode Scanner Device --}}
-                <div>
-                    <label class="text-xs font-semibold text-ink block mb-1">
+                {{-- Input Cepat Kode Booking / Barcode Scanner Device / Pencarian Nama Tamu --}}
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-ink block">
                         Input Manual / Gunakan Barcode Scanner Fisik:
                     </label>
                     <div class="flex gap-2">
                         <div class="relative flex-1">
                             <input type="text" 
                                    id="manual-booking-code" 
-                                   placeholder="Contoh: VY-261124-ABCDE" 
-                                   class="input w-full text-xs font-mono uppercase tracking-wider pl-8 !py-2"
+                                   placeholder="Ketik nama pemesan, nomor HP, atau scan kode VY-..." 
+                                   class="input w-full text-xs pl-8 !py-2"
+                                   autocomplete="off"
                                    onkeydown="if(event.key==='Enter'){event.preventDefault(); submitManualCode();}">
                             <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted">
                                 <x-icon name="search" class="h-4 w-4" />
@@ -380,6 +381,22 @@
                         <button type="button" onclick="submitManualCode()" class="btn btn-primary !py-2 !px-4 text-xs font-semibold shrink-0">
                             Cek Tiket
                         </button>
+                    </div>
+                    <p class="text-[11px] text-muted">
+                        Bisa langsung ketik <strong>nama pemesan</strong> (khususnya customer tanpa login/tamu), nomor telepon, atau scan barcode tiket.
+                    </p>
+                </div>
+
+                {{-- Kontainer Hasil Pencarian Nama Banyak / Jadwal Tamu --}}
+                <div id="scanner-matches-container" class="hidden space-y-2.5 pt-2 border-t border-line">
+                    <div class="flex items-center justify-between">
+                        <p id="scanner-matches-title" class="text-xs font-bold text-ink">Hasil Pencarian:</p>
+                        <button type="button" onclick="clearScannerMatches()" class="text-[11px] text-muted hover:text-ink font-semibold">
+                            Tutup Hasil &times;
+                        </button>
+                    </div>
+                    <div id="scanner-matches-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        {{-- Diisi secara dinamis jika nama memiliki lebih dari 1 reservasi --}}
                     </div>
                 </div>
 
@@ -743,6 +760,7 @@
 
             function closeQrScannerModal() {
                 stopCameraScanner();
+                clearScannerMatches();
                 const modal = document.getElementById('modal-scan-qr');
                 if (modal) modal.close();
             }
@@ -821,17 +839,25 @@
                 if (!input) return;
                 const val = input.value.trim();
                 if (!val) {
-                    alert('Silakan masukkan kode booking.');
+                    alert('Silakan masukkan nama pemesan, nomor telepon, atau kode booking.');
                     input.focus();
                     return;
                 }
                 processScannedCode(val);
             }
 
-            function processScannedCode(code) {
+            function processScannedCode(code, bookingId = null) {
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '{{ csrf_token() }}';
                 const notice = document.getElementById('scanner-loading-notice');
                 if (notice) notice.classList.remove('hidden');
+
+                const payload = {
+                    code: code,
+                    auto_checkin: false
+                };
+                if (bookingId) {
+                    payload.booking_id = bookingId;
+                }
 
                 fetch('{{ route("admin.bookings.scan") }}', {
                     method: 'POST',
@@ -840,10 +866,7 @@
                         'X-CSRF-TOKEN': csrfToken,
                         'Accept': 'application/json'
                     },
-                    body: JSON.stringify({
-                        code: code,
-                        auto_checkin: false
-                    })
+                    body: JSON.stringify(payload)
                 })
                 .then(res => res.json().then(data => ({ status: res.status, ok: res.ok, body: data })))
                 .then(({ status, ok, body }) => {
@@ -851,6 +874,12 @@
 
                     if (!ok || !body.success) {
                         alert(body.message || 'Tiket tidak ditemukan atau status tiket tidak valid.');
+                        return;
+                    }
+
+                    // Jika ditemukan banyak jadwal untuk nama yang sama
+                    if (body.multiple_matches && body.matches && body.matches.length > 0) {
+                        renderScannerMatches(body.matches, body.message);
                         return;
                     }
 
@@ -867,6 +896,63 @@
                     if (notice) notice.classList.add('hidden');
                     alert('Terjadi kendala jaringan saat memverifikasi tiket.');
                 });
+            }
+
+            function renderScannerMatches(matches, title) {
+                const container = document.getElementById('scanner-matches-container');
+                const list = document.getElementById('scanner-matches-list');
+                const titleEl = document.getElementById('scanner-matches-title');
+                if (!container || !list) return;
+
+                if (titleEl && title) titleEl.textContent = title;
+                list.innerHTML = '';
+
+                matches.forEach(item => {
+                    const card = document.createElement('div');
+                    card.className = 'rounded-xl border border-line bg-surface p-3 space-y-1.5 shadow-xs hover:border-brand/40 transition-colors text-left';
+
+                    const todayBadge = item.is_today 
+                        ? '<span class="badge bg-emerald-500/15 text-emerald-600 font-bold text-[10px] px-2 py-0.5 rounded-full">HARI INI</span>' 
+                        : '';
+
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="font-bold text-xs text-ink truncate">${escapeHtml(item.customer_name)}</span>
+                                ${todayBadge}
+                            </div>
+                            <span class="font-mono text-[11px] text-muted font-bold">${item.code}</span>
+                        </div>
+                        <div class="text-[11px] text-muted flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span>${escapeHtml(item.venue_name)} &bull; ${escapeHtml(item.court_name)}</span>
+                            <span>&bull;</span>
+                            <span class="font-semibold text-ink">${item.date_formatted} (${item.time_range})</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-1 border-t border-line/60 text-xs">
+                            <span class="font-bold text-brand">${item.total_formatted}</span>
+                            <button type="button" 
+                                    onclick="processScannedCode('${item.code}', ${item.id})" 
+                                    class="btn btn-primary !py-1 !px-3 text-xs font-semibold rounded-lg shadow-xs">
+                                Pilih &amp; Verifikasi &rarr;
+                            </button>
+                        </div>
+                    `;
+                    list.appendChild(card);
+                });
+
+                container.classList.remove('hidden');
+            }
+
+            function clearScannerMatches() {
+                const container = document.getElementById('scanner-matches-container');
+                if (container) container.classList.add('hidden');
+            }
+
+            function escapeHtml(str) {
+                if (!str) return '';
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
             }
 
             function openVerificationModal(booking) {

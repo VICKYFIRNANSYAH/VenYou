@@ -119,6 +119,11 @@ class BookingController extends Controller
                 ->withErrors(['code' => 'Pesanan tidak ditemukan. Periksa kembali kode booking dan nomor WhatsApp.']);
         }
 
+        // Pemesan yang sudah login membuktikan kepemilikan lewat kode + nomor WhatsApp: tautkan ke akunnya.
+        if ($booking->user_id === null && auth()->check()) {
+            $booking->update(['user_id' => auth()->id()]);
+        }
+
         return redirect(URL::signedRoute('booking.show', ['booking' => $booking->code]));
     }
 

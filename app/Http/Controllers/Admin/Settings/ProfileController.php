@@ -30,8 +30,11 @@ class ProfileController extends Controller
             'phone' => ['nullable', 'string', 'max:25'],
             'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:2048'],
             'remove_avatar' => ['nullable', 'boolean'],
+            'current_password' => ['nullable', 'required_with:password', 'string', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ], [
+            'current_password.required_with' => 'Kata sandi saat ini wajib diisi untuk mengubah kata sandi.',
+            'current_password.current_password' => 'Kata sandi saat ini tidak sesuai.',
             'name.required' => 'Nama lengkap wajib diisi.',
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format email tidak valid.',

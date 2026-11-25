@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Booking;
+use App\Models\Court;
 use App\Models\Payment;
 use App\Models\Venue;
 use App\Services\BookingService;
@@ -264,7 +265,7 @@ class PaymentTest extends TestCase
         $this->sendWebhook($this->webhookPayload('pending'))->assertOk();
         $this->assertSame('pending', $this->booking->fresh()->status);
 
-        $this->sendWebhook(['event' => 'payment.refunded'] + $this->webhookPayload())->assertOk();
+        $this->sendWebhook(['event' => 'payment.unknown'] + $this->webhookPayload())->assertOk();
         $this->assertSame('pending', $this->booking->fresh()->status);
     }
 
@@ -303,5 +304,77 @@ class PaymentTest extends TestCase
             'status' => Payment::STATUS_PAID,
             'transaction_id' => 'TX-RECONCILE-1',
         ]);
+    }
+
+    public function test_late_payment_confirms_the_booking_when_the_slot_is_still_free(): void
+    {
+        $this->pendingPayment();
+        $this->booking->update(['expires_at' => now()->subMinutes(5)]);
+
+        $this->sendWebhook($this->webhookPayload())->assertOk();
+
+        $this->assertSame('confirmed', $this->booking->fresh()->status);
+    }
+
+    public function test_late_payment_does_not_double_book_a_slot_taken_by_someone_else(): void
+    {
+        $this->pendingPayment();
+        $this->booking->update(['expires_at' => now()->subMinutes(5)]);
+
+        // Slot dilepas setelah kedaluwarsa, lalu orang lain memesannya dan terkonfirmasi.
+        $court = Court::find($this->booking->court_id);
+        $other = app(BookingService::class)->createBooking(
+            $court,
+            $this->booking->booking_date,
+            $this->booking->startHour(),
+            (int) $this->booking->duration_hours,
+            ['name' => 'Budi', 'phone' => '081200000000', 'email' => 'budi@example.test'],
+        );
+        $other->update(['status' => Booking::STATUS_CONFIRMED]);
+
+        $this->sendWebhook($this->webhookPayload())->assertOk();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
+        $this->assertSame('confirmed', $other->fresh()->status);
+        $this->assertTrue((bool) (Payment::first()->payload['needs_refund'] ?? false));
+    }
+
+    public function test_payment_with_mismatched_amount_is_ignored(): void
+    {
+        $this->pendingPayment();
+
+        $this->sendWebhook(['gross_amount' => '1000.00'] + $this->webhookPayload())->assertOk();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
+        $this->assertDatabaseHas('payments', ['order_id' => 'VY-ORDER-1', 'status' => 'pending']);
+    }
+
+    public function test_late_failed_notification_does_not_downgrade_a_paid_payment(): void
+    {
+        $this->pendingPayment();
+
+        $this->sendWebhook($this->webhookPayload())->assertOk();
+        $this->sendWebhook($this->webhookPayload('expire'))->assertOk();
+
+        $this->assertDatabaseHas('payments', ['order_id' => 'VY-ORDER-1', 'status' => 'paid']);
+        $this->assertSame('confirmed', $this->booking->fresh()->status);
+    }
+
+    public function test_refund_event_marks_payment_refunded_and_cancels_the_booking(): void
+    {
+        $this->pendingPayment();
+        $this->sendWebhook($this->webhookPayload())->assertOk();
+
+        $this->sendWebhook(['event' => 'payment.refunded'] + $this->webhookPayload('refund'))->assertOk();
+
+        $this->assertDatabaseHas('payments', ['order_id' => 'VY-ORDER-1', 'status' => 'refunded']);
+        $this->assertSame('cancelled', $this->booking->fresh()->status);
+    }
+
+    public function test_legacy_unauthenticated_api_webhook_is_gone(): void
+    {
+        $this->postJson('/api/webhooks/payment', ['order_id' => $this->booking->code, 'status' => 'settlement'])->assertNotFound();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
     }
 }

@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Booking;
 use App\Models\Payment;
+use App\Services\BookingService;
 use App\Services\VinsiaPayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,7 +17,10 @@ use RuntimeException;
 
 class PaymentController extends Controller
 {
-    public function __construct(private readonly VinsiaPayService $vinsiaPay) {}
+    public function __construct(
+        private readonly VinsiaPayService $vinsiaPay,
+        private readonly BookingService $bookings,
+    ) {}
 
     /** Buat transaksi VINSIA PAY untuk booking (dipanggil dari tombol Bayar di halaman status). */
     public function create(Booking $booking): JsonResponse
@@ -104,7 +109,11 @@ class PaymentController extends Controller
 
         $payload = $request->all();
 
-        // Event selain pembaruan pembayaran (mis. payment.refunded) dicatat saja; penanganannya belum ada.
+        if (($payload['event'] ?? '') === 'payment.refunded') {
+            return $this->handleRefund($payload);
+        }
+
+        // Event lain yang belum dikenal dicatat saja.
         if (($payload['event'] ?? 'payment.updated') !== 'payment.updated') {
             Log::info('VINSIA PAY webhook event diabaikan', ['event' => $payload['event'] ?? null, 'order_id' => $payload['order_id'] ?? null]);
 
@@ -126,7 +135,8 @@ class PaymentController extends Controller
 
         if ($isPaid) {
             $this->markPaymentPaid($payment, $payload);
-        } elseif ($isFailed) {
+        } elseif ($isFailed && $payment->status !== Payment::STATUS_PAID) {
+            // Pembayaran yang sudah lunas tidak boleh diturunkan oleh kiriman gagal/kedaluwarsa yang datang terlambat.
             $payment->update([
                 'status' => Payment::STATUS_FAILED,
                 'payload' => $payload,
@@ -163,10 +173,52 @@ class PaymentController extends Controller
         ]);
     }
 
-    /** Tandai pembayaran lunas dan konfirmasi pesanan */
+    /** Refund dari gateway: tandai pembayaran, batalkan pesanan, dan catat agar admin tahu. */
+    private function handleRefund(array $payload): JsonResponse
+    {
+        $payment = Payment::where('order_id', $payload['order_id'] ?? null)->first();
+
+        if ($payment && $payment->status !== Payment::STATUS_REFUNDED) {
+            DB::transaction(function () use ($payment, $payload) {
+                $payment->update(['status' => Payment::STATUS_REFUNDED, 'payload' => $payload]);
+
+                if ($payment->booking && in_array($payment->booking->status, [Booking::STATUS_PENDING, Booking::STATUS_CONFIRMED], true)) {
+                    $payment->booking->update(['status' => Booking::STATUS_CANCELLED, 'cancelled_at' => now()]);
+                }
+            });
+
+            ActivityLog::log('pembayaran direfund oleh gateway', (string) $payment->booking?->code, 'warning', 'x');
+        }
+
+        return response()->json(['status' => 'ok']);
+    }
+
+    /**
+     * Tandai pembayaran lunas dan konfirmasi pesanan.
+     *
+     * - Nominal dari gateway harus sama dengan nominal pembayaran (kalau gateway mengirimkannya).
+     * - Pembayaran yang masuk setelah batas waktu hanya mengonfirmasi pesanan bila slotnya masih kosong.
+     *   Kalau slot sudah dipakai orang lain, pembayaran dicatat lunas tetapi ditandai perlu refund.
+     */
     private function markPaymentPaid(Payment $payment, array $payload): void
     {
         DB::transaction(function () use ($payment, $payload) {
+            $payment = Payment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
+
+            if ($payment->status === Payment::STATUS_PAID) {
+                return; // sudah diproses (kiriman ulang)
+            }
+
+            if (isset($payload['gross_amount']) && (int) round((float) $payload['gross_amount']) !== (int) $payment->amount) {
+                Log::warning('VINSIA PAY: nominal tidak sesuai, pembayaran diabaikan', [
+                    'order_id' => $payment->order_id,
+                    'expected' => $payment->amount,
+                    'received' => $payload['gross_amount'],
+                ]);
+
+                return;
+            }
+
             $payment->update([
                 'status' => Payment::STATUS_PAID,
                 'payment_type' => $payload['payment_type'] ?? $payment->payment_type,
@@ -175,9 +227,33 @@ class PaymentController extends Controller
                 'payload' => $payload,
             ]);
 
-            if ($payment->booking && $payment->booking->status === Booking::STATUS_PENDING) {
-                $payment->booking->update(['status' => Booking::STATUS_CONFIRMED]);
-                Log::info('VINSIA PAY: booking dikonfirmasi', ['booking' => $payment->booking->code]);
+            $booking = $payment->booking_id ? Booking::whereKey($payment->booking_id)->lockForUpdate()->first() : null;
+
+            if (! $booking) {
+                return;
+            }
+
+            if ($booking->status === Booking::STATUS_PENDING && ! $booking->isExpired()) {
+                $booking->update(['status' => Booking::STATUS_CONFIRMED]);
+                Log::info('VINSIA PAY: booking dikonfirmasi', ['booking' => $booking->code]);
+
+                return;
+            }
+
+            $autoCancelled = $booking->status === Booking::STATUS_CANCELLED && str_contains((string) $booking->notes, 'otomatis');
+            $lateButPending = $booking->status === Booking::STATUS_PENDING && $booking->isExpired();
+
+            if (($lateButPending || $autoCancelled) && $this->bookings->slotIsFree($booking)) {
+                $booking->update(['status' => Booking::STATUS_CONFIRMED, 'cancelled_at' => null]);
+                ActivityLog::log('pembayaran terlambat diterima, slot masih kosong', $booking->code, 'success', 'check-circle');
+
+                return;
+            }
+
+            if ($booking->status !== Booking::STATUS_CONFIRMED) {
+                $payment->update(['payload' => $payload + ['needs_refund' => true]]);
+                Log::warning('VINSIA PAY: pembayaran masuk tetapi pesanan tidak bisa dikonfirmasi, perlu refund', ['booking' => $booking->code, 'order_id' => $payment->order_id]);
+                ActivityLog::log('pembayaran masuk tetapi slot sudah terpakai: PERLU REFUND', $booking->code, 'danger', 'x');
             }
         });
     }

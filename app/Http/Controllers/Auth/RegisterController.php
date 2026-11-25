@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
-use App\Models\Booking;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -29,10 +28,8 @@ class RegisterController extends Controller
 
         Auth::login($user);
 
-        // Otomatis hubungkan pesanan tamu yang pernah dibuat sebelumnya dengan email yang sama
-        Booking::whereNull('user_id')
-            ->where('customer_email', $user->email)
-            ->update(['user_id' => $user->id]);
+        // Pesanan tamu TIDAK otomatis ditautkan lewat email: email belum diverifikasi, jadi siapa pun bisa
+        // mendaftar dengan email orang lain. Pesanan tamu ditautkan lewat Cek Pesanan (kode booking + nomor WhatsApp).
 
         return redirect('/')->with('success', 'Registrasi berhasil! Selamat datang di VenYou.');
     }
