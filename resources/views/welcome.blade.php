@@ -2,30 +2,59 @@
 
 @section('title', 'VenYou - Temukan & Booking Lapangan Terbaik')
 
-{{-- Hero full-bleed: foto organik menempel ke tepi atas & kanan layar dan tembus ke belakang navbar --}}
+{{-- Hero full-bleed: Backdrop imersif model Pomaii dengan smooth crossfade & soft organic framing --}}
 @section('hero')
-    <section class="relative pb-10 pt-[6.5rem] lg:pb-14 lg:pt-32">
-        {{-- Bentuk organik (clip-path SVG, skala otomatis mengikuti ukuran kontainer): sisi kiri melengkung seperti ombak --}}
-        <svg width="0" height="0" class="absolute" aria-hidden="true" focusable="false">
-            <defs>
-                <clipPath id="hero-blob" clipPathUnits="objectBoundingBox">
-                    <path d="M0.30,0 L0.95,0 Q1,0 1,0.06 L1,0.46 C0.97,0.58 0.90,0.68 0.78,0.76 C0.62,0.87 0.44,0.94 0.28,0.88 C0.10,0.82 0,0.62 0,0.42 C0,0.20 0.12,0.04 0.30,0 Z" />
-                </clipPath>
-            </defs>
-        </svg>
+    <section class="relative overflow-hidden pt-[5.5rem] lg:pt-[6.5rem] pb-12 lg:pb-16" id="hero-slider-container">
+        {{-- 1. Background Slider Images with Smooth Crossfade --}}
+        <div class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+            @php
+                $slides = [
+                    [
+                        'image' => asset('images/hero-soccer-sunny.jpg'),
+                        'alt' => 'Lapangan Mini Soccer Berumput Asri di Bawah Sinar Matahari Pagi',
+                    ],
+                    [
+                        'image' => asset('images/hero-court-sunny.jpg'),
+                        'alt' => 'Lapangan Olahraga Outdoor Modern Bernuansa Biru dan Terakota Hangat',
+                    ],
+                    [
+                        'image' => asset('images/hero-badminton-sunny.jpg'),
+                        'alt' => 'Paviliun Lapangan Olahraga Indoor Tenang dengan Pencahayaan Alami',
+                    ],
+                ];
+            @endphp
 
-        {{-- Teks & CTA --}}
+            @foreach ($slides as $idx => $s)
+                <div class="hero-slide absolute inset-0 transition-all duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100 scale-100' : 'opacity-0 scale-105 pointer-events-none' }}"
+                     data-slide-index="{{ $idx }}">
+                    <img src="{{ $s['image'] }}"
+                         alt="{{ $s['alt'] }}"
+                         class="h-full w-full object-cover object-center">
+                </div>
+            @endforeach
+
+            {{-- Overlay Gradasi Organik: Memastikan teks di kiri kontras tinggi, foto tetap bersinar megah --}}
+            {{-- Lapisan 1: Gradasi horizontal lembut (Desktop: pekat di kiri, transparan di kanan) --}}
+            <div class="absolute inset-0 bg-gradient-to-r from-canvas via-canvas/92 to-transparent/30 sm:to-transparent/40 lg:via-canvas/85 lg:to-transparent"></div>
+
+            {{-- Lapisan 2: Gradasi vertikal (Mobile: pekat di atas & bawah search bar) --}}
+            <div class="absolute inset-0 bg-gradient-to-b from-canvas/60 via-transparent to-canvas sm:hidden"></div>
+
+            {{-- Lapisan 3: Organic decorative wave blur di sudut layar (gaya Pomaii) --}}
+            <div class="absolute -right-20 -bottom-20 h-72 w-72 rounded-full bg-brand/10 blur-3xl pointer-events-none"></div>
+            <div class="absolute -left-20 top-20 h-60 w-60 rounded-full bg-brand/5 blur-2xl pointer-events-none"></div>
+        </div>
+
+        {{-- 2. Konten Utama Hero: Headline & CTA Bersih dan Elegan --}}
         <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="grid items-center gap-10 lg:min-h-[28rem] lg:grid-cols-12">
-            {{-- Kiri: Copywriting & CTA --}}
-            <div class="lg:col-span-5 space-y-5">
-                <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-black leading-[1.08] text-ink tracking-tight">
+            <div class="pt-6 pb-10 lg:pt-10 lg:pb-14 max-w-2xl space-y-6">
+                <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-black leading-[1.08] text-ink tracking-tight">
                     Lapangan terbaik
-                    <span class="block text-brand">untuk mainmu.</span>
+                    <span class="block text-brand">untuk olahragamu.</span>
                 </h1>
 
-                <p class="text-muted text-base leading-relaxed max-w-md">
-                    Temukan venue futsal, badminton, hingga basket terdekat, cek jadwal kosong secara langsung, dan booking secara instan.
+                <p class="text-muted text-base sm:text-lg leading-relaxed max-w-xl">
+                    Temukan venue olahraga terdekat, cek jadwal kosong secara langsung, dan booking secara instan tanpa ribet.
                 </p>
 
                 <div class="pt-2 flex flex-wrap items-center gap-4">
@@ -39,36 +68,13 @@
 
                     @guest
                         <a href="{{ Route::has('register') ? route('register') : '#' }}"
-                           class="text-sm font-semibold text-ink hover:text-brand transition-colors">
-                            Daftar Akun &rarr;
+                           class="inline-flex items-center gap-1.5 rounded-full bg-surface/85 backdrop-blur-md px-5 py-2.5 text-sm font-semibold text-ink hover:text-brand border border-line/80 shadow-xs transition-colors">
+                            <span>Daftar Akun</span>
+                            <span>&rarr;</span>
                         </a>
                     @endguest
                 </div>
             </div>
-            </div>
-        </div>
-
-        {{-- Foto: desktop = kanvas penuh di kanan (mulai dari tepi atas layar); mobile = di bawah teks --}}
-        <div class="relative z-0 mx-4 mt-10 h-80 sm:mx-6 sm:h-[26rem] lg:absolute lg:inset-y-auto lg:bottom-20 lg:right-0 lg:top-0 lg:mx-0 lg:mt-0 lg:h-auto lg:w-[58%]">
-            {{-- Bayangan bentuk (lapisan tipis di belakang foto) --}}
-            <div class="absolute -left-5 top-5 h-full w-full bg-brand/10 lg:top-8" style="clip-path: url(#hero-blob)"></div>
-
-            <div class="relative h-full w-full overflow-hidden bg-line" style="clip-path: url(#hero-blob)">
-                {{-- Ganti src dengan gambar dinamis kapan saja; bentuk mengikuti kontainer --}}
-                <img src="{{ asset('images/hero-arena.jpg') }}"
-                     alt="Kompleks Venue Olahraga VenYou"
-                     class="h-full w-full object-cover">
-                <div class="absolute inset-0 bg-linear-to-t from-brand-950/35 via-transparent to-transparent"></div>
-            </div>
-
-                {{-- Floating Badge Kiri Bawah Hero --}}
-                <a href="{{ Route::has('venues.index') ? route('venues.index') : '#katalog' }}"
-                   aria-label="Lihat Katalog Lapangan"
-                   class="hidden sm:flex absolute left-[2%] top-[58%] z-20 h-16 w-16 items-center justify-center rounded-full bg-surface shadow-float border border-line text-brand hover:scale-105 transition-transform">
-                    <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                </a>
         </div>
 
         {{-- Kolom pencarian melayang --}}
@@ -152,6 +158,56 @@
         </form>
         </div>
     </section>
+
+    {{-- Script Timer Crossfade Otomatis Hero (Tanpa Tombol/Pill Berantakan) --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const slides = document.querySelectorAll('.hero-slide');
+            if (slides.length <= 1) return;
+
+            let currentSlide = 0;
+            let slideInterval = null;
+
+            function showSlide(index) {
+                slides.forEach((slide, idx) => {
+                    if (idx === index) {
+                        slide.classList.remove('opacity-0', 'scale-105', 'pointer-events-none');
+                        slide.classList.add('opacity-100', 'scale-100');
+                    } else {
+                        slide.classList.remove('opacity-100', 'scale-100');
+                        slide.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+                    }
+                });
+                currentSlide = index;
+            }
+
+            function nextSlide() {
+                const next = (currentSlide + 1) % slides.length;
+                showSlide(next);
+            }
+
+            function startTimer() {
+                if (!slideInterval) {
+                    slideInterval = setInterval(nextSlide, 5000);
+                }
+            }
+
+            function stopTimer() {
+                if (slideInterval) {
+                    clearInterval(slideInterval);
+                    slideInterval = null;
+                }
+            }
+
+            const container = document.getElementById('hero-slider-container');
+            if (container) {
+                container.addEventListener('mouseenter', stopTimer);
+                container.addEventListener('mouseleave', startTimer);
+            }
+
+            startTimer();
+        });
+    </script>
 @endsection
 
 @section('content')

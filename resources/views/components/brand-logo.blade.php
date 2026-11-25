@@ -9,7 +9,7 @@
         <span class="sidebar-label leading-tight">
             <span class="block text-base font-bold tracking-tight text-ink">Ven<span class="text-brand">You</span></span>
             @if ($sub)
-                <span class="block text-[10px] font-semibold uppercase tracking-wider text-subtle">{{ $sub }}</span>
+                <span class="hidden sm:block text-[10px] font-semibold uppercase tracking-wider text-subtle">{{ $sub }}</span>
             @endif
         </span>
     @endif
