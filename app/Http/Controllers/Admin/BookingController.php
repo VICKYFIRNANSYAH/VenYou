@@ -110,11 +110,14 @@ class BookingController extends Controller
             $isDemo = true;
         }
 
-        // Hitung statistik ringkas
+        // Hitung statistik ringkas per status (untuk tab navigasi gaya portal)
         $stats = [
             'total' => Booking::count(),
-            'confirmed' => Booking::where('status', Booking::STATUS_CONFIRMED)->count(),
             'checked' => Booking::where('status', Booking::STATUS_CHECKED)->count(),
+            'confirmed' => Booking::where('status', Booking::STATUS_CONFIRMED)->count(),
+            'pending' => Booking::where('status', Booking::STATUS_PENDING)->count(),
+            'completed' => Booking::where('status', Booking::STATUS_COMPLETED)->count(),
+            'cancelled' => Booking::where('status', Booking::STATUS_CANCELLED)->count(),
             'today' => Booking::whereDate('booking_date', now()->toDateString())->count(),
         ];
 

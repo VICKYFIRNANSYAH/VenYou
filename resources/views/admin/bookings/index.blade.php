@@ -58,8 +58,10 @@
     </div>
 
     {{-- Filter & Parameter Pencarian --}}
-    <div class="card p-4 mb-6">
-        <form method="GET" action="{{ route('admin.bookings.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div class="card p-4 mb-4">
+        <form method="GET" action="{{ route('admin.bookings.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <input type="hidden" name="status" value="{{ $filters['status'] ?? 'all' }}">
+
             {{-- Cari teks --}}
             <div class="lg:col-span-2">
                 <label class="text-[11px] font-semibold text-muted block mb-1">Cari Pemesan / Kode</label>
@@ -69,19 +71,6 @@
                         <x-icon name="search" class="h-3.5 w-3.5" />
                     </span>
                 </div>
-            </div>
-
-            {{-- Filter Status --}}
-            <div>
-                <label class="text-[11px] font-semibold text-muted block mb-1">Status Reservasi</label>
-                <select name="status" class="input w-full text-xs !py-1.5" onchange="this.form.submit()">
-                    <option value="all" @selected(($filters['status'] ?? '') === 'all' || empty($filters['status']))>Semua Status</option>
-                    <option value="confirmed" @selected(($filters['status'] ?? '') === 'confirmed')>Terkonfirmasi (Lunas)</option>
-                    <option value="checked" @selected(($filters['status'] ?? '') === 'checked')>Sudah Check-in</option>
-                    <option value="completed" @selected(($filters['status'] ?? '') === 'completed')>Selesai Bermain</option>
-                    <option value="pending" @selected(($filters['status'] ?? '') === 'pending')>Menunggu Bayar</option>
-                    <option value="cancelled" @selected(($filters['status'] ?? '') === 'cancelled')>Dibatalkan</option>
-                </select>
             </div>
 
             {{-- Filter Venue --}}
@@ -109,13 +98,45 @@
                 <button type="submit" class="btn btn-secondary !py-1.5 !px-3 text-xs" title="Terapkan filter">
                     <span>Filter</span>
                 </button>
-                @if (!empty($filters['search']) || !empty($filters['status']) || !empty($filters['venue_id']) || !empty($filters['date']))
+                @if (!empty($filters['search']) || (!empty($filters['status']) && $filters['status'] !== 'all') || !empty($filters['venue_id']) || !empty($filters['date']))
                     <a href="{{ route('admin.bookings.index') }}" class="btn btn-ghost !py-1.5 !px-2.5 text-xs text-danger" title="Reset filter">
                         <x-icon name="x" class="h-3.5 w-3.5" />
                     </a>
                 @endif
             </div>
         </form>
+    </div>
+
+    {{-- Tab Navigasi Status (Gaya Portal Rebate di Bawah Filter) --}}
+    <div class="flex items-center gap-1.5 border-b border-line mb-4 overflow-x-auto text-xs font-semibold scrollbar-none">
+        @php
+            $currentStatus = $filters['status'] ?? 'all';
+            $tabs = [
+                'all' => ['label' => 'Semua', 'count' => $stats['total'] ?? 0],
+                'checked' => ['label' => 'Sedang Bermain', 'count' => $stats['checked'] ?? 0],
+                'confirmed' => ['label' => 'Pembayaran Lunas', 'count' => $stats['confirmed'] ?? 0],
+                'pending' => ['label' => 'Menunggu Bayar', 'count' => $stats['pending'] ?? 0],
+                'completed' => ['label' => 'Selesai', 'count' => $stats['completed'] ?? 0],
+                'cancelled' => ['label' => 'Dibatalkan', 'count' => $stats['cancelled'] ?? 0],
+            ];
+        @endphp
+        @foreach ($tabs as $key => $tab)
+            @php
+                $isActive = ($currentStatus === $key) || ($key === 'all' && (empty($currentStatus) || $currentStatus === 'all'));
+                $queryParams = array_filter(array_merge(request()->query(), [
+                    'status' => $key === 'all' ? null : $key,
+                    'page' => null,
+                ]));
+                $url = route('admin.bookings.index', $queryParams);
+            @endphp
+            <a href="{{ $url }}"
+               class="px-3.5 py-2 -mb-px inline-flex items-center gap-2 transition-all duration-fast border-b-2 {{ $isActive ? 'border-brand text-brand font-bold bg-brand/5 rounded-t-md' : 'border-transparent text-muted hover:text-ink hover:border-line' }}">
+                <span>{{ $tab['label'] }}</span>
+                @if (($tab['count'] ?? 0) > 0)
+                    <span class="rounded-full px-1.5 py-0.2 text-[10px] {{ $isActive ? 'bg-brand text-white font-bold' : 'bg-canvas text-muted border border-line' }}">{{ $tab['count'] }}</span>
+                @endif
+            </a>
+        @endforeach
     </div>
 
     {{-- Floating Bar Aksi Massal (Bulk Action) --}}
@@ -150,13 +171,14 @@
                             <th class="w-8 text-center !px-3">
                                 <input type="checkbox" id="select-all-bookings" onchange="toggleSelectAllBookings(this.checked)" class="rounded border-line text-brand focus:ring-brand cursor-pointer" title="Pilih semua baris">
                             </th>
-                            <th>Kode Booking</th>
-                            <th>Customer</th>
+                            <th class="whitespace-nowrap">Kode Booking</th>
+                            <th class="whitespace-nowrap">Customer</th>
                             <th>Venue & Lapangan</th>
-                            <th>Jadwal Main</th>
-                            <th class="text-right">Total Biaya</th>
-                            <th>Status Tiket</th>
-                            <th class="text-right w-36">Aksi</th>
+                            <th class="whitespace-nowrap">Tanggal Main</th>
+                            <th class="whitespace-nowrap">Jam Main</th>
+                            <th class="text-right whitespace-nowrap">Total Biaya</th>
+                            <th class="whitespace-nowrap">Status Tiket</th>
+                            <th class="text-right whitespace-nowrap">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -171,95 +193,69 @@
                                     <input type="checkbox" value="{{ $bId }}" onchange="handleBookingSelectChange(this)" class="booking-select-checkbox rounded border-line text-brand focus:ring-brand cursor-pointer">
                                 </td>
 
-                                {{-- Kode Booking & QR Link --}}
-                                <td>
-                                    <button type="button" onclick="openBookingDetailModal('{{ $bId }}')" class="group flex items-center gap-1.5 text-left font-mono text-xs font-bold text-ink hover:text-brand transition-colors">
-                                        <span class="p-1 rounded bg-canvas border border-line group-hover:border-brand/40">
-                                            <x-icon name="qr" class="h-3.5 w-3.5 text-brand" />
-                                        </span>
-                                        <span>{{ $b['code'] }}</span>
+                                {{-- Kode Booking --}}
+                                <td class="whitespace-nowrap">
+                                    <button type="button" onclick="openBookingDetailModal('{{ $bId }}')" class="font-mono text-xs font-bold text-ink hover:text-brand transition-colors whitespace-nowrap inline-flex items-center gap-1.5" title="Klik untuk lihat rincian">
+                                        <span class="tracking-wide">{{ $b['code'] }}</span>
                                     </button>
                                 </td>
 
-                                {{-- Customer Info --}}
-                                <td>
-                                    <div class="font-semibold text-xs text-ink">{{ $b['customer'] }}</div>
-                                    <div class="text-[11px] text-muted flex items-center gap-1.5 mt-0.5">
-                                        @if (!empty($b['customer_phone']))
-                                            <span>{{ $b['customer_phone'] }}</span>
-                                        @endif
-                                        @if (!empty($b['customer_email']) && !empty($b['customer_phone']))
-                                            <span class="text-subtle">&middot;</span>
-                                        @endif
-                                        @if (!empty($b['customer_email']))
-                                            <span class="truncate max-w-[150px]" title="{{ $b['customer_email'] }}">{{ $b['customer_email'] }}</span>
-                                        @endif
-                                    </div>
+                                {{-- Customer Info (Hanya Nama Saja) --}}
+                                <td class="whitespace-nowrap">
+                                    <span class="font-semibold text-xs text-ink">{{ $b['customer'] }}</span>
                                 </td>
 
                                 {{-- Venue & Court --}}
                                 <td>
-                                    <div class="font-medium text-xs text-ink">{{ $b['venue'] }}</div>
-                                    <div class="text-[11px] text-muted mt-0.5">
+                                    <div class="font-medium text-xs text-ink whitespace-nowrap">{{ $b['venue'] }}</div>
+                                    <div class="text-[11px] text-muted mt-0.5 whitespace-nowrap">
                                         {{ $b['court'] }}
                                     </div>
                                 </td>
 
-                                {{-- Jadwal Main --}}
-                                <td>
-                                    <div class="font-medium text-xs text-ink whitespace-nowrap">{{ $b['date'] }}</div>
-                                    <div class="text-[11px] text-muted font-mono mt-0.5 whitespace-nowrap">
-                                        {{ $b['time'] }} <span class="text-subtle">({{ $b['duration'] ?? 1 }} jam)</span>
-                                    </div>
+                                {{-- Tanggal Main --}}
+                                <td class="whitespace-nowrap">
+                                    <span class="font-medium text-xs text-ink">{{ $b['date'] }}</span>
                                 </td>
 
-                                {{-- Total Biaya & Badge Gateway --}}
-                                <td class="text-right">
-                                    <div class="tabular font-bold text-xs text-ink">{{ Format::rupiah($b['total']) }}</div>
-                                    @if (in_array($b['status'], ['confirmed', 'checked', 'completed']))
-                                        <span class="inline-flex items-center gap-0.5 text-[10px] text-success font-medium mt-0.5">
-                                            <x-icon name="check-circle" class="h-3 w-3" />Lunas Gateway
-                                        </span>
-                                    @else
-                                        <span class="text-[10px] text-muted mt-0.5 block">Online Payment</span>
-                                    @endif
+                                {{-- Jam Main --}}
+                                <td class="whitespace-nowrap">
+                                    <span class="text-xs text-muted font-mono">{{ $b['time'] }}</span>
+                                    <span class="text-[11px] text-subtle font-mono">({{ $b['duration'] ?? 1 }} jam)</span>
+                                </td>
+
+                                {{-- Total Biaya (Tanpa Lunas Gateway) --}}
+                                <td class="text-right whitespace-nowrap">
+                                    <span class="tabular font-bold text-xs text-ink">{{ Format::rupiah($b['total']) }}</span>
                                 </td>
 
                                 {{-- Status Tiket --}}
-                                <td>
+                                <td class="whitespace-nowrap">
                                     <x-admin.status :value="$b['status']" />
                                     @if (!empty($b['checked_in_at']))
                                         <p class="text-[10px] text-muted mt-0.5">Check-in: {{ $b['checked_in_at'] }}</p>
                                     @endif
                                 </td>
 
-                                {{-- Aksi Cepat --}}
+                                {{-- Aksi Cepat (Tombol Langsung, Tanpa Titik Tiga) --}}
                                 <td class="text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5 justify-end">
-                                        {{-- Menu Lainnya --}}
-                                        <details class="relative inline-block text-left" data-dropdown>
-                                            <summary class="btn btn-ghost btn-icon !h-7 !w-7 list-none text-muted hover:text-ink cursor-pointer" aria-label="Menu Aksi">
-                                                <x-icon name="dots" class="h-4 w-4" />
-                                            </summary>
-                                            <div class="card absolute right-0 mt-1 w-44 z-30 shadow-pop p-1 text-xs">
-                                                <button type="button" onclick="openBookingDetailModal('{{ $bId }}')" class="w-full text-left px-3 py-1.5 rounded hover:bg-canvas flex items-center gap-2 text-ink">
-                                                    <x-icon name="eye" class="h-3.5 w-3.5 text-muted" />
-                                                    <span>Lihat Rincian</span>
-                                                </button>
+                                        <button type="button" onclick="openBookingDetailModal('{{ $bId }}')" class="btn btn-ghost btn-xs text-ink hover:text-brand inline-flex items-center gap-1 !px-2.5 !py-1 rounded border border-line hover:border-brand/40 bg-surface shadow-2xs" title="Lihat rincian pemesanan">
+                                            <x-icon name="eye" class="h-3.5 w-3.5 text-muted" />
+                                            <span class="text-xs font-semibold">Rincian</span>
+                                        </button>
 
-                                                @if (in_array($b['status'], ['pending', 'confirmed']) && $hasRealId)
-                                                    <form method="POST" action="{{ route('admin.bookings.status', $bId) }}" onsubmit="return confirm('Yakin ingin membatalkan pesanan ini? Slot lapangan akan dibuka kembali.');">
-                                                        @csrf
-                                                        @method('PATCH')
-                                                        <input type="hidden" name="status" value="cancelled">
-                                                        <button type="submit" class="w-full text-left px-3 py-1.5 rounded hover:bg-danger/10 text-danger flex items-center gap-2">
-                                                            <x-icon name="x" class="h-3.5 w-3.5" />
-                                                            <span>Batalkan Pesanan</span>
-                                                        </button>
-                                                    </form>
-                                                @endif
-                                            </div>
-                                        </details>
+                                        @if (in_array($b['status'], ['pending', 'confirmed']) && $hasRealId)
+                                            <form method="POST" action="{{ route('admin.bookings.status', $bId) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan {{ $b['code'] }}? Slot lapangan akan dibuka kembali.');">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="cancelled">
+                                                <button type="submit" class="btn btn-ghost btn-xs text-danger hover:bg-danger/10 inline-flex items-center gap-1 !px-2.5 !py-1 rounded border border-line hover:border-danger/40 bg-surface shadow-2xs" title="Batalkan pesanan">
+                                                    <x-icon name="x" class="h-3.5 w-3.5" />
+                                                    <span class="text-xs font-semibold">Batal</span>
+                                                </button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -384,23 +380,21 @@
 
                 {{-- Area Kamera Scanner --}}
                 <div class="rounded-xl border border-line bg-canvas/40 p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-ink flex items-center gap-1.5">
-                            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            Pindai Kamera
-                        </span>
-                        <button type="button" id="btn-toggle-camera" onclick="toggleCameraScanner()" class="text-xs font-medium text-brand hover:underline">
-                            Mulai Kamera
-                        </button>
+                    {{-- Viewport Scanner --}}
+                    <div id="qr-reader-container" class="relative overflow-hidden rounded-xl bg-canvas border border-line aspect-video flex items-center justify-center">
+                        <div id="qr-reader" class="w-full h-full"></div>
+                        <div id="qr-camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
+                            <x-icon name="qr" class="h-10 w-10 text-muted mx-auto mb-2 opacity-40" />
+                            <p class="text-xs text-muted">Klik "Scan" untuk mengaktifkan pemindaian video</p>
+                        </div>
                     </div>
 
-                    {{-- Viewport Scanner --}}
-                    <div id="qr-reader-container" class="relative overflow-hidden rounded-xl bg-black/5 aspect-video flex items-center justify-center">
-                        <div id="qr-reader" class="w-full h-full"></div>
-                        <div id="qr-camera-placeholder" class="text-center p-4">
-                            <x-icon name="qr" class="h-10 w-10 text-muted mx-auto mb-2 opacity-50" />
-                            <p class="text-xs text-muted">Klik "Mulai Kamera" untuk mengaktifkan pemindaian video</p>
-                        </div>
+                    {{-- Tombol Scan di Bawah Bingkai --}}
+                    <div class="flex justify-center pt-0.5">
+                        <button type="button" id="btn-toggle-camera" onclick="toggleCameraScanner()" class="btn btn-primary !py-2 !px-6 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm">
+                            <x-icon name="qr" class="h-4 w-4" />
+                            <span>Scan</span>
+                        </button>
                     </div>
                 </div>
 
@@ -606,7 +600,11 @@
                     }
                 ).then(() => {
                     if (placeholder) placeholder.classList.add('hidden');
-                    if (btnToggle) btnToggle.textContent = 'Hentikan Kamera';
+                    if (btnToggle) {
+                        btnToggle.innerHTML = '<span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg><span>Hentikan Scan</span></span>';
+                        btnToggle.classList.remove('btn-primary');
+                        btnToggle.classList.add('btn-secondary');
+                    }
                 }).catch(err => {
                     alert('Tidak dapat mengakses kamera: ' + (err.message || 'Izin kamera ditolak.'));
                     stopCameraScanner();
@@ -617,17 +615,27 @@
                 const placeholder = document.getElementById('qr-camera-placeholder');
                 const btnToggle = document.getElementById('btn-toggle-camera');
 
+                const resetBtn = () => {
+                    if (btnToggle) {
+                        btnToggle.innerHTML = '<span class="inline-flex items-center gap-1.5"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg><span>Scan</span></span>';
+                        btnToggle.classList.remove('btn-secondary');
+                        btnToggle.classList.add('btn-primary');
+                    }
+                };
+
                 if (html5QrScanner) {
                     html5QrScanner.stop().then(() => {
                         html5QrScanner.clear();
                         html5QrScanner = null;
                         if (placeholder) placeholder.classList.remove('hidden');
-                        if (btnToggle) btnToggle.textContent = 'Mulai Kamera';
+                        resetBtn();
                     }).catch(() => {
                         html5QrScanner = null;
                         if (placeholder) placeholder.classList.remove('hidden');
-                        if (btnToggle) btnToggle.textContent = 'Mulai Kamera';
+                        resetBtn();
                     });
+                } else {
+                    resetBtn();
                 }
             }
 
@@ -755,14 +763,6 @@
                     gain.connect(ctx.destination);
                     osc.type = "sine";
                     osc.frequency.value = 880; // Nada A5
-                    gain.gain.value = 0.1;
-                    osc.start();
-                    setTimeout(() => {
-                        osc.stop();
-                        ctx.close();
-                    }, 150);
-                } catch(e) {}
-            }
                     gain.gain.value = 0.1;
                     osc.start();
                     setTimeout(() => {
