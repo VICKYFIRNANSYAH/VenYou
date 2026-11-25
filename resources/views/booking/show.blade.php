@@ -41,6 +41,10 @@
                                 <p class="text-sm font-semibold text-ink">Metode pembayaran</p>
                                 <p class="mt-1 text-xs leading-relaxed text-muted">Bayar online melalui Payment Gateway (Virtual Account, E-Wallet, dan transfer otomatis). Setelah pembayaran berhasil, status pesanan otomatis terkonfirmasi.</p>
                                 <button type="button" id="pay-button" class="btn btn-primary mt-3 w-full">Bayar Sekarang</button>
+                                <button type="button" id="check-status-button" class="btn btn-secondary mt-2 w-full text-xs">
+                                    <x-icon name="arrow-path" class="h-3.5 w-3.5" />
+                                    <span>Sudah Bayar? Periksa Status</span>
+                                </button>
                                 <p id="pay-error" class="mt-2 hidden text-xs text-danger"></p>
                             </div>
                         </div>
@@ -160,6 +164,11 @@
             const data = await res.json();
             if (!res.ok || !data.token) throw new Error(data.message || 'Gagal membuat transaksi.');
 
+            if (data.confirmed || data.status === 'paid') {
+                window.location.reload();
+                return;
+            }
+
             window.snap.pay(data.token, {
                 onSuccess: function (result) {
                     window.location.reload();
@@ -168,9 +177,11 @@
                     window.location.reload();
                 },
                 onError: function (result) {
-                    showError('Pembayaran gagal. Silakan coba lagi.');
+                    showError('Pembayaran belum berhasil atau ditutup. Silakan coba lagi.');
                 },
-                onClose: function () {},
+                onClose: function () {
+                    window.location.reload();
+                },
             });
         } catch (e) {
             showError(e.message || 'Terjadi kesalahan. Silakan coba lagi.');
@@ -179,6 +190,40 @@
             btn.textContent = 'Bayar Sekarang';
         }
     });
+
+    const checkBtn = document.getElementById('check-status-button');
+    if (checkBtn) {
+        checkBtn.addEventListener('click', async function () {
+            checkBtn.disabled = true;
+            checkBtn.textContent = 'Memeriksa status gateway…';
+            err && err.classList.add('hidden');
+            try {
+                const res = await fetch(@json(URL::signedRoute('payment.status', ['booking' => $booking->code])), {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await res.json();
+                if (data.booking_status === 'confirmed' || data.local === 'paid') {
+                    window.location.reload();
+                    return;
+                }
+                showError('Status pembayaran belum terkonfirmasi oleh gateway. Jika baru saja transfer/scan, tunggu sebentar lalu klik periksa status lagi.');
+            } catch (e) {
+                window.location.reload();
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.innerHTML = '<span>Sudah Bayar? Periksa Status</span>';
+            }
+        });
+    }
+
+    // Rekonsiliasi pasif: periksa status ke gateway saat halaman pertama kali dibuka
+    fetch(@json(URL::signedRoute('payment.status', ['booking' => $booking->code])), {
+        headers: { 'Accept': 'application/json' }
+    }).then(res => res.json()).then(data => {
+        if (data.booking_status === 'confirmed' || data.local === 'paid') {
+            window.location.reload();
+        }
+    }).catch(() => {});
 })();
 </script>
 @endif

@@ -121,6 +121,24 @@ class VinsiaPayService
      */
     public function verifyWebhook(Request $request): bool
     {
+        $body = $request->getContent();
+        $payload = $request->all();
+
+        // 1. Dukung verifikasi standar Midtrans signature_key (SHA512) jika disediakan di payload
+        $orderId = (string) ($payload['order_id'] ?? '');
+        $statusCode = (string) ($payload['status_code'] ?? '');
+        $grossAmount = (string) ($payload['gross_amount'] ?? '');
+        $serverKey = (string) config('vinsiapay.server_key');
+        $signatureKey = (string) ($payload['signature_key'] ?? '');
+
+        if ($signatureKey !== '' && $serverKey !== '' && $orderId !== '' && $statusCode !== '') {
+            $expected = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
+            if (hash_equals($expected, $signatureKey)) {
+                return true;
+            }
+        }
+
+        // 2. Verifikasi HMAC-SHA256 via Client Secret (Header X-Vinsia-Pay-Signature / V2)
         $secret = (string) config('vinsiapay.client_secret');
 
         if ($secret === '') {
@@ -129,7 +147,6 @@ class VinsiaPayService
             return false;
         }
 
-        $body = $request->getContent();
         $v2 = (string) $request->header('X-Vinsia-Pay-Signature-V2', '');
         $timestamp = (string) $request->header('X-Vinsia-Pay-Timestamp', '');
 
