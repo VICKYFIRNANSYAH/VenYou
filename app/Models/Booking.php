@@ -137,4 +137,9 @@ class Booking extends Model
     {
         return $this->displayStatus();
     }
+
+    public function getTotalPriceAttribute(): int
+    {
+        return (int) $this->total_amount;
+    }
 }

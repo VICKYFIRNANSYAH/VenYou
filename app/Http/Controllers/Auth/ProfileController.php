@@ -56,6 +56,9 @@ class ProfileController extends Controller
             'pendingPayments' => Booking::query()
                 ->where('user_id', $user->id)
                 ->where('status', 'pending')
+                ->where(function ($q) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                })
                 ->count(),
             'completedBookings' => Booking::query()
                 ->where('user_id', $user->id)

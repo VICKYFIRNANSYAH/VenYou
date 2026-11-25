@@ -16,10 +16,16 @@
                     <p class="card-subtitle">Atur periode dan cakupan data transaksi yang telah lunas</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('admin.reports.export', request()->query()) }}" class="btn btn-secondary btn-sm inline-flex items-center gap-1.5" title="Unduh data dalam format CSV / Excel">
-                        <x-icon name="download" class="h-4 w-4" />
-                        <span>Ekspor CSV</span>
-                    </a>
+                    <div class="inline-flex items-center rounded-lg border border-line bg-surface p-0.5 shadow-xs">
+                        <a href="{{ route('admin.reports.export.xlsx', request()->query()) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink hover:text-brand hover:bg-canvas rounded-md transition-colors" title="Unduh laporan rapi dalam format Microsoft Excel (.xlsx)">
+                            <x-icon name="download" class="h-3.5 w-3.5 text-success" />
+                            <span>Ekspor XLSX</span>
+                        </a>
+                        <span class="h-4 w-px bg-line"></span>
+                        <a href="{{ route('admin.reports.export', array_merge(request()->query(), ['format' => 'csv'])) }}" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-muted hover:text-ink hover:bg-canvas rounded-md transition-colors" title="Unduh data format CSV">
+                            <span>CSV</span>
+                        </a>
+                    </div>
                     <button type="submit" class="btn btn-primary btn-sm">Tampilkan Laporan</button>
                 </div>
             </div>
