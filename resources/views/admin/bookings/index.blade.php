@@ -605,6 +605,11 @@
                     if (typeof toggleSelectAllBookings === 'function') {
                         toggleSelectAllBookings(false);
                     }
+
+                    // Re-bind Table Header Sorting
+                    if (typeof window.initTableSorting === 'function') {
+                        window.initTableSorting();
+                    }
                 })
                 .catch(err => {
                     if (err.name !== 'AbortError') {

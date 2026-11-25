@@ -39,14 +39,16 @@
                 <table id="tabel-pengguna" class="data-table">
                     <thead>
                         <tr>
-                            <th class="w-10 text-center">
+                            <th class="w-10 text-center" data-sortable="false">
                                 <input type="checkbox" id="check-all-users" onchange="toggleSelectAllUsers(this.checked)" class="rounded border-line text-brand focus:ring-brand" title="Pilih Semua">
                             </th>
                             <th>Pengguna</th>
+                            <th>Email</th>
+                            <th>No. Telepon</th>
                             <th>Peran</th>
                             <th>Terakhir aktif</th>
                             <th>Status</th>
-                            <th class="w-32 text-center">Aksi</th>
+                            <th class="w-32 text-center" data-sortable="false">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -60,22 +62,20 @@
                                 <td>
                                     <div class="flex items-center gap-3">
                                         @if (!empty($u['avatar']))
-                                            <img src="{{ str_starts_with($u['avatar'], 'http') ? $u['avatar'] : asset('storage/' . $u['avatar']) }}" alt="{{ $u['name'] }}" class="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-line">
+                                            <img src="{{ str_starts_with($u['avatar'], 'http') ? $u['avatar'] : asset('storage/' . $u['avatar']) }}" alt="{{ $u['name'] }}" class="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-line">
                                         @else
-                                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">
+                                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">
                                                 {{ mb_strtoupper(mb_substr($u['name'], 0, 1)) }}
                                             </span>
                                         @endif
-                                        <div class="whitespace-nowrap">
-                                            <p class="font-semibold text-ink">{{ $u['name'] }}</p>
-                                            <p class="text-xs text-muted">
-                                                {{ $u['email'] }}
-                                                @if (!empty($u['phone']) && $u['phone'] !== '-')
-                                                    &bull; {{ $u['phone'] }}
-                                                @endif
-                                            </p>
-                                        </div>
+                                        <span class="whitespace-nowrap font-semibold text-ink">{{ $u['name'] }}</span>
                                     </div>
+                                </td>
+                                <td class="whitespace-nowrap text-xs text-muted font-mono">
+                                    {{ $u['email'] ?? '-' }}
+                                </td>
+                                <td class="whitespace-nowrap text-xs text-muted font-mono">
+                                    {{ (!empty($u['phone']) && $u['phone'] !== '-') ? $u['phone'] : '-' }}
                                 </td>
                                 <td>
                                     @if (!empty($u['id']) && auth()->id() !== $u['id'])
