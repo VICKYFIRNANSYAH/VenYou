@@ -176,18 +176,13 @@ class AdminSystemEnhancementTest extends TestCase
             'expires_at' => now()->addMinutes(30),
         ]);
 
-        $response = $this->postJson(route('api.webhooks.payment'), [
+        // Endpoint webhook lama tanpa verifikasi sudah dihapus: tidak boleh bisa mengonfirmasi booking.
+        $this->postJson('/api/webhooks/payment', [
             'order_id' => $booking->code,
             'transaction_status' => 'settlement',
-        ]);
+        ])->assertNotFound();
 
-        $response->assertOk()
-            ->assertJson([
-                'status' => 'success',
-                'booking_status' => Booking::STATUS_CONFIRMED,
-            ]);
-
-        $this->assertEquals(Booking::STATUS_CONFIRMED, $booking->fresh()->status);
+        $this->assertEquals(Booking::STATUS_PENDING, $booking->fresh()->status);
     }
 
     public function test_activity_log_records_events_and_displays_on_admin(): void

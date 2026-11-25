@@ -1,16 +1,11 @@
 <?php
 
-use App\Http\Controllers\Api\PaymentWebhookController;
-use Illuminate\Support\Facades\Route;
-
 /*
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
 |
-| Rute stateless API untuk callback webhook dan integrasi pihak ketiga.
-|
+| Sengaja kosong. Satu-satunya webhook pembayaran adalah POST /payment/webhook
+| (routes/web.php) yang diverifikasi lewat tanda tangan HMAC. Jangan menambah
+| endpoint yang mengubah status pembayaran tanpa verifikasi tanda tangan.
 */
-
-Route::post('/webhooks/payment', [PaymentWebhookController::class, 'handle'])
-    ->name('api.webhooks.payment');

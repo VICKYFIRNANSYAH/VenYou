@@ -268,6 +268,9 @@ class VenueController extends Controller
             'action' => ['required', 'string', 'in:activate,deactivate,delete'],
         ]);
 
+        $needed = $validated['action'] === 'delete' ? 'venue-delete' : 'venue-edit';
+        abort_unless($request->user()->hasPermission($needed), 403, "Anda tidak memiliki izin [{$needed}].");
+
         $venues = Venue::whereIn('id', $validated['ids'])->get();
         $count = $venues->count();
 

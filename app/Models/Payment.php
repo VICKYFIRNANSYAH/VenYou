@@ -15,6 +15,8 @@ class Payment extends Model
 
     public const STATUS_EXPIRED = 'expired';
 
+    public const STATUS_REFUNDED = 'refunded';
+
     protected $fillable = [
         'booking_id', 'order_id', 'snap_token', 'redirect_url', 'amount',
         'status', 'payment_type', 'transaction_id', 'paid_at', 'payload',

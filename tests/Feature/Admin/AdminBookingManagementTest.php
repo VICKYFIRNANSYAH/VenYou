@@ -284,4 +284,73 @@ class AdminBookingManagementTest extends TestCase
         Booking::syncCompleted();
         $this->assertSame(Booking::STATUS_COMPLETED, $booking->fresh()->status);
     }
+
+    public function test_admin_can_scan_by_guest_customer_name(): void
+    {
+        $booking = $this->createBooking([
+            'customer_name' => 'Ahmad Dahlan',
+            'customer_phone' => '081299887766',
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $response = $this->actingAs($this->admin)->postJson(route('admin.bookings.scan'), [
+            'code' => 'Ahmad Dahlan',
+        ]);
+
+        $response->assertOk();
+        $response->assertJson([
+            'success' => true,
+            'status' => 'confirmed',
+            'can_checkin' => true,
+            'booking' => [
+                'id' => $booking->id,
+                'customer_name' => 'Ahmad Dahlan',
+                'customer_phone' => '081299887766',
+            ],
+        ]);
+    }
+
+    public function test_admin_receives_multiple_matches_when_searching_ambiguous_name(): void
+    {
+        $bookingToday = $this->createBooking([
+            'customer_name' => 'Siti Nurhaliza',
+            'booking_date' => now()->toDateString(),
+            'start_time' => '14:00:00',
+            'end_time' => '16:00:00',
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $bookingTomorrow = $this->createBooking([
+            'customer_name' => 'Siti Nurhaliza',
+            'booking_date' => now()->addDay()->toDateString(),
+            'start_time' => '16:00:00',
+            'end_time' => '18:00:00',
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $response = $this->actingAs($this->admin)->postJson(route('admin.bookings.scan'), [
+            'code' => 'Siti Nurhaliza',
+        ]);
+
+        $response->assertOk();
+        $response->assertJson([
+            'success' => true,
+            'multiple_matches' => true,
+        ]);
+        $response->assertJsonCount(2, 'matches');
+
+        // Test that selecting specific booking_id retrieves that exact booking
+        $selectResponse = $this->actingAs($this->admin)->postJson(route('admin.bookings.scan'), [
+            'booking_id' => $bookingToday->id,
+        ]);
+
+        $selectResponse->assertOk();
+        $selectResponse->assertJson([
+            'success' => true,
+            'booking' => [
+                'id' => $bookingToday->id,
+                'customer_name' => 'Siti Nurhaliza',
+            ],
+        ]);
+    }
 }

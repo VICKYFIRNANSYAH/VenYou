@@ -58,6 +58,14 @@ class BookingService
         return array_map(fn (array $hours) => array_values($hours), $result);
     }
 
+    /** Apakah seluruh jam pesanan ini masih kosong (tidak dipakai pesanan lain yang aktif)? */
+    public function slotIsFree(Booking $booking): bool
+    {
+        $occupied = $this->occupiedHours([$booking->court_id], $booking->booking_date)[$booking->court_id] ?? [];
+
+        return array_intersect(range($booking->startHour(), $booking->endHour() - 1), $occupied) === [];
+    }
+
     /**
      * Status satu jam mulai untuk durasi tertentu: available | booked | past | closed.
      *
@@ -191,7 +199,20 @@ class BookingService
                 throw new SlotUnavailableException;
             }
 
-            $effectiveUserId = $userId ?? User::where('email', $customer['email'])->value('id');
+            // Tautkan ke akun HANYA bila pemesan sedang login. Mencocokkan email saja memungkinkan orang lain
+            // menaruh pesanan di akun korban (email tidak diverifikasi).
+            $effectiveUserId = $userId;
+
+            // Cegah penimbunan slot: satu nomor/email hanya boleh punya beberapa pesanan menunggu bayar sekaligus.
+            $maxPending = (int) config('venyou.max_pending_per_customer', 3);
+            $pendingNow = Booking::query()
+                ->where('status', Booking::STATUS_PENDING)
+                ->where('expires_at', '>', now())
+                ->where(fn ($q) => $q->where('customer_phone', $customer['phone'])->orWhere('customer_email', $customer['email']))
+                ->count();
+            if ($pendingNow >= $maxPending) {
+                throw new SlotUnavailableException("Kamu masih punya {$pendingNow} pesanan yang menunggu pembayaran. Selesaikan atau batalkan dulu sebelum memesan lagi.");
+            }
 
             $booking = Booking::create([
                 'code' => $this->generateCode(),

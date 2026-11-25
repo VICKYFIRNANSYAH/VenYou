@@ -109,6 +109,14 @@
                         <p class="text-xs text-muted mt-0.5">Biarkan kosong jika Anda tidak berencana mengganti kata sandi akun.</p>
                     </div>
 
+                    <div>
+                        <label class="label text-xs font-semibold text-ink" for="current_password">Kata Sandi Saat Ini</label>
+                        <input id="current_password" name="current_password" type="password" placeholder="Wajib diisi bila mengganti kata sandi" class="input w-full text-sm @error('current_password') !border-danger @enderror" autocomplete="current-password">
+                        @error('current_password')
+                            <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label class="label text-xs font-semibold text-ink" for="password">Kata Sandi Baru</label>

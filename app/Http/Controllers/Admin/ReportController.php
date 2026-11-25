@@ -225,11 +225,11 @@ class ReportController extends Controller
                     fputcsv($handle, [
                         $no++,
                         $b->code,
-                        $b->customer_name,
+                        self::csvSafe($b->customer_name),
                         "\t".($b->customer_phone ?: '-'), // Prefix tab agar Excel tidak merubah ke 8.12E+10
-                        $b->customer_email ?: '-',
-                        $b->court?->venue?->name ?? '-',
-                        $b->court?->name ?? '-',
+                        self::csvSafe($b->customer_email ?: '-'),
+                        self::csvSafe($b->court?->venue?->name ?? '-'),
+                        self::csvSafe($b->court?->name ?? '-'),
                         $b->booking_date ? $b->booking_date->format('Y-m-d') : '-',
                         sprintf('%02d:00 - %02d:00', $b->startHour(), $b->endHour()),
                         $b->duration_hours,
@@ -277,5 +277,13 @@ class ReportController extends Controller
         }
 
         return $query;
+    }
+
+    /** Netralkan sel yang diawali = + - @ agar tidak dieksekusi sebagai rumus oleh Excel/Sheets. */
+    private static function csvSafe(?string $value): string
+    {
+        $value = (string) $value;
+
+        return $value !== '' && $value !== '-' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$value : $value;
     }
 }
