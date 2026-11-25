@@ -28,6 +28,7 @@ class ProfileUpdateRequest extends FormRequest
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($this->user()->id)],
             'phone' => ['nullable', 'string', 'max:20', Rule::unique('users')->ignore($this->user()->id)],
             'avatar' => ['nullable', 'image', 'max:2048', 'mimes:jpeg,png,webp'],
+            'remove_avatar' => ['nullable', 'boolean'],
             'current_password' => ['nullable', 'required_with:password', 'string', 'current_password'],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
         ];

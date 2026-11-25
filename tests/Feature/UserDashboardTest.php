@@ -105,4 +105,22 @@ class UserDashboardTest extends TestCase
         $user->refresh();
         $this->assertTrue(Hash::check('newpassword123', $user->password));
     }
+
+    public function test_user_can_remove_avatar_photo(): void
+    {
+        $user = User::factory()->create([
+            'avatar' => 'avatars/dummy.jpg',
+        ]);
+
+        $response = $this->actingAs($user)->put(route('profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'remove_avatar' => '1',
+        ]);
+
+        $response->assertRedirect(route('profile.edit', ['tab' => 'profil']));
+
+        $user->refresh();
+        $this->assertNull($user->avatar);
+    }
 }

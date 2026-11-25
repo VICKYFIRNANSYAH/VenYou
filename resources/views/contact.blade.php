@@ -140,14 +140,6 @@
             <div class="lg:col-span-5 space-y-4 reveal-on-scroll">
                 {{-- Card WhatsApp Tercepat --}}
                 <div class="card p-6 border-brand/30 bg-surface space-y-4 relative overflow-hidden">
-                    <div class="flex items-center justify-between">
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-                            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>Online</span>
-                        </span>
-                        <span class="text-[11px] text-muted font-medium">Respon Tercepat</span>
-                    </div>
-
                     <div class="space-y-1">
                         <h3 class="font-display text-base font-bold text-ink">WhatsApp Customer Care</h3>
                         <p class="text-xs text-muted leading-relaxed">
