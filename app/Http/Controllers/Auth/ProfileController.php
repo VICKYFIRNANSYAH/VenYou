@@ -94,6 +94,15 @@ class ProfileController extends Controller
         }
         unset($data['current_password']);
 
+        // Handle hapus avatar jika diminta
+        if ($request->boolean('remove_avatar') && $user->avatar) {
+            if (! str_starts_with($user->avatar, 'http')) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+            $user->avatar = null;
+            $data['avatar'] = null;
+        }
+
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
             if ($user->avatar && ! str_starts_with($user->avatar, 'http')) {
