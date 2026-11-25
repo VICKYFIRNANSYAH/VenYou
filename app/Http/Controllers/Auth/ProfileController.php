@@ -16,6 +16,8 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        Booking::syncCompleted();
+
         $user = $request->user();
         $activeTab = $request->query('tab', 'profil');
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -71,14 +72,48 @@ class Booking extends Model
         return $this->status === self::STATUS_PENDING && $this->expires_at !== null && $this->expires_at->isPast();
     }
 
+    public function isPastEndTime(): bool
+    {
+        $endDateTime = Carbon::parse($this->booking_date->toDateString().' '.$this->end_time);
+
+        return now()->greaterThanOrEqualTo($endDateTime);
+    }
+
     public function canBeCancelled(): bool
     {
         return in_array($this->status, [self::STATUS_PENDING, self::STATUS_CONFIRMED], true) && ! $this->isExpired();
     }
 
-    /** Status untuk tampilan: pesanan pending yang lewat batas bayar tampil sebagai dibatalkan. */
+    /** Sinkronisasi reservasi checked yang waktu mainnya telah berakhir ke status completed. */
+    public static function syncCompleted(): void
+    {
+        static::where('status', self::STATUS_CHECKED)
+            ->where(function (Builder $q) {
+                $q->whereDate('booking_date', '<', now()->toDateString())
+                    ->orWhere(function (Builder $sub) {
+                        $sub->whereDate('booking_date', now()->toDateString())
+                            ->whereTime('end_time', '<=', now()->toTimeString());
+                    });
+            })
+            ->update(['status' => self::STATUS_COMPLETED]);
+    }
+
+    /** Status untuk tampilan: pesanan pending yang lewat batas bayar tampil sebagai dibatalkan, dan checked yang waktu mainnya selesai tampil sebagai selesai. */
     public function displayStatus(): string
     {
-        return $this->isExpired() ? self::STATUS_CANCELLED : $this->status;
+        if ($this->isExpired()) {
+            return self::STATUS_CANCELLED;
+        }
+
+        if ($this->status === self::STATUS_CHECKED && $this->isPastEndTime()) {
+            return self::STATUS_COMPLETED;
+        }
+
+        return $this->status;
+    }
+
+    public function getDisplayStatusAttribute(): string
+    {
+        return $this->displayStatus();
     }
 }

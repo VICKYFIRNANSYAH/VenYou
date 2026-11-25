@@ -248,4 +248,40 @@ class AdminBookingManagementTest extends TestCase
         $this->assertSame(Booking::STATUS_CHECKED, $b1->fresh()->status);
         $this->assertSame(Booking::STATUS_CHECKED, $b2->fresh()->status);
     }
+
+    public function test_admin_can_verify_ticket_via_ajax_and_status_changes_to_checked(): void
+    {
+        $booking = $this->createBooking([
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $response = $this->actingAs($this->admin)->patchJson(route('admin.bookings.status', $booking), [
+            'status' => Booking::STATUS_CHECKED,
+        ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'status' => 'checked',
+            ]);
+
+        $this->assertSame(Booking::STATUS_CHECKED, $booking->fresh()->status);
+    }
+
+    public function test_checked_booking_automatically_transitions_to_completed_after_end_time(): void
+    {
+        $booking = $this->createBooking([
+            'booking_date' => now()->subDay()->toDateString(),
+            'start_time' => '10:00:00',
+            'end_time' => '12:00:00',
+            'status' => Booking::STATUS_CHECKED,
+        ]);
+
+        // displayStatus() automatically reports completed
+        $this->assertSame(Booking::STATUS_COMPLETED, $booking->displayStatus());
+
+        // syncCompleted() updates database record
+        Booking::syncCompleted();
+        $this->assertSame(Booking::STATUS_COMPLETED, $booking->fresh()->status);
+    }
 }
