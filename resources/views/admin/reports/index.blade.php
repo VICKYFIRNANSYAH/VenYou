@@ -84,14 +84,20 @@
         {{-- Tabel Rincian Data Transaksi --}}
         @if ($paginator->total() > 0)
             <div class="card animate-fade-up overflow-hidden">
+                <x-admin.toolbar target="#tabel-laporan" placeholder="Cari kode booking, customer, venue, lapangan..."
+                                 :statuses="['confirmed' => 'Terkonfirmasi (Lunas)', 'checked' => 'Check-in (Digunakan)', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan', 'pending' => 'Menunggu Pembayaran']" />
+
                 <div class="overflow-x-auto">
-                    <table class="data-table w-full">
+                    <table id="tabel-laporan" class="data-table w-full">
                         <thead>
                             <tr>
                                 <th>Kode Booking</th>
                                 <th>Customer</th>
-                                <th>Venue & Lapangan</th>
-                                <th>Jadwal Main</th>
+                                <th>No. Telepon</th>
+                                <th>Venue</th>
+                                <th>Lapangan</th>
+                                <th>Tanggal Main</th>
+                                <th>Jam Main</th>
                                 <th class="text-right">Durasi</th>
                                 <th class="text-right">Nominal</th>
                                 <th class="text-center">Status</th>
@@ -99,26 +105,32 @@
                         </thead>
                         <tbody>
                             @foreach ($paginator->items() as $b)
-                                <tr class="hover:bg-canvas/60 transition-colors">
+                                <tr class="hover:bg-canvas/60 transition-colors" data-status="{{ $b->status }}">
                                     <td class="font-mono text-xs font-bold text-ink whitespace-nowrap">
                                         {{ $b->code }}
                                     </td>
-                                    <td>
-                                        <div class="font-semibold text-xs text-ink">{{ $b->customer_name }}</div>
-                                        <div class="text-[11px] text-muted font-mono mt-0.5">{{ $b->customer_phone }}</div>
+                                    <td class="whitespace-nowrap font-semibold text-xs text-ink">
+                                        {{ $b->customer_name }}
                                     </td>
-                                    <td>
-                                        <div class="font-medium text-xs text-ink">{{ $b->court?->venue?->name ?? '-' }}</div>
-                                        <div class="text-[11px] text-muted">{{ $b->court?->name ?? '-' }}</div>
+                                    <td class="whitespace-nowrap text-xs text-muted font-mono">
+                                        {{ $b->customer_phone ?: '-' }}
                                     </td>
-                                    <td class="whitespace-nowrap">
-                                        <div class="text-xs font-medium text-ink">{{ Carbon\Carbon::parse($b->booking_date)->translatedFormat('d M Y') }}</div>
-                                        <div class="text-[11px] text-muted font-mono">{{ sprintf('%02d:00 - %02d:00', $b->startHour(), $b->endHour()) }}</div>
+                                    <td class="whitespace-nowrap text-xs font-medium text-ink">
+                                        {{ $b->court?->venue?->name ?? '-' }}
                                     </td>
-                                    <td class="text-right tabular text-xs font-semibold text-ink whitespace-nowrap">
+                                    <td class="whitespace-nowrap text-xs text-muted">
+                                        {{ $b->court?->name ?? '-' }}
+                                    </td>
+                                    <td class="whitespace-nowrap text-xs font-medium text-ink" data-sort-value="{{ $b->booking_date->format('Y-m-d') }}">
+                                        {{ Carbon\Carbon::parse($b->booking_date)->translatedFormat('d M Y') }}
+                                    </td>
+                                    <td class="whitespace-nowrap text-xs text-muted font-mono" data-sort-value="{{ $b->start_time }}">
+                                        {{ sprintf('%02d:00 - %02d:00', $b->startHour(), $b->endHour()) }}
+                                    </td>
+                                    <td class="text-right tabular text-xs font-semibold text-ink whitespace-nowrap" data-sort-value="{{ $b->duration_hours }}">
                                         {{ $b->duration_hours }} jam
                                     </td>
-                                    <td class="text-right tabular text-xs font-bold text-brand whitespace-nowrap">
+                                    <td class="text-right tabular text-xs font-bold text-brand whitespace-nowrap" data-sort-value="{{ $b->total_amount }}">
                                         {{ Format::rupiah($b->total_amount) }}
                                     </td>
                                     <td class="text-center whitespace-nowrap">
@@ -129,6 +141,8 @@
                         </tbody>
                     </table>
                 </div>
+
+                <x-admin.empty-state data-table-empty="#tabel-laporan" class="hidden" icon="search" title="Tidak ada transaksi yang cocok" text="Coba ubah kata kunci pencarian atau status filter." />
 
                 <x-admin.pagination :paginator="$paginator" />
             </div>

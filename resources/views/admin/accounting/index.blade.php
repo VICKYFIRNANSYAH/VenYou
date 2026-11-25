@@ -48,14 +48,24 @@
         </div>
 
         @if (count($rows))
+            <x-admin.toolbar target="#tabel-accounting" placeholder="Cari keterangan, referensi, metode..."
+                             :statuses="['verified' => 'Terverifikasi (Lunas)', 'pending' => 'Menunggu Pembayaran', 'cancelled' => 'Dibatalkan']" />
+
             <div class="overflow-x-auto">
-                <table class="data-table">
+                <table id="tabel-accounting" class="data-table w-full">
                     <thead>
-                        <tr><th>Keterangan</th><th>Referensi</th><th>Metode</th><th>Tanggal</th><th class="text-right">Jumlah</th><th>Status</th></tr>
+                        <tr>
+                            <th>Keterangan</th>
+                            <th>Referensi</th>
+                            <th>Metode</th>
+                            <th>Tanggal</th>
+                            <th class="text-right">Jumlah</th>
+                            <th>Status</th>
+                        </tr>
                     </thead>
                     <tbody>
                         @foreach ($rows as $t)
-                            <tr>
+                            <tr data-status="{{ $t['status'] }}">
                                 <td class="whitespace-nowrap font-medium text-ink">
                                     <span class="inline-flex items-center gap-2">
                                         <span class="flex h-7 w-7 items-center justify-center rounded-lg {{ $t['type'] === 'in' ? 'bg-success/10 text-success' : 'bg-danger/10 text-danger' }}">
@@ -66,14 +76,15 @@
                                 </td>
                                 <td class="tabular whitespace-nowrap text-muted">{{ $t['ref'] }}</td>
                                 <td class="whitespace-nowrap text-muted">{{ $t['method'] }}</td>
-                                <td class="whitespace-nowrap text-muted">{{ $t['date'] }}</td>
-                                <td class="tabular whitespace-nowrap text-right font-semibold {{ $t['type'] === 'in' ? 'text-success' : 'text-danger' }}">{{ $t['type'] === 'in' ? '+' : '−' }}{{ Format::rupiah($t['amount']) }}</td>
+                                <td class="whitespace-nowrap text-muted" data-sort-value="{{ $t['date'] }}">{{ $t['date'] }}</td>
+                                <td class="tabular whitespace-nowrap text-right font-semibold {{ $t['type'] === 'in' ? 'text-success' : 'text-danger' }}" data-sort-value="{{ ($t['type'] === 'in' ? 1 : -1) * $t['amount'] }}">{{ $t['type'] === 'in' ? '+' : '−' }}{{ Format::rupiah($t['amount']) }}</td>
                                 <td><x-admin.status :value="$t['status']" /></td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
+            <x-admin.empty-state data-table-empty="#tabel-accounting" class="hidden" icon="search" title="Tidak ada transaksi yang cocok" text="Coba ubah kata kunci pencarian atau filter status." />
         @else
             <x-admin.empty-state icon="receipt" title="Belum ada transaksi" text="Pemasukan dari pembayaran reservasi dan biaya operasional akan tercatat di sini setelah modul Pembayaran (Orang 4) tersedia." />
         @endif
