@@ -383,7 +383,17 @@ class BookingController extends Controller
                 break;
 
             case Booking::STATUS_CANCELLED:
-                $this->bookingService->cancel($booking);
+                if (! $this->bookingService->cancel($booking)) {
+                    $errorMsg = "Reservasi {$booking->code} tidak dapat dibatalkan karena sudah dibayar atau telah selesai.";
+                    if ($request->wantsJson() || $request->ajax()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => $errorMsg,
+                        ], 422);
+                    }
+
+                    return back()->with('error', $errorMsg);
+                }
                 $msg = "Reservasi {$booking->code} telah dibatalkan.";
                 break;
 
@@ -446,8 +456,22 @@ class BookingController extends Controller
                 return back()->with('success', "{$count} reservasi ditandai selesai.");
 
             case 'cancel':
+                $cancelledCount = 0;
+                $skippedCount = 0;
                 foreach ($bookings as $b) {
-                    $this->bookingService->cancel($b);
+                    if ($this->bookingService->cancel($b)) {
+                        $cancelledCount++;
+                    } else {
+                        $skippedCount++;
+                    }
+                }
+
+                if ($skippedCount > 0 && $cancelledCount === 0) {
+                    return back()->with('error', 'Reservasi terpilih tidak dapat dibatalkan karena sudah dibayar atau telah selesai.');
+                }
+
+                if ($skippedCount > 0) {
+                    return back()->with('success', "{$cancelledCount} reservasi berhasil dibatalkan. {$skippedCount} reservasi dilewati karena sudah dibayar.");
                 }
 
                 return back()->with('success', "{$count} reservasi berhasil dibatalkan.");

@@ -164,6 +164,21 @@ class BookingFlowTest extends TestCase
         $this->post(route('booking.store'), $this->payload(['customer_name' => 'Budi Santoso']))->assertSessionMissing('error');
     }
 
+    public function test_confirmed_booking_cannot_be_cancelled(): void
+    {
+        $this->post(route('booking.store'), $this->payload());
+        $booking = Booking::firstOrFail();
+        $booking->update(['status' => Booking::STATUS_CONFIRMED]);
+
+        $this->assertFalse($booking->canBeCancelled());
+
+        $this->post(URL::signedRoute('booking.cancel', ['booking' => $booking->code]))
+            ->assertRedirect()
+            ->assertSessionHas('error');
+
+        $this->assertSame(Booking::STATUS_CONFIRMED, $booking->fresh()->status);
+    }
+
     public function test_cancel_requires_a_signed_url(): void
     {
         $this->post(route('booking.store'), $this->payload());

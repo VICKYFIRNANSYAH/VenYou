@@ -98,7 +98,7 @@ class BookingController extends Controller
         return redirect(URL::signedRoute('booking.show', ['booking' => $booking->code]))
             ->with($cancelled ? 'success' : 'error', $cancelled
                 ? 'Pesanan dibatalkan. Slot kembali tersedia untuk pemain lain.'
-                : 'Pesanan ini sudah tidak dapat dibatalkan.');
+                : 'Pesanan ini sudah tidak dapat dibatalkan karena telah dibayar atau batas waktu telah berakhir.');
     }
 
     /** Form "Cek Pesanan" untuk pemesan tamu. */

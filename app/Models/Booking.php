@@ -102,7 +102,12 @@ class Booking extends Model
 
     public function canBeCancelled(): bool
     {
-        return in_array($this->status, [self::STATUS_PENDING, self::STATUS_CONFIRMED], true) && ! $this->isExpired();
+        return $this->status === self::STATUS_PENDING && ! $this->isExpired();
+    }
+
+    public function isPaid(): bool
+    {
+        return in_array($this->status, [self::STATUS_CONFIRMED, self::STATUS_CHECKED, self::STATUS_COMPLETED], true);
     }
 
     /** Sinkronisasi reservasi checked yang waktu mainnya telah berakhir ke status completed. */

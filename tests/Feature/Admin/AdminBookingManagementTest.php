@@ -353,4 +353,62 @@ class AdminBookingManagementTest extends TestCase
             ],
         ]);
     }
+
+    public function test_admin_can_cancel_pending_booking(): void
+    {
+        $booking = $this->createBooking([
+            'status' => Booking::STATUS_PENDING,
+            'expires_at' => now()->addMinutes(30),
+        ]);
+
+        $response = $this->actingAs($this->admin)->patch(route('admin.bookings.status', $booking), [
+            'status' => Booking::STATUS_CANCELLED,
+        ]);
+
+        $response->assertRedirect();
+        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+    }
+
+    public function test_admin_cannot_cancel_confirmed_or_paid_booking(): void
+    {
+        $booking = $this->createBooking([
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $response = $this->actingAs($this->admin)->patch(route('admin.bookings.status', $booking), [
+            'status' => Booking::STATUS_CANCELLED,
+        ]);
+
+        $response->assertSessionHas('error');
+        $this->assertSame(Booking::STATUS_CONFIRMED, $booking->fresh()->status);
+
+        // AJAX request check
+        $ajaxResponse = $this->actingAs($this->admin)->patchJson(route('admin.bookings.status', $booking), [
+            'status' => Booking::STATUS_CANCELLED,
+        ]);
+        $ajaxResponse->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+            ]);
+    }
+
+    public function test_bulk_cancel_skips_confirmed_bookings_and_cancels_pending(): void
+    {
+        $bPending = $this->createBooking([
+            'status' => Booking::STATUS_PENDING,
+            'expires_at' => now()->addMinutes(30),
+        ]);
+        $bConfirmed = $this->createBooking([
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $response = $this->actingAs($this->admin)->post(route('admin.bookings.bulk'), [
+            'ids' => [$bPending->id, $bConfirmed->id],
+            'action' => 'cancel',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertSame(Booking::STATUS_CANCELLED, $bPending->fresh()->status);
+        $this->assertSame(Booking::STATUS_CONFIRMED, $bConfirmed->fresh()->status);
+    }
 }
