@@ -44,11 +44,11 @@
                 <select name="status" class="input w-full">
                     <option value="">Semua Status</option>
                     <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Pembayaran</option>
-                    <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
-                    <option value="checked" {{ request('status') === 'checked' ? 'selected' : '' }}>Sedang Main</option>
+                    <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Pembayaran Lunas</option>
+                    <option value="checked" {{ request('status') === 'checked' ? 'selected' : '' }}>Sedang Bermain</option>
                     <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
                     <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
-                    <option value="noshow" {{ request('status') === 'noshow' ? 'selected' : '' }}>No Show</option>
+                    <option value="noshow" {{ request('status') === 'noshow' ? 'selected' : '' }}>Tidak Hadir</option>
                 </select>
             </div>
 
@@ -105,21 +105,10 @@
                                 {{ $booking->start_time }} - {{ $booking->end_time }}
                             </td>
                             <td class="py-4 pr-4">
-                                <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium
-                                    @match($booking->status)
-                                        @case('pending') bg-yellow-500/10 text-yellow-400 border border-yellow-500/30 @break
-                                        @case('confirmed') bg-blue-500/10 text-blue-400 border border-blue-500/30 @break
-                                        @case('checked') bg-green-500/10 text-green-400 border border-green-500/30 @break
-                                        @case('completed') bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 @break
-                                        @case('cancelled') bg-neutral-500/10 text-neutral-400 border border-neutral-500/30 @break
-                                        @case('noshow') bg-red-500/10 text-red-400 border border-red-500/30 @break
-                                        @default bg-neutral-500/10 text-neutral-400 border border-neutral-500/30
-                                    @endmatch">
-                                    {{ ucfirst(str_replace('_', ' ', $booking->status)) }}
-                                </span>
+                                <x-admin.status :value="$booking->displayStatus()" />
                             </td>
                             <td class="py-4 pr-4 text-right font-mono text-sm font-semibold text-ink">
-                                Rp{{ number_format($booking->total_price, 0, ',', '.') }}
+                                {{ \App\Support\Format::rupiah($booking->total_amount) }}
                             </td>
                             <td class="py-4">
                                 <div class="flex items-center justify-end gap-2">

@@ -6,7 +6,10 @@
     @php use App\Support\Format; @endphp
 
     <x-admin.page-header title="Customer" subtitle="Daftar pelanggan, riwayat reservasi, dan total transaksi mereka.">
-        <button type="button" class="btn btn-secondary" disabled title="Segera hadir"><x-icon name="download" class="h-4 w-4" />Ekspor</button>
+        <a href="{{ route('admin.customers.export') }}" class="btn btn-secondary inline-flex items-center gap-1.5" title="Ekspor data pelanggan ke Excel (.xlsx)">
+            <x-icon name="download" class="h-4 w-4 text-success" />
+            <span>Ekspor XLSX</span>
+        </a>
     </x-admin.page-header>
 
     @if ($isDemo)
@@ -23,18 +26,27 @@
             <div class="overflow-x-auto">
                 <table id="tabel-customer" class="data-table">
                     <thead>
-                        <tr><th>Customer</th><th>Kontak</th><th class="text-right">Reservasi</th><th class="text-right">Total Belanja</th><th>Bergabung</th><th>Status</th></tr>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>No. Telepon</th>
+                            <th class="text-right">Reservasi</th>
+                            <th class="text-right">Total Belanja</th>
+                            <th>Bergabung</th>
+                            <th>Status</th>
+                        </tr>
                     </thead>
                     <tbody>
                         @foreach ($rows as $c)
                             <tr data-status="{{ $c['status'] }}">
                                 <td>
                                     <div class="flex items-center gap-3">
-                                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">{{ collect(explode(' ', $c['name']))->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('') }}</span>
+                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">{{ collect(explode(' ', $c['name']))->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('') }}</span>
                                         <span class="whitespace-nowrap font-semibold text-ink">{{ $c['name'] }}</span>
                                     </div>
                                 </td>
-                                <td class="whitespace-nowrap text-muted">{{ $c['email'] }}<span class="block text-[11px] text-subtle">{{ $c['phone'] }}</span></td>
+                                <td class="whitespace-nowrap text-xs text-muted font-mono">{{ $c['email'] ?? '-' }}</td>
+                                <td class="whitespace-nowrap text-xs text-muted font-mono">{{ (!empty($c['phone']) && $c['phone'] !== '-') ? $c['phone'] : '-' }}</td>
                                 <td class="tabular text-right font-semibold text-ink">{{ Format::number($c['bookings']) }}</td>
                                 <td class="tabular whitespace-nowrap text-right font-semibold text-ink">{{ Format::rupiah($c['spent']) }}</td>
                                 <td class="whitespace-nowrap text-muted">{{ $c['joined'] }}</td>

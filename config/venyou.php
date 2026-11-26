@@ -39,4 +39,6 @@ return [
     */
     'booking_window_days' => (int) env('BOOKING_WINDOW_DAYS', 7),
 
+    // Batas pesanan menunggu pembayaran per nomor WhatsApp / email (mencegah penimbunan slot).
+    'max_pending_per_customer' => (int) env('MAX_PENDING_PER_CUSTOMER', 3),
 ];

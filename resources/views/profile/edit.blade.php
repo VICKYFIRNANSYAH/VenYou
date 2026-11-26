@@ -59,7 +59,7 @@
     @endif
 
     {{-- Navigasi Tab Profil & Riwayat Booking --}}
-    <div class="border-b border-line mb-8 flex gap-2">
+    <div class="border-b border-line mb-8 flex gap-2 overflow-x-auto whitespace-nowrap">
         <a href="{{ route('profile.edit', ['tab' => 'profil']) }}"
            class="pb-3 px-4 font-semibold text-sm border-b-2 transition-colors flex items-center gap-2 {{ $activeTab === 'profil' ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-ink' }}">
             <x-icon name="user" class="h-4 w-4" />
@@ -136,11 +136,11 @@
                         <select name="status" class="input w-full !text-xs sm:!text-sm">
                             <option value="">Semua Status</option>
                             <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Menunggu Pembayaran</option>
-                            <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Dikonfirmasi</option>
-                            <option value="checked" {{ request('status') === 'checked' ? 'selected' : '' }}>Sedang Main</option>
+                            <option value="confirmed" {{ request('status') === 'confirmed' ? 'selected' : '' }}>Pembayaran Lunas</option>
+                            <option value="checked" {{ request('status') === 'checked' ? 'selected' : '' }}>Sedang Bermain</option>
                             <option value="completed" {{ request('status') === 'completed' ? 'selected' : '' }}>Selesai</option>
                             <option value="cancelled" {{ request('status') === 'cancelled' ? 'selected' : '' }}>Dibatalkan</option>
-                            <option value="noshow" {{ request('status') === 'noshow' ? 'selected' : '' }}>No Show</option>
+                            <option value="noshow" {{ request('status') === 'noshow' ? 'selected' : '' }}>Tidak Hadir</option>
                         </select>
                     </div>
 
@@ -178,7 +178,7 @@
             @else
                 <div class="card overflow-hidden">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs sm:text-sm">
+                        <table id="tabel-booking-customer" class="data-table w-full text-left text-xs sm:text-sm">
                             <thead class="bg-canvas border-b border-line text-xs font-semibold text-muted uppercase tracking-wider">
                                 <tr>
                                     <th class="px-5 py-3">Kode Booking</th>
@@ -186,13 +186,13 @@
                                     <th class="px-5 py-3">Jadwal Main</th>
                                     <th class="px-5 py-3">Status</th>
                                     <th class="px-5 py-3 text-right">Total Biaya</th>
-                                    <th class="px-5 py-3 text-right">Aksi</th>
+                                    <th class="px-5 py-3 text-right" data-sortable="false">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-line">
                                 @foreach ($bookings as $b)
                                     <tr class="hover:bg-canvas/60 transition-colors">
-                                        <td class="px-5 py-3.5 font-mono font-semibold text-ink">
+                                        <td class="px-5 py-3.5 font-mono font-semibold text-ink" data-sort-value="{{ $b->created_at?->timestamp ?? 0 }}">
                                             <a href="{{ route('booking.show', $b->code) }}" class="hover:text-brand transition-colors">
                                                 {{ $b->code }}
                                             </a>
@@ -204,36 +204,15 @@
                                             <p class="font-semibold text-ink">{{ $b->court?->venue?->name ?? 'Venue' }}</p>
                                             <p class="text-xs text-muted">{{ $b->court?->name ?? 'Lapangan' }}</p>
                                         </td>
-                                        <td class="px-5 py-3.5">
+                                        <td class="px-5 py-3.5" data-sort-value="{{ $b->booking_date->format('Y-m-d') }} {{ $b->start_time }}">
                                             <p class="font-medium text-ink">{{ $b->booking_date->format('d M Y') }}</p>
                                             <p class="text-xs text-muted">{{ substr($b->start_time, 0, 5) }} &ndash; {{ substr($b->end_time, 0, 5) }} WIB</p>
                                         </td>
-                                        <td class="px-5 py-3.5">
-                                            @php
-                                                $statusBadge = match($b->status) {
-                                                    'confirmed' => 'badge-success',
-                                                    'pending' => 'badge-warning',
-                                                    'checked' => 'badge-brand',
-                                                    'completed' => 'badge-neutral',
-                                                    'cancelled', 'noshow' => 'badge-danger',
-                                                    default => 'badge-neutral',
-                                                };
-                                                $statusLabel = match($b->status) {
-                                                    'confirmed' => 'Dikonfirmasi',
-                                                    'pending' => 'Menunggu Pembayaran',
-                                                    'checked' => 'Sedang Main',
-                                                    'completed' => 'Selesai',
-                                                    'cancelled' => 'Dibatalkan',
-                                                    'noshow' => 'No Show',
-                                                    default => ucfirst($b->status),
-                                                };
-                                            @endphp
-                                            <span class="badge {{ $statusBadge }} !text-[11px]">
-                                                {{ $statusLabel }}
-                                            </span>
+                                        <td class="px-5 py-3.5" data-sort-value="{{ $b->displayStatus() }}">
+                                            <x-admin.status :value="$b->displayStatus()" />
                                         </td>
-                                        <td class="px-5 py-3.5 text-right font-mono font-semibold text-ink">
-                                            {{ Format::rupiah($b->total_price) }}
+                                        <td class="px-5 py-3.5 text-right font-mono font-semibold text-ink" data-sort-value="{{ (int) $b->total_amount }}">
+                                            {{ Format::rupiah($b->total_amount) }}
                                         </td>
                                         <td class="px-5 py-3.5 text-right">
                                             <a href="{{ route('booking.show', $b->code) }}"
@@ -269,20 +248,35 @@
                 <div class="flex items-center gap-4">
                     <div class="relative">
                         @if ($user->avatarUrl())
-                            <img src="{{ $user->avatarUrl() }}" alt="Avatar" class="h-20 w-20 rounded-full object-cover ring-2 ring-line">
+                            <img id="avatar-preview-img" src="{{ $user->avatarUrl() }}" alt="Avatar" class="h-20 w-20 rounded-full object-cover ring-2 ring-line">
+                            <div id="avatar-fallback-initial" class="hidden flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
+                                {{ $initials }}
+                            </div>
                         @else
-                            <div class="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
+                            <img id="avatar-preview-img" src="" alt="Avatar" class="hidden h-20 w-20 rounded-full object-cover ring-2 ring-line">
+                            <div id="avatar-fallback-initial" class="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
                                 {{ $initials }}
                             </div>
                         @endif
                     </div>
-                    <div>
-                        <label class="btn btn-secondary cursor-pointer" for="avatar">
-                            <x-icon name="camera" class="h-4 w-4" />
-                            <span>Ganti Foto</span>
-                            <input type="file" id="avatar" name="avatar" accept="image/*" class="sr-only" onchange="this.form.submit()">
-                        </label>
-                        <p class="mt-1.5 text-xs text-muted">Format: JPG, PNG, atau WebP. Maksimal 2MB.</p>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <label class="btn btn-secondary cursor-pointer !py-1.5 !px-3.5 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5" for="avatar">
+                                <x-icon name="camera" class="h-4 w-4 text-brand" />
+                                <span>Pilih Foto</span>
+                                <input type="file" id="avatar" name="avatar" accept="image/png,image/jpeg,image/webp" class="sr-only" onchange="onAvatarFileChange(event)">
+                            </label>
+
+                            <button type="button"
+                                    id="btn-remove-avatar"
+                                    onclick="removeAvatarPhoto()"
+                                    class="btn btn-ghost !py-1.5 !px-3 text-xs sm:text-sm text-danger hover:bg-danger/10 transition-colors {{ $user->avatarUrl() ? '' : 'hidden' }}">
+                                <x-icon name="trash" class="h-3.5 w-3.5" />
+                                <span>Hapus Foto</span>
+                            </button>
+                        </div>
+                        <input type="hidden" id="remove-avatar-input" name="remove_avatar" value="0">
+                        <p class="text-xs text-muted">Format: JPG, PNG, atau WebP. Maksimal 2MB. Foto dapat diposisikan &amp; dipotong sebelum diterapkan.</p>
                         @error('avatar')
                             <p class="mt-1 text-xs text-danger">{{ $message }}</p>
                         @enderror
@@ -372,17 +366,6 @@
                     </div>
                     <x-theme-toggle />
                 </div>
-
-                <div class="flex items-center justify-between pt-2 border-t border-line">
-                    <div>
-                        <p class="font-medium text-sm text-ink">Notifikasi WhatsApp</p>
-                        <p class="text-xs text-muted">Pengingat jadwal main dan status pembayaran</p>
-                    </div>
-                    <label class="relative inline-flex items-center cursor-pointer">
-                        <input type="checkbox" class="sr-only peer" checked>
-                        <div class="w-11 h-6 bg-line peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-line after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand"></div>
-                    </label>
-                </div>
             </div>
 
             {{-- Tombol Aksi --}}
@@ -398,4 +381,77 @@
         </form>
     @endif
 </div>
+
+<x-avatar-cropper />
+
+<script>
+    function onAvatarFileChange(event) {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        if (file.size > 2 * 1024 * 1024) {
+            alert('Ukuran file foto maksimal adalah 2MB.');
+            event.target.value = '';
+            return;
+        }
+
+        if (window.AvatarCropper) {
+            window.AvatarCropper.open(
+                file,
+                function (croppedFile, previewUrl) {
+                    try {
+                        const dt = new DataTransfer();
+                        dt.items.add(croppedFile);
+                        event.target.files = dt.files;
+                    } catch (err) {
+                        console.warn('DataTransfer fallback', err);
+                    }
+
+                    const img = document.getElementById('avatar-preview-img');
+                    const fallback = document.getElementById('avatar-fallback-initial');
+                    const btnRemove = document.getElementById('btn-remove-avatar');
+                    const removeInput = document.getElementById('remove-avatar-input');
+
+                    if (img) {
+                        img.src = previewUrl;
+                        img.classList.remove('hidden');
+                    }
+                    if (fallback) {
+                        fallback.classList.add('hidden');
+                    }
+                    if (btnRemove) {
+                        btnRemove.classList.remove('hidden');
+                    }
+                    if (removeInput) {
+                        removeInput.value = '0';
+                    }
+                },
+                function () {
+                    event.target.value = '';
+                }
+            );
+        }
+    }
+
+    function removeAvatarPhoto() {
+        const img = document.getElementById('avatar-preview-img');
+        const fallback = document.getElementById('avatar-fallback-initial');
+        const fileInput = document.getElementById('avatar');
+        const removeInput = document.getElementById('remove-avatar-input');
+        const btnRemove = document.getElementById('btn-remove-avatar');
+
+        if (fileInput) fileInput.value = '';
+        if (removeInput) removeInput.value = '1';
+        if (img) {
+            img.src = '';
+            img.classList.add('hidden');
+        }
+        if (fallback) {
+            fallback.classList.remove('hidden');
+        }
+        if (btnRemove) {
+            btnRemove.classList.add('hidden');
+        }
+    }
+</script>
 @endsection

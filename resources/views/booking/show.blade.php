@@ -37,17 +37,30 @@
                                 <span class="font-display text-2xl font-bold text-ink tabular" data-countdown="{{ $booking->expires_at->toIso8601String() }}">--:--</span>
                             </div>
 
-                            <div class="rounded-xl border border-dashed border-line p-4">
+                            <div class="rounded-xl border border-line p-4">
                                 <p class="text-sm font-semibold text-ink">Metode pembayaran</p>
-                                <p class="mt-1 text-xs leading-relaxed text-muted">Sistem pembayaran online otomatis sedang disiapkan oleh gateway pembayaran. Sementara itu pesananmu sudah tercatat dan slot aman ditahan sampai batas waktu di atas.</p>
-                                <button type="button" class="btn btn-primary mt-3 w-full" disabled>Bayar Sekarang (segera hadir)</button>
+                                <p class="mt-1 text-xs leading-relaxed text-muted">Bayar online melalui Payment Gateway (Virtual Account, E-Wallet, dan transfer otomatis). Setelah pembayaran berhasil, status pesanan otomatis terkonfirmasi.</p>
+                                <button type="button" id="pay-button" class="btn btn-primary mt-3 w-full">Bayar Sekarang</button>
+                                <button type="button" id="check-status-button" class="btn btn-secondary mt-2 w-full text-xs">
+                                    <x-icon name="arrow-path" class="h-3.5 w-3.5" />
+                                    <span>Sudah Bayar? Periksa Status</span>
+                                </button>
+                                <p id="pay-error" class="mt-2 hidden text-xs text-danger"></p>
                             </div>
                         </div>
                     @elseif ($status === 'confirmed' || $status === 'checked' || $status === 'completed')
-                        <div class="bg-success/10 px-6 py-5">
+                        <div class="{{ $status === 'completed' ? 'bg-canvas' : 'bg-success/10' }} px-6 py-5">
                             <x-admin.status :value="$status" />
-                            <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Pesanan terkonfirmasi</h1>
-                            <p class="mt-1 text-sm text-muted">Tunjukkan QR Code atau kode booking ini kepada penjaga venue saat tiba untuk Check-in.</p>
+                            @if ($status === 'checked')
+                                <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Sedang Bermain</h1>
+                                <p class="mt-1 text-sm text-muted">Tiket telah diverifikasi. Sesi bermain Anda di lapangan sedang berlangsung hingga jam sewa berakhir.</p>
+                            @elseif ($status === 'completed')
+                                <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Sesi Selesai</h1>
+                                <p class="mt-1 text-sm text-muted">Waktu sewa lapangan Anda telah berakhir. Terima kasih telah memesan melalui VenYou.</p>
+                            @else
+                                <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Pesanan terkonfirmasi</h1>
+                                <p class="mt-1 text-sm text-muted">Tunjukkan QR Code atau kode booking ini kepada petugas venue saat tiba untuk verifikasi kehadiran.</p>
+                            @endif
                         </div>
                         <div class="p-6 flex flex-col sm:flex-row items-center gap-6 border-t border-line bg-canvas/30">
                             <div class="bg-white p-3 rounded-2xl shadow-sm border border-line flex flex-col items-center">
@@ -67,7 +80,15 @@
                                 </p>
                                 @if ($status === 'checked')
                                     <div class="mt-2 inline-flex items-center gap-1.5 text-xs text-success font-semibold bg-success/10 px-2.5 py-1 rounded-lg">
-                                        <x-icon name="check-circle" class="h-4 w-4" /> Sudah Check-in di Venue
+                                        <x-icon name="check-circle" class="h-4 w-4" /> Sudah Check-in di Venue · Sedang Bermain
+                                    </div>
+                                @elseif ($status === 'completed')
+                                    <div class="mt-2 inline-flex items-center gap-1.5 text-xs text-muted font-semibold bg-canvas px-2.5 py-1 rounded-lg border border-line">
+                                        <x-icon name="check-circle" class="h-4 w-4 text-muted" /> Sesi Bermain Telah Selesai
+                                    </div>
+                                @else
+                                    <div class="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted">
+                                        <x-icon name="info" class="h-3.5 w-3.5 text-subtle" /> Pesanan lunas bersifat final dan jadwal terkunci (tidak dapat dibatalkan).
                                     </div>
                                 @endif
                             </div>
@@ -126,3 +147,100 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+@if ($isPending)
+<script src="{{ config('vinsiapay.snap_js') }}"
+        data-client-key="{{ config('vinsiapay.client_key') }}"></script>
+<script>
+(function () {
+    const btn = document.getElementById('pay-button');
+    const err = document.getElementById('pay-error');
+    if (!btn) return;
+
+    function showError(msg) {
+        if (!err) return;
+        err.textContent = msg;
+        err.classList.remove('hidden');
+    }
+
+    btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        btn.textContent = 'Menyiapkan pembayaran…';
+        err && err.classList.add('hidden');
+        try {
+            const res = await fetch(@json(URL::signedRoute('payment.create', ['booking' => $booking->code])), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '',
+                    'Accept': 'application/json',
+                },
+            });
+            const data = await res.json();
+            if (!res.ok || !data.token) throw new Error(data.message || 'Gagal membuat transaksi.');
+
+            if (data.confirmed || data.status === 'paid') {
+                window.location.reload();
+                return;
+            }
+
+            window.snap.pay(data.token, {
+                onSuccess: function (result) {
+                    window.location.reload();
+                },
+                onPending: function (result) {
+                    window.location.reload();
+                },
+                onError: function (result) {
+                    showError('Pembayaran belum berhasil atau ditutup. Silakan coba lagi.');
+                },
+                onClose: function () {
+                    window.location.reload();
+                },
+            });
+        } catch (e) {
+            showError(e.message || 'Terjadi kesalahan. Silakan coba lagi.');
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Bayar Sekarang';
+        }
+    });
+
+    const checkBtn = document.getElementById('check-status-button');
+    if (checkBtn) {
+        checkBtn.addEventListener('click', async function () {
+            checkBtn.disabled = true;
+            checkBtn.textContent = 'Memeriksa status gateway…';
+            err && err.classList.add('hidden');
+            try {
+                const res = await fetch(@json(URL::signedRoute('payment.status', ['booking' => $booking->code])), {
+                    headers: { 'Accept': 'application/json' }
+                });
+                const data = await res.json();
+                if (data.booking_status === 'confirmed' || data.local === 'paid') {
+                    window.location.reload();
+                    return;
+                }
+                showError('Status pembayaran belum terkonfirmasi oleh gateway. Jika baru saja transfer/scan, tunggu sebentar lalu klik periksa status lagi.');
+            } catch (e) {
+                window.location.reload();
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.innerHTML = '<span>Sudah Bayar? Periksa Status</span>';
+            }
+        });
+    }
+
+    // Rekonsiliasi pasif: periksa status ke gateway saat halaman pertama kali dibuka
+    fetch(@json(URL::signedRoute('payment.status', ['booking' => $booking->code])), {
+        headers: { 'Accept': 'application/json' }
+    }).then(res => res.json()).then(data => {
+        if (data.booking_status === 'confirmed' || data.local === 'paid') {
+            window.location.reload();
+        }
+    }).catch(() => {});
+})();
+</script>
+@endif
+@endpush

@@ -98,7 +98,7 @@ class BookingController extends Controller
         return redirect(URL::signedRoute('booking.show', ['booking' => $booking->code]))
             ->with($cancelled ? 'success' : 'error', $cancelled
                 ? 'Pesanan dibatalkan. Slot kembali tersedia untuk pemain lain.'
-                : 'Pesanan ini sudah tidak dapat dibatalkan.');
+                : 'Pesanan ini sudah tidak dapat dibatalkan karena telah dibayar atau batas waktu telah berakhir.');
     }
 
     /** Form "Cek Pesanan" untuk pemesan tamu. */
@@ -117,6 +117,11 @@ class BookingController extends Controller
         if (! $booking) {
             return back()->withInput($request->only('code'))
                 ->withErrors(['code' => 'Pesanan tidak ditemukan. Periksa kembali kode booking dan nomor WhatsApp.']);
+        }
+
+        // Pemesan yang sudah login membuktikan kepemilikan lewat kode + nomor WhatsApp: tautkan ke akunnya.
+        if ($booking->user_id === null && auth()->check()) {
+            $booking->update(['user_id' => auth()->id()]);
         }
 
         return redirect(URL::signedRoute('booking.show', ['booking' => $booking->code]));

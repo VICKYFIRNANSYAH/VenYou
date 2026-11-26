@@ -28,10 +28,9 @@ return [
             [
                 'label' => 'Accounting',
                 'icon' => 'wallet',
-                'active' => ['admin.accounting.*', 'admin.payments.*', 'admin.reports.*'],
+                'active' => ['admin.accounting.*', 'admin.reports.*'],
                 'children' => [
                     ['label' => 'Ringkasan', 'route' => 'admin.accounting.index', 'active' => 'admin.accounting.*'],
-                    ['label' => 'Verifikasi Pembayaran', 'route' => 'admin.payments.index', 'active' => 'admin.payments.*'],
                     ['label' => 'Laporan Transaksi', 'route' => 'admin.reports.index', 'active' => 'admin.reports.*'],
                 ],
             ],

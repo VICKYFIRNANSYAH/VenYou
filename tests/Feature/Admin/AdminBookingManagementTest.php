@@ -63,8 +63,8 @@ class AdminBookingManagementTest extends TestCase
             'customer_phone' => '081234567890',
             'customer_email' => 'budi@example.com',
             'booking_date' => now()->toDateString(),
-            'start_time' => '10:00:00',
-            'end_time' => '12:00:00',
+            'start_time' => now()->format('H:00:00'),
+            'end_time' => now()->addHours(2)->format('H:00:00'),
             'duration_hours' => 2,
             'total_amount' => 200000,
             'status' => Booking::STATUS_CONFIRMED,
@@ -247,5 +247,168 @@ class AdminBookingManagementTest extends TestCase
         $res->assertRedirect();
         $this->assertSame(Booking::STATUS_CHECKED, $b1->fresh()->status);
         $this->assertSame(Booking::STATUS_CHECKED, $b2->fresh()->status);
+    }
+
+    public function test_admin_can_verify_ticket_via_ajax_and_status_changes_to_checked(): void
+    {
+        $booking = $this->createBooking([
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $response = $this->actingAs($this->admin)->patchJson(route('admin.bookings.status', $booking), [
+            'status' => Booking::STATUS_CHECKED,
+        ]);
+
+        $response->assertOk()
+            ->assertJson([
+                'success' => true,
+                'status' => 'checked',
+            ]);
+
+        $this->assertSame(Booking::STATUS_CHECKED, $booking->fresh()->status);
+    }
+
+    public function test_checked_booking_automatically_transitions_to_completed_after_end_time(): void
+    {
+        $booking = $this->createBooking([
+            'booking_date' => now()->subDay()->toDateString(),
+            'start_time' => '10:00:00',
+            'end_time' => '12:00:00',
+            'status' => Booking::STATUS_CHECKED,
+        ]);
+
+        // displayStatus() automatically reports completed
+        $this->assertSame(Booking::STATUS_COMPLETED, $booking->displayStatus());
+
+        // syncCompleted() updates database record
+        Booking::syncCompleted();
+        $this->assertSame(Booking::STATUS_COMPLETED, $booking->fresh()->status);
+    }
+
+    public function test_admin_can_scan_by_guest_customer_name(): void
+    {
+        $booking = $this->createBooking([
+            'customer_name' => 'Ahmad Dahlan',
+            'customer_phone' => '081299887766',
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $response = $this->actingAs($this->admin)->postJson(route('admin.bookings.scan'), [
+            'code' => 'Ahmad Dahlan',
+        ]);
+
+        $response->assertOk();
+        $response->assertJson([
+            'success' => true,
+            'status' => 'confirmed',
+            'can_checkin' => true,
+            'booking' => [
+                'id' => $booking->id,
+                'customer_name' => 'Ahmad Dahlan',
+                'customer_phone' => '081299887766',
+            ],
+        ]);
+    }
+
+    public function test_admin_receives_multiple_matches_when_searching_ambiguous_name(): void
+    {
+        $bookingToday = $this->createBooking([
+            'customer_name' => 'Siti Nurhaliza',
+            'booking_date' => now()->toDateString(),
+            'start_time' => '14:00:00',
+            'end_time' => '16:00:00',
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $bookingTomorrow = $this->createBooking([
+            'customer_name' => 'Siti Nurhaliza',
+            'booking_date' => now()->addDay()->toDateString(),
+            'start_time' => '16:00:00',
+            'end_time' => '18:00:00',
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $response = $this->actingAs($this->admin)->postJson(route('admin.bookings.scan'), [
+            'code' => 'Siti Nurhaliza',
+        ]);
+
+        $response->assertOk();
+        $response->assertJson([
+            'success' => true,
+            'multiple_matches' => true,
+        ]);
+        $response->assertJsonCount(2, 'matches');
+
+        // Test that selecting specific booking_id retrieves that exact booking
+        $selectResponse = $this->actingAs($this->admin)->postJson(route('admin.bookings.scan'), [
+            'booking_id' => $bookingToday->id,
+        ]);
+
+        $selectResponse->assertOk();
+        $selectResponse->assertJson([
+            'success' => true,
+            'booking' => [
+                'id' => $bookingToday->id,
+                'customer_name' => 'Siti Nurhaliza',
+            ],
+        ]);
+    }
+
+    public function test_admin_can_cancel_pending_booking(): void
+    {
+        $booking = $this->createBooking([
+            'status' => Booking::STATUS_PENDING,
+            'expires_at' => now()->addMinutes(30),
+        ]);
+
+        $response = $this->actingAs($this->admin)->patch(route('admin.bookings.status', $booking), [
+            'status' => Booking::STATUS_CANCELLED,
+        ]);
+
+        $response->assertRedirect();
+        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+    }
+
+    public function test_admin_cannot_cancel_confirmed_or_paid_booking(): void
+    {
+        $booking = $this->createBooking([
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $response = $this->actingAs($this->admin)->patch(route('admin.bookings.status', $booking), [
+            'status' => Booking::STATUS_CANCELLED,
+        ]);
+
+        $response->assertSessionHas('error');
+        $this->assertSame(Booking::STATUS_CONFIRMED, $booking->fresh()->status);
+
+        // AJAX request check
+        $ajaxResponse = $this->actingAs($this->admin)->patchJson(route('admin.bookings.status', $booking), [
+            'status' => Booking::STATUS_CANCELLED,
+        ]);
+        $ajaxResponse->assertStatus(422)
+            ->assertJson([
+                'success' => false,
+            ]);
+    }
+
+    public function test_bulk_cancel_skips_confirmed_bookings_and_cancels_pending(): void
+    {
+        $bPending = $this->createBooking([
+            'status' => Booking::STATUS_PENDING,
+            'expires_at' => now()->addMinutes(30),
+        ]);
+        $bConfirmed = $this->createBooking([
+            'status' => Booking::STATUS_CONFIRMED,
+        ]);
+
+        $response = $this->actingAs($this->admin)->post(route('admin.bookings.bulk'), [
+            'ids' => [$bPending->id, $bConfirmed->id],
+            'action' => 'cancel',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertSame(Booking::STATUS_CANCELLED, $bPending->fresh()->status);
+        $this->assertSame(Booking::STATUS_CONFIRMED, $bConfirmed->fresh()->status);
     }
 }

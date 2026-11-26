@@ -17,7 +17,7 @@
     {{-- Konten Utama --}}
     <div class="mt-8 space-y-6 text-sm leading-relaxed text-muted">
         {{-- Seksi 1: Definisi & Ketentuan Umum --}}
-        <section class="card p-6 sm:p-8">
+        <section class="card p-6 sm:p-8 reveal-on-scroll">
             <h2 class="border-b border-line pb-3 text-base sm:text-lg font-bold text-ink">
                 1. Ketentuan Umum & Definisi
             </h2>
@@ -32,7 +32,7 @@
         </section>
 
         {{-- Seksi 2: Pendaftaran & Keamanan Akun --}}
-        <section class="card p-6 sm:p-8">
+        <section class="card p-6 sm:p-8 reveal-on-scroll">
             <h2 class="border-b border-line pb-3 text-base sm:text-lg font-bold text-ink">
                 2. Akun Pengguna & Keamanan Data
             </h2>
@@ -50,7 +50,7 @@
         </section>
 
         {{-- Seksi 3: Tata Cara Reservasi & Hold Window --}}
-        <section class="card p-6 sm:p-8">
+        <section class="card p-6 sm:p-8 reveal-on-scroll">
             <h2 class="border-b border-line pb-3 text-base sm:text-lg font-bold text-ink">
                 3. Tata Cara Pemesanan & Penahanan Slot (Hold Window)
             </h2>
@@ -71,7 +71,7 @@
         </section>
 
         {{-- Seksi 4: Pembayaran & Biaya --}}
-        <section class="card p-6 sm:p-8">
+        <section class="card p-6 sm:p-8 reveal-on-scroll">
             <h2 class="border-b border-line pb-3 text-base sm:text-lg font-bold text-ink">
                 4. Pembayaran & Biaya
             </h2>
@@ -89,7 +89,7 @@
         </section>
 
         {{-- Seksi 5: Pembatalan & Reschedule --}}
-        <section class="card p-6 sm:p-8">
+        <section class="card p-6 sm:p-8 reveal-on-scroll">
             <h2 class="border-b border-line pb-3 text-base sm:text-lg font-bold text-ink">
                 5. Kebijakan Pembatalan & Reschedule (Jadwal Ulang)
             </h2>
@@ -107,7 +107,7 @@
         </section>
 
         {{-- Seksi 6: Tata Tertib Lapangan --}}
-        <section class="card p-6 sm:p-8">
+        <section class="card p-6 sm:p-8 reveal-on-scroll">
             <h2 class="border-b border-line pb-3 text-base sm:text-lg font-bold text-ink">
                 6. Tata Tertib & Penggunaan Fasilitas
             </h2>
@@ -120,7 +120,7 @@
         </section>
 
         {{-- Seksi 7: Bantuan & Kontak --}}
-        <section class="card p-6 sm:p-8">
+        <section class="card p-6 sm:p-8 reveal-on-scroll">
             <h2 class="border-b border-line pb-3 text-base sm:text-lg font-bold text-ink">
                 7. Kontak & Pusat Bantuan
             </h2>

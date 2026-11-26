@@ -36,7 +36,7 @@
                     </span>
                 @endif
             </summary>
-            <div class="card absolute right-0 mt-2 w-80 sm:w-96 animate-slide-down shadow-pop overflow-hidden">
+            <div class="card absolute right-0 mt-2 w-[calc(100vw-2rem)] max-w-xs sm:max-w-sm sm:w-96 animate-slide-down shadow-pop overflow-hidden">
                 <div class="card-header !py-3 flex items-center justify-between border-b border-line">
                     <div class="flex items-center gap-2">
                         <p class="card-title text-sm font-bold text-ink">Notifikasi</p>

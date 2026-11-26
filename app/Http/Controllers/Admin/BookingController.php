@@ -23,6 +23,8 @@ class BookingController extends Controller
 
     public function index(Request $request): View
     {
+        Booking::syncCompleted();
+
         $venues = Venue::orderBy('name')->get(['id', 'name']);
 
         $query = Booking::with(['court.venue', 'user'])->latest('id');
@@ -108,11 +110,14 @@ class BookingController extends Controller
             $isDemo = true;
         }
 
-        // Hitung statistik ringkas
+        // Hitung statistik ringkas per status (untuk tab navigasi gaya portal)
         $stats = [
             'total' => Booking::count(),
-            'confirmed' => Booking::where('status', Booking::STATUS_CONFIRMED)->count(),
             'checked' => Booking::where('status', Booking::STATUS_CHECKED)->count(),
+            'confirmed' => Booking::where('status', Booking::STATUS_CONFIRMED)->count(),
+            'pending' => Booking::where('status', Booking::STATUS_PENDING)->count(),
+            'completed' => Booking::where('status', Booking::STATUS_COMPLETED)->count(),
+            'cancelled' => Booking::where('status', Booking::STATUS_CANCELLED)->count(),
             'today' => Booking::whereDate('booking_date', now()->toDateString())->count(),
         ];
 
@@ -137,10 +142,12 @@ class BookingController extends Controller
     public function scan(Request $request): JsonResponse
     {
         $input = trim((string) $request->input('code', ''));
-        if (! $input) {
+        $bookingId = $request->input('booking_id');
+
+        if (! $input && ! $bookingId) {
             return response()->json([
                 'success' => false,
-                'message' => 'Kode booking atau QR code tidak boleh kosong.',
+                'message' => 'Kode booking, nama pemesan, atau nomor telepon tidak boleh kosong.',
             ], 422);
         }
 
@@ -151,7 +158,84 @@ class BookingController extends Controller
             $code = Str::upper($input);
         }
 
-        $booking = Booking::with(['court.venue', 'user'])->where('code', $code)->first();
+        $booking = null;
+
+        // 1. Prioritas ID spesifik jika penjaga lapangan memilih langsung dari daftar hasil pencarian nama
+        if ($bookingId) {
+            $booking = Booking::with(['court.venue', 'user'])->find($bookingId);
+        }
+        // 2. Prioritas kode booking persis
+        elseif ($matchedByCode = Booking::with(['court.venue', 'user'])->where('code', $code)->first()) {
+            $booking = $matchedByCode;
+        }
+        // 3. Pencarian fleksibel untuk pelanggan (baik tamu tanpa login maupun member) berdasarkan nama pemesan, no. telepon, atau akun
+        else {
+            $candidates = Booking::with(['court.venue', 'user'])
+                ->where(function ($q) use ($input) {
+                    $q->where('customer_name', 'like', "%{$input}%")
+                        ->orWhere('customer_phone', 'like', "%{$input}%")
+                        ->orWhere('code', 'like', "%{$input}%")
+                        ->orWhereHas('user', function ($uq) use ($input) {
+                            $uq->where('name', 'like', "%{$input}%")
+                                ->orWhere('phone', 'like', "%{$input}%");
+                        });
+                })
+                ->orderByRaw('CASE WHEN booking_date = ? THEN 0 ELSE 1 END', [Carbon::today()->toDateString()])
+                ->orderByRaw("CASE WHEN status IN ('confirmed', 'checked') THEN 0 ELSE 1 END")
+                ->latest('booking_date')
+                ->latest('start_time')
+                ->limit(10)
+                ->get();
+
+            if ($candidates->isEmpty()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Data reservasi dengan nama, nomor telepon, atau kode \"{$input}\" tidak ditemukan di sistem.",
+                ], 404);
+            }
+
+            if ($candidates->count() === 1) {
+                $booking = $candidates->first();
+            } else {
+                $statusLabels = [
+                    Booking::STATUS_CONFIRMED => 'Terkonfirmasi (Siap Main)',
+                    Booking::STATUS_CHECKED => 'Sedang Main (Checked-in)',
+                    Booking::STATUS_COMPLETED => 'Selesai',
+                    Booking::STATUS_PENDING => 'Menunggu Pembayaran',
+                    Booking::STATUS_CANCELLED => 'Dibatalkan',
+                ];
+
+                $matchesList = $candidates->map(function ($item) use ($statusLabels) {
+                    $timeRange = sprintf('%02d:00 – %02d:00 WIB', $item->startHour(), $item->endHour());
+                    $dateFormatted = Carbon::parse($item->booking_date)->translatedFormat('l, d F Y');
+                    $isToday = $item->booking_date && Carbon::parse($item->booking_date)->isToday();
+
+                    return [
+                        'id' => $item->id,
+                        'code' => $item->code,
+                        'customer_name' => $item->customer_name ?: ($item->user?->name ?? 'Tamu'),
+                        'customer_phone' => $item->customer_phone ?: ($item->user?->phone ?? '-'),
+                        'venue_name' => $item->court?->venue?->name ?? '-',
+                        'court_name' => $item->court?->name ?? '-',
+                        'date_formatted' => $dateFormatted,
+                        'time_range' => $timeRange,
+                        'duration_hours' => $item->duration_hours,
+                        'total_formatted' => Format::rupiah($item->total_amount),
+                        'status' => $item->status,
+                        'status_label' => $statusLabels[$item->status] ?? ucfirst($item->status),
+                        'is_today' => $isToday,
+                        'can_checkin' => in_array($item->status, [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED], true),
+                    ];
+                });
+
+                return response()->json([
+                    'success' => true,
+                    'multiple_matches' => true,
+                    'message' => "Ditemukan {$candidates->count()} reservasi untuk \"{$input}\". Silakan pilih jadwal yang sesuai:",
+                    'matches' => $matchesList,
+                ]);
+            }
+        }
 
         if (! $booking) {
             return response()->json([
@@ -166,9 +250,9 @@ class BookingController extends Controller
         $bookingData = [
             'id' => $booking->id,
             'code' => $booking->code,
-            'customer_name' => $booking->customer_name,
-            'customer_phone' => $booking->customer_phone,
-            'customer_email' => $booking->customer_email,
+            'customer_name' => $booking->customer_name ?: ($booking->user?->name ?? 'Tamu'),
+            'customer_phone' => $booking->customer_phone ?: ($booking->user?->phone ?? '-'),
+            'customer_email' => $booking->customer_email ?: ($booking->user?->email ?? '-'),
             'venue_name' => $booking->court?->venue?->name ?? '-',
             'court_name' => $booking->court?->name ?? '-',
             'sport' => ucfirst($booking->court?->venue?->sport ?? '-'),
@@ -181,13 +265,25 @@ class BookingController extends Controller
             'is_paid' => in_array($booking->status, [Booking::STATUS_CONFIRMED, Booking::STATUS_CHECKED, Booking::STATUS_COMPLETED], true),
         ];
 
-        // 1. Jika tiket sudah pernah check-in sebelumnya
+        // 1. Jika tiket sudah pernah check-in sebelumnya / sedang bermain
         if ($booking->status === Booking::STATUS_CHECKED) {
+            if ($booking->isPastEndTime()) {
+                $booking->update(['status' => Booking::STATUS_COMPLETED]);
+
+                return response()->json([
+                    'success' => false,
+                    'status' => 'completed',
+                    'can_checkin' => false,
+                    'message' => 'Reservasi ini telah selesai digunakan sebelumnya.',
+                    'booking' => $bookingData,
+                ], 400);
+            }
+
             return response()->json([
                 'success' => true,
                 'status' => 'already_checked',
                 'can_checkin' => false,
-                'message' => 'PERINGATAN: Tiket ini SUDAH CHECK-IN sebelumnya pada '.$booking->updated_at->translatedFormat('H:i').' WIB.',
+                'message' => 'PERINGATAN: Tiket ini SUDAH CHECK-IN sebelumnya pada '.$booking->updated_at->translatedFormat('H:i').' WIB. Pemain sedang bermain di lapangan.',
                 'booking' => $bookingData,
             ]);
         }
@@ -259,7 +355,7 @@ class BookingController extends Controller
     /**
      * Ubah status reservasi individual (check-in, selesai, batalkan, konfirmasi).
      */
-    public function updateStatus(Request $request, Booking $booking): RedirectResponse
+    public function updateStatus(Request $request, Booking $booking): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'status' => ['required', 'string', 'in:checked,completed,cancelled,confirmed'],
@@ -267,10 +363,18 @@ class BookingController extends Controller
 
         $newStatus = $validated['status'];
 
+        $needed = [
+            Booking::STATUS_CHECKED => 'booking-checkin',
+            Booking::STATUS_COMPLETED => 'booking-edit',
+            Booking::STATUS_CANCELLED => 'booking-cancel',
+            Booking::STATUS_CONFIRMED => 'payment-verify',
+        ][$newStatus];
+        abort_unless($request->user()->hasPermission($needed), 403, "Anda tidak memiliki izin [{$needed}].");
+
         switch ($newStatus) {
             case Booking::STATUS_CHECKED:
                 $this->bookingService->checkIn($booking);
-                $msg = "Reservasi {$booking->code} berhasil di-check in.";
+                $msg = "Reservasi {$booking->code} berhasil diverifikasi. Pemain resmi masuk lapangan.";
                 break;
 
             case Booking::STATUS_COMPLETED:
@@ -279,7 +383,17 @@ class BookingController extends Controller
                 break;
 
             case Booking::STATUS_CANCELLED:
-                $this->bookingService->cancel($booking);
+                if (! $this->bookingService->cancel($booking)) {
+                    $errorMsg = "Reservasi {$booking->code} tidak dapat dibatalkan karena sudah dibayar atau telah selesai.";
+                    if ($request->wantsJson() || $request->ajax()) {
+                        return response()->json([
+                            'success' => false,
+                            'message' => $errorMsg,
+                        ], 422);
+                    }
+
+                    return back()->with('error', $errorMsg);
+                }
                 $msg = "Reservasi {$booking->code} telah dibatalkan.";
                 break;
 
@@ -291,6 +405,19 @@ class BookingController extends Controller
             default:
                 $msg = 'Status reservasi berhasil diperbarui.';
                 break;
+        }
+
+        if ($request->wantsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => $msg,
+                'status' => $booking->fresh()->status,
+                'booking' => [
+                    'id' => $booking->id,
+                    'code' => $booking->code,
+                    'status' => $booking->fresh()->status,
+                ],
+            ]);
         }
 
         return back()->with('success', $msg);
@@ -306,6 +433,9 @@ class BookingController extends Controller
             'ids.*' => ['integer', 'exists:bookings,id'],
             'action' => ['required', 'string', 'in:checkin,complete,cancel'],
         ]);
+
+        $needed = ['checkin' => 'booking-checkin', 'complete' => 'booking-edit', 'cancel' => 'booking-cancel'][$validated['action']];
+        abort_unless($request->user()->hasPermission($needed), 403, "Anda tidak memiliki izin [{$needed}].");
 
         $bookings = Booking::whereIn('id', $validated['ids'])->get();
         $count = $bookings->count();
@@ -326,8 +456,22 @@ class BookingController extends Controller
                 return back()->with('success', "{$count} reservasi ditandai selesai.");
 
             case 'cancel':
+                $cancelledCount = 0;
+                $skippedCount = 0;
                 foreach ($bookings as $b) {
-                    $this->bookingService->cancel($b);
+                    if ($this->bookingService->cancel($b)) {
+                        $cancelledCount++;
+                    } else {
+                        $skippedCount++;
+                    }
+                }
+
+                if ($skippedCount > 0 && $cancelledCount === 0) {
+                    return back()->with('error', 'Reservasi terpilih tidak dapat dibatalkan karena sudah dibayar atau telah selesai.');
+                }
+
+                if ($skippedCount > 0) {
+                    return back()->with('success', "{$cancelledCount} reservasi berhasil dibatalkan. {$skippedCount} reservasi dilewati karena sudah dibayar.");
                 }
 
                 return back()->with('success', "{$count} reservasi berhasil dibatalkan.");

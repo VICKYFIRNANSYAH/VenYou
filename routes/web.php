@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\VenueCatalogController;
 use App\Models\Venue;
 use Illuminate\Support\Facades\Route;
@@ -32,9 +33,9 @@ Route::get('/', function () {
 
 // Auth
 Route::get('/register', [RegisterController::class, 'create'])->name('register');
-Route::post('/register', [RegisterController::class, 'store'])->name('register.store');
+Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1')->name('register.store');
 Route::get('/login', [LoginController::class, 'create'])->name('login');
-Route::post('/login', [LoginController::class, 'store'])->name('login.store');
+Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:30,1')->name('login.store');
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
 
 // Katalog venue
@@ -69,6 +70,15 @@ Route::get('/booking/{booking:code}', [BookingController::class, 'show'])->middl
 Route::post('/booking/{booking:code}/cancel', [BookingController::class, 'cancel'])->middleware('signed')->name('booking.cancel');
 Route::get('/cek-pesanan', [BookingController::class, 'lookup'])->name('booking.lookup');
 Route::post('/cek-pesanan', [BookingController::class, 'find'])->middleware('throttle:10,1')->name('booking.find');
+
+// Pembayaran via Payment Gateway (route bertanda tangan, dipanggil dari halaman status booking)
+Route::post('/payment/{booking:code}/create', [PaymentController::class, 'create'])
+    ->middleware('signed')->name('payment.create');
+Route::get('/payment/{booking:code}/status', [PaymentController::class, 'status'])
+    ->middleware('signed')->name('payment.status');
+// Webhook gateway: tanpa session/CSRF, diverifikasi lewat signature_key
+Route::post('/payment/webhook', [PaymentController::class, 'webhook'])
+    ->name('payment.webhook');
 
 // Panel admin (/admin/*)
 require __DIR__.'/admin.php';

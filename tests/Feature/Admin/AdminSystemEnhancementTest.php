@@ -176,18 +176,13 @@ class AdminSystemEnhancementTest extends TestCase
             'expires_at' => now()->addMinutes(30),
         ]);
 
-        $response = $this->postJson(route('api.webhooks.payment'), [
+        // Endpoint webhook lama tanpa verifikasi sudah dihapus: tidak boleh bisa mengonfirmasi booking.
+        $this->postJson('/api/webhooks/payment', [
             'order_id' => $booking->code,
             'transaction_status' => 'settlement',
-        ]);
+        ])->assertNotFound();
 
-        $response->assertOk()
-            ->assertJson([
-                'status' => 'success',
-                'booking_status' => Booking::STATUS_CONFIRMED,
-            ]);
-
-        $this->assertEquals(Booking::STATUS_CONFIRMED, $booking->fresh()->status);
+        $this->assertEquals(Booking::STATUS_PENDING, $booking->fresh()->status);
     }
 
     public function test_activity_log_records_events_and_displays_on_admin(): void
@@ -230,8 +225,28 @@ class AdminSystemEnhancementTest extends TestCase
             ->assertSee('Total Omzet Lunas');
 
         // 2. Unduhan CSV
-        $resCsv = $this->actingAs($this->admin)->get(route('admin.reports.export'));
+        $resCsv = $this->actingAs($this->admin)->get(route('admin.reports.export', ['format' => 'csv']));
         $resCsv->assertOk();
         $this->assertStringContainsString('text/csv', (string) $resCsv->headers->get('content-type'));
+
+        // 3. Unduhan XLSX Laporan
+        $resXlsx = $this->actingAs($this->admin)->get(route('admin.reports.export.xlsx'));
+        $resXlsx->assertOk();
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $resXlsx->headers->get('content-type'));
+
+        // 4. Unduhan XLSX Accounting
+        $resAcc = $this->actingAs($this->admin)->get(route('admin.accounting.export'));
+        $resAcc->assertOk();
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $resAcc->headers->get('content-type'));
+
+        // 5. Unduhan XLSX Customer
+        $resCust = $this->actingAs($this->admin)->get(route('admin.customers.export'));
+        $resCust->assertOk();
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $resCust->headers->get('content-type'));
+
+        // 6. Unduhan XLSX Activity Log
+        $resLog = $this->actingAs($this->admin)->get(route('admin.activity-logs.export'));
+        $resLog->assertOk();
+        $this->assertStringContainsString('spreadsheetml.sheet', (string) $resLog->headers->get('content-type'));
     }
 }

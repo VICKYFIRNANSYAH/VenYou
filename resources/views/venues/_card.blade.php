@@ -13,7 +13,7 @@
     $showUrl = route('venues.show', ['venue' => $venue->slug, 'date' => $activeFilters['date'], 'start_hour' => Format::hour($startHour), 'duration' => $duration]).'#jadwal';
 @endphp
 
-<article class="card flex flex-col overflow-hidden transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float">
+<article class="card flex flex-col overflow-hidden transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float reveal-on-scroll">
     <a href="{{ $showUrl }}" class="relative block h-44 shrink-0 overflow-hidden bg-line" aria-label="Lihat jadwal {{ $venue->name }}">
         <img src="{{ $venue->image_url }}" alt="{{ $venue->name }}" loading="lazy"
              class="absolute inset-0 h-full w-full object-cover transition-transform duration-slow ease-smooth hover:scale-105">

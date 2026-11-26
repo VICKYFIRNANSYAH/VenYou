@@ -7,6 +7,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Booking;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -16,6 +17,8 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        Booking::syncCompleted();
+
         $user = $request->user();
         $activeTab = $request->query('tab', 'profil');
 
@@ -53,6 +56,9 @@ class ProfileController extends Controller
             'pendingPayments' => Booking::query()
                 ->where('user_id', $user->id)
                 ->where('status', 'pending')
+                ->where(function ($q) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+                })
                 ->count(),
             'completedBookings' => Booking::query()
                 ->where('user_id', $user->id)
@@ -82,8 +88,26 @@ class ProfileController extends Controller
         $user = $request->user();
         $data = $request->validated();
 
+        // Jangan ubah password jika field password baru dikosongkan
+        if (empty($data['password'])) {
+            unset($data['password']);
+        }
+        unset($data['current_password']);
+
+        // Handle hapus avatar jika diminta
+        if ($request->boolean('remove_avatar') && $user->avatar) {
+            if (! str_starts_with($user->avatar, 'http')) {
+                Storage::disk('public')->delete($user->avatar);
+            }
+            $user->avatar = null;
+            $data['avatar'] = null;
+        }
+
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
+            if ($user->avatar && ! str_starts_with($user->avatar, 'http')) {
+                Storage::disk('public')->delete($user->avatar);
+            }
             $path = $request->file('avatar')->store('avatars', 'public');
             $data['avatar'] = $path;
         }
