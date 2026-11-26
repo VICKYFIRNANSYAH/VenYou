@@ -10,14 +10,17 @@
             @php
                 $slides = [
                     [
+                        'webp' => asset('images/hero-soccer-sunny.webp'),
                         'image' => asset('images/hero-soccer-sunny.jpg'),
                         'alt' => 'Lapangan Mini Soccer Berumput Asri di Bawah Sinar Matahari Pagi',
                     ],
                     [
+                        'webp' => asset('images/hero-court-sunny.webp'),
                         'image' => asset('images/hero-court-sunny.jpg'),
                         'alt' => 'Lapangan Olahraga Outdoor Modern Bernuansa Biru dan Terakota Hangat',
                     ],
                     [
+                        'webp' => asset('images/hero-badminton-sunny.webp'),
                         'image' => asset('images/hero-badminton-sunny.jpg'),
                         'alt' => 'Paviliun Lapangan Olahraga Indoor Tenang dengan Pencahayaan Alami',
                     ],
@@ -27,9 +30,17 @@
             @foreach ($slides as $idx => $s)
                 <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}"
                      data-slide-index="{{ $idx }}">
-                    <img src="{{ $s['image'] }}"
-                         alt="{{ $s['alt'] }}"
-                         class="h-full w-full object-cover object-center">
+                    <picture class="block h-full w-full">
+                        <source srcset="{{ $s['webp'] }}" type="image/webp">
+                        <img src="{{ $s['image'] }}"
+                             alt="{{ $s['alt'] }}"
+                             width="1376"
+                             height="768"
+                             class="h-full w-full object-cover object-center"
+                             loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
+                             fetchpriority="{{ $idx === 0 ? 'high' : 'auto' }}"
+                             decoding="async">
+                    </picture>
                 </div>
             @endforeach
 
@@ -218,9 +229,14 @@
         {{-- Kiri: Promo Card + Stats --}}
         <div class="lg:col-span-4 flex flex-col gap-5 reveal-on-scroll">
             <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#1D63ED] via-[#1552CC] to-[#0E43B3] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
-                <img src="{{ asset('images/venue-futsal.jpg') }}"
-                     alt="Lapangan Futsal"
-                     class="absolute inset-y-0 right-0 h-full w-1/2 object-cover opacity-35 mix-blend-luminosity">
+                <picture class="absolute inset-y-0 right-0 h-full w-1/2 opacity-35 mix-blend-luminosity">
+                    <source srcset="{{ asset('images/venue-futsal.webp') }}" type="image/webp">
+                    <img src="{{ asset('images/venue-futsal.jpg') }}"
+                         alt="Lapangan Futsal"
+                         loading="lazy"
+                         decoding="async"
+                         class="h-full w-full object-cover">
+                </picture>
                 <div class="absolute inset-0 bg-linear-to-r from-[#1D63ED] via-[#1D63ED]/90 to-transparent"></div>
 
                 <div class="relative z-10 max-w-[14rem]">
@@ -321,6 +337,8 @@
                        style="transition-delay: {{ $loop->index * 120 }}ms;">
                         <img src="{{ $venueImage }}"
                              alt="{{ $venue->name }}"
+                             loading="lazy"
+                             decoding="async"
                              class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
                         <div class="absolute inset-0 bg-linear-to-t from-brand-950/85 via-brand-900/20 to-brand-950/25"></div>
 
