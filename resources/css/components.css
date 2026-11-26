@@ -218,6 +218,7 @@
         inset: 0 !important;
         margin: auto !important;
         max-height: 90vh;
+        max-width: calc(100vw - 2rem);
         overflow-y: auto;
     }
 

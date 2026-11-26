@@ -81,3 +81,14 @@ Aturan proteksi yang aktif:
 - `.env` sudah di-`.gitignore`, di-`chmod 600`, dan **tidak pernah** ditimpa saat deploy (script menyimpan & memulihkannya tiap run).
 - Dependabot aktif untuk dependency updates.
 - Lapor kerentanan: `/.well-known/security.txt`.
+
+## Environment
+- Production (`main`): https://venyou.codea25.my.id
+- Staging (`staging`): https://stagging-venyou.codea25.my.id — auto-deploy on push to `staging`. Sandbox payment via VINSIA PAY.
+
+## Server: penjadwal & variabel wajib
+- **Cron wajib aktif** agar pesanan yang lewat batas bayar dibatalkan otomatis (`bookings:expire-pending`, tiap 5 menit):
+  `* * * * * cd /path/ke/venyou && php artisan schedule:run >> /dev/null 2>&1`
+- Variabel `.env` pembayaran (staging **dan** produksi): `VINSIA_PAY_BASE_URL`, `VINSIA_PAY_CLIENT_KEY`, `VINSIA_PAY_SERVER_KEY`, `VINSIA_PAY_CLIENT_SECRET`. Tanpa `VINSIA_PAY_CLIENT_SECRET` semua webhook ditolak. Setelah mengubah `.env`: `php artisan config:clear`.
+- Hanya ada **satu** webhook pembayaran: `POST /payment/webhook` (diverifikasi tanda tangan). Jangan menambah endpoint yang mengubah status pembayaran tanpa verifikasi.
+- Hak akses admin per izin (`booking-list`, `venue-edit`, `report-export`, dst.) dipaksakan di `routes/admin.php` dan controller.

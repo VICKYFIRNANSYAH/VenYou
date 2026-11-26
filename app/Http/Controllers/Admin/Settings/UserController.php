@@ -15,6 +15,23 @@ use Illuminate\View\View;
 
 class UserController extends Controller
 {
+    /** @return list<string> */
+    private function roleSlugs(): array
+    {
+        return Role::query()->pluck('slug')->merge([User::ROLE_ADMIN, User::ROLE_CUSTOMER])->unique()->values()->all();
+    }
+
+    /** Hanya Administrator penuh yang boleh memberi peran admin atau mengubah akun admin. */
+    private function guardAdminOnly(Request $request, ?User $target = null, ?string $role = null): void
+    {
+        if ($request->user()->role === User::ROLE_ADMIN) {
+            return;
+        }
+
+        abort_if($role === User::ROLE_ADMIN, 403, 'Hanya Administrator yang dapat memberikan peran Administrator.');
+        abort_if($target?->role === User::ROLE_ADMIN, 403, 'Hanya Administrator yang dapat mengubah akun Administrator.');
+    }
+
     public function index(): View
     {
         $realUsers = User::query()
@@ -57,18 +74,21 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'role' => ['required', 'string'],
-            'password' => ['required', 'string', 'min:6'],
+            'role' => ['required', 'string', Rule::in($this->roleSlugs())],
+            'password' => ['required', 'string', 'min:8'],
             'status' => ['required', 'string', Rule::in([User::STATUS_ACTIVE, User::STATUS_INACTIVE])],
         ], [
             'email.unique' => 'Email ini sudah terdaftar.',
-            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'role.in' => 'Peran yang dipilih tidak valid.',
         ]);
+
+        $this->guardAdminOnly($request, null, $validated['role']);
 
         User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'phone' => $validated['phone'],
+            'phone' => $validated['phone'] ?? null,
             'role' => $validated['role'],
             'password' => Hash::make($validated['password']),
             'status' => $validated['status'],
@@ -82,28 +102,33 @@ class UserController extends Controller
     {
         $isSelf = $user->id === $request->user()->id;
 
+        $this->guardAdminOnly($request, $user);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:30'],
-            'role' => ['required', 'string'],
+            'role' => ['required', 'string', Rule::in($this->roleSlugs())],
             'status' => ['required', 'string', Rule::in([User::STATUS_ACTIVE, User::STATUS_INACTIVE])],
-            'password' => ['nullable', 'string', 'min:6'],
+            'password' => ['nullable', 'string', 'min:8'],
         ], [
             'email.unique' => 'Email ini sudah digunakan oleh akun lain.',
-            'password.min' => 'Kata sandi minimal 6 karakter.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'role.in' => 'Peran yang dipilih tidak valid.',
         ]);
 
-        // Proteksi self-lockout
+        $this->guardAdminOnly($request, null, $validated['role']);
+
+        // Akun sendiri: peran dan status tidak boleh diubah lewat form ini (mencegah terkunci DAN naik pangkat sendiri).
         if ($isSelf) {
-            $validated['role'] = User::ROLE_ADMIN;
-            $validated['status'] = User::STATUS_ACTIVE;
+            $validated['role'] = $user->role;
+            $validated['status'] = $user->status ?? User::STATUS_ACTIVE;
         }
 
         $dataToUpdate = [
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'phone' => $validated['phone'],
+            'phone' => $validated['phone'] ?? null,
             'role' => $validated['role'],
             'status' => $validated['status'],
         ];
@@ -124,8 +149,10 @@ class UserController extends Controller
         }
 
         $validated = $request->validate([
-            'role' => ['required', 'string'],
+            'role' => ['required', 'string', Rule::in($this->roleSlugs())],
         ]);
+
+        $this->guardAdminOnly($request, $user, $validated['role']);
 
         $user->update([
             'role' => $validated['role'],
@@ -146,6 +173,8 @@ class UserController extends Controller
             'status' => ['required', 'string', Rule::in([User::STATUS_ACTIVE, User::STATUS_INACTIVE])],
         ]);
 
+        $this->guardAdminOnly($request, $user);
+
         $user->update([
             'status' => $validated['status'],
         ]);
@@ -161,6 +190,8 @@ class UserController extends Controller
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
 
+        $this->guardAdminOnly($request, $user);
+
         $name = $user->name;
         $user->delete();
 
@@ -175,8 +206,16 @@ class UserController extends Controller
             'action' => ['required', 'string', 'in:activate,deactivate,delete'],
         ]);
 
+        $needed = $validated['action'] === 'delete' ? 'user-delete' : 'user-edit';
+        abort_unless($request->user()->hasPermission($needed), 403, "Anda tidak memiliki izin [{$needed}].");
+
         $currentUserId = $request->user()->id;
         $filteredIds = array_diff($validated['ids'], [$currentUserId]);
+
+        // Staf non-admin tidak boleh menyentuh akun Administrator lewat aksi massal.
+        if ($request->user()->role !== User::ROLE_ADMIN) {
+            $filteredIds = User::whereIn('id', $filteredIds)->where('role', '!=', User::ROLE_ADMIN)->pluck('id')->all();
+        }
         $users = User::whereIn('id', $filteredIds)->get();
         $count = $users->count();
 

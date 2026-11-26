@@ -16,10 +16,16 @@
                     <p class="card-subtitle">Atur periode dan cakupan data transaksi yang telah lunas</p>
                 </div>
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('admin.reports.export', request()->query()) }}" class="btn btn-secondary btn-sm inline-flex items-center gap-1.5" title="Unduh data dalam format CSV / Excel">
-                        <x-icon name="download" class="h-4 w-4" />
-                        <span>Ekspor CSV</span>
-                    </a>
+                    <div class="inline-flex items-center rounded-lg border border-line bg-surface p-0.5 shadow-xs">
+                        <a href="{{ route('admin.reports.export.xlsx', request()->query()) }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-ink hover:text-brand hover:bg-canvas rounded-md transition-colors" title="Unduh laporan rapi dalam format Microsoft Excel (.xlsx)">
+                            <x-icon name="download" class="h-3.5 w-3.5 text-success" />
+                            <span>Ekspor XLSX</span>
+                        </a>
+                        <span class="h-4 w-px bg-line"></span>
+                        <a href="{{ route('admin.reports.export', array_merge(request()->query(), ['format' => 'csv'])) }}" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-muted hover:text-ink hover:bg-canvas rounded-md transition-colors" title="Unduh data format CSV">
+                            <span>CSV</span>
+                        </a>
+                    </div>
                     <button type="submit" class="btn btn-primary btn-sm">Tampilkan Laporan</button>
                 </div>
             </div>
@@ -55,43 +61,49 @@
         </form>
 
         {{-- Ringkasan Metrik Laporan --}}
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 animate-fade-up">
-            <article class="card p-5">
-                <span class="text-xs font-semibold text-muted block">Total Omzet Lunas</span>
-                <p class="tabular mt-2 text-2xl font-extrabold text-brand tracking-tight">{{ Format::rupiah($summary['total_revenue']) }}</p>
-                <p class="mt-1 text-[11px] text-muted">Berdasarkan filter periode terpilih</p>
+        <div class="grid grid-cols-2 gap-3 md:grid-cols-4 animate-fade-up">
+            <article class="card p-3.5 sm:p-4">
+                <span class="text-xs font-semibold text-muted block truncate">Total Omzet Lunas</span>
+                <p class="tabular mt-1.5 text-lg sm:text-xl font-bold text-brand tracking-tight truncate">{{ Format::rupiah($summary['total_revenue']) }}</p>
+                <p class="mt-1.5 text-[11px] text-muted truncate">Berdasarkan filter periode terpilih</p>
             </article>
 
-            <article class="card p-5">
-                <span class="text-xs font-semibold text-muted block">Total Jam Terpakai</span>
-                <p class="tabular mt-2 text-2xl font-extrabold text-ink tracking-tight">{{ Format::number($summary['total_hours']) }} <span class="text-sm font-normal text-muted">jam</span></p>
-                <p class="mt-1 text-[11px] text-muted">Akumulasi durasi sewa lapangan</p>
+            <article class="card p-3.5 sm:p-4">
+                <span class="text-xs font-semibold text-muted block truncate">Total Jam Terpakai</span>
+                <p class="tabular mt-1.5 text-lg sm:text-xl font-bold text-ink tracking-tight truncate">{{ Format::number($summary['total_hours']) }} <span class="text-xs font-normal text-muted">jam</span></p>
+                <p class="mt-1.5 text-[11px] text-muted truncate">Akumulasi durasi sewa lapangan</p>
             </article>
 
-            <article class="card p-5">
-                <span class="text-xs font-semibold text-muted block">Jumlah Transaksi Lunas</span>
-                <p class="tabular mt-2 text-2xl font-extrabold text-ink tracking-tight">{{ Format::number($summary['total_transactions']) }} <span class="text-sm font-normal text-muted">pesanan</span></p>
-                <p class="mt-1 text-[11px] text-muted">Tiket terkonfirmasi & selesai</p>
+            <article class="card p-3.5 sm:p-4">
+                <span class="text-xs font-semibold text-muted block truncate">Jumlah Transaksi Lunas</span>
+                <p class="tabular mt-1.5 text-lg sm:text-xl font-bold text-ink tracking-tight truncate">{{ Format::number($summary['total_transactions']) }} <span class="text-xs font-normal text-muted">pesanan</span></p>
+                <p class="mt-1.5 text-[11px] text-muted truncate">Tiket terkonfirmasi & selesai</p>
             </article>
 
-            <article class="card p-5">
-                <span class="text-xs font-semibold text-muted block">Rata-rata Nilai Pesanan</span>
-                <p class="tabular mt-2 text-2xl font-extrabold text-ink tracking-tight">{{ Format::rupiah($summary['avg_ticket']) }}</p>
-                <p class="mt-1 text-[11px] text-muted">Nilai rata-rata per transaksi</p>
+            <article class="card p-3.5 sm:p-4">
+                <span class="text-xs font-semibold text-muted block truncate">Rata-rata Nilai Pesanan</span>
+                <p class="tabular mt-1.5 text-lg sm:text-xl font-bold text-ink tracking-tight truncate">{{ Format::rupiah($summary['avg_ticket']) }}</p>
+                <p class="mt-1.5 text-[11px] text-muted truncate">Nilai rata-rata per transaksi</p>
             </article>
         </div>
 
         {{-- Tabel Rincian Data Transaksi --}}
         @if ($paginator->total() > 0)
             <div class="card animate-fade-up overflow-hidden">
+                <x-admin.toolbar target="#tabel-laporan" placeholder="Cari kode booking, customer, venue, lapangan..."
+                                 :statuses="['confirmed' => 'Terkonfirmasi (Lunas)', 'checked' => 'Check-in (Digunakan)', 'completed' => 'Selesai', 'cancelled' => 'Dibatalkan', 'pending' => 'Menunggu Pembayaran']" />
+
                 <div class="overflow-x-auto">
-                    <table class="data-table w-full">
+                    <table id="tabel-laporan" class="data-table w-full">
                         <thead>
                             <tr>
                                 <th>Kode Booking</th>
                                 <th>Customer</th>
-                                <th>Venue & Lapangan</th>
-                                <th>Jadwal Main</th>
+                                <th>No. Telepon</th>
+                                <th>Venue</th>
+                                <th>Lapangan</th>
+                                <th>Tanggal Main</th>
+                                <th>Jam Main</th>
                                 <th class="text-right">Durasi</th>
                                 <th class="text-right">Nominal</th>
                                 <th class="text-center">Status</th>
@@ -99,26 +111,32 @@
                         </thead>
                         <tbody>
                             @foreach ($paginator->items() as $b)
-                                <tr class="hover:bg-canvas/60 transition-colors">
+                                <tr class="hover:bg-canvas/60 transition-colors" data-status="{{ $b->status }}">
                                     <td class="font-mono text-xs font-bold text-ink whitespace-nowrap">
                                         {{ $b->code }}
                                     </td>
-                                    <td>
-                                        <div class="font-semibold text-xs text-ink">{{ $b->customer_name }}</div>
-                                        <div class="text-[11px] text-muted font-mono mt-0.5">{{ $b->customer_phone }}</div>
+                                    <td class="whitespace-nowrap font-semibold text-xs text-ink">
+                                        {{ $b->customer_name }}
                                     </td>
-                                    <td>
-                                        <div class="font-medium text-xs text-ink">{{ $b->court?->venue?->name ?? '-' }}</div>
-                                        <div class="text-[11px] text-muted">{{ $b->court?->name ?? '-' }}</div>
+                                    <td class="whitespace-nowrap text-xs text-muted font-mono">
+                                        {{ $b->customer_phone ?: '-' }}
                                     </td>
-                                    <td class="whitespace-nowrap">
-                                        <div class="text-xs font-medium text-ink">{{ Carbon\Carbon::parse($b->booking_date)->translatedFormat('d M Y') }}</div>
-                                        <div class="text-[11px] text-muted font-mono">{{ sprintf('%02d:00 - %02d:00', $b->startHour(), $b->endHour()) }}</div>
+                                    <td class="whitespace-nowrap text-xs font-medium text-ink">
+                                        {{ $b->court?->venue?->name ?? '-' }}
                                     </td>
-                                    <td class="text-right tabular text-xs font-semibold text-ink whitespace-nowrap">
+                                    <td class="whitespace-nowrap text-xs text-muted">
+                                        {{ $b->court?->name ?? '-' }}
+                                    </td>
+                                    <td class="whitespace-nowrap text-xs font-medium text-ink" data-sort-value="{{ $b->booking_date->format('Y-m-d') }}">
+                                        {{ Carbon\Carbon::parse($b->booking_date)->translatedFormat('d M Y') }}
+                                    </td>
+                                    <td class="whitespace-nowrap text-xs text-muted font-mono" data-sort-value="{{ $b->start_time }}">
+                                        {{ sprintf('%02d:00 - %02d:00', $b->startHour(), $b->endHour()) }}
+                                    </td>
+                                    <td class="text-right tabular text-xs font-semibold text-ink whitespace-nowrap" data-sort-value="{{ $b->duration_hours }}">
                                         {{ $b->duration_hours }} jam
                                     </td>
-                                    <td class="text-right tabular text-xs font-bold text-brand whitespace-nowrap">
+                                    <td class="text-right tabular text-xs font-bold text-brand whitespace-nowrap" data-sort-value="{{ $b->total_amount }}">
                                         {{ Format::rupiah($b->total_amount) }}
                                     </td>
                                     <td class="text-center whitespace-nowrap">
@@ -129,6 +147,8 @@
                         </tbody>
                     </table>
                 </div>
+
+                <x-admin.empty-state data-table-empty="#tabel-laporan" class="hidden" icon="search" title="Tidak ada transaksi yang cocok" text="Coba ubah kata kunci pencarian atau status filter." />
 
                 <x-admin.pagination :paginator="$paginator" />
             </div>

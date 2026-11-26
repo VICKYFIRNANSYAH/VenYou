@@ -43,7 +43,7 @@
         </header>
 
         {{-- Galeri + ringkasan --}}
-        <div class="grid items-start gap-6 lg:grid-cols-12">
+        <div class="grid items-start gap-6 lg:grid-cols-12 reveal-on-scroll">
             <div class="space-y-3 lg:col-span-8" data-gallery>
                 <div class="relative aspect-[16/9] overflow-hidden rounded-card border border-line bg-line shadow-soft">
                     <img src="{{ $gallery[0]['url'] }}" alt="{{ $gallery[0]['caption'] }}" data-gallery-main class="absolute inset-0 h-full w-full object-cover">
@@ -91,7 +91,7 @@
         </div>
 
         {{-- Jadwal: tabel semua lapangan --}}
-        <section id="jadwal" class="scroll-mt-24 space-y-4">
+        <section id="jadwal" class="scroll-mt-24 space-y-4 reveal-on-scroll">
             <div>
                 <h2 class="font-display text-2xl font-extrabold tracking-tight text-ink">Jadwal lapangan</h2>
                 <p class="mt-1 text-sm text-muted">Klik jam mulai, lalu klik jam selesai untuk memesan beberapa jam berurutan (maksimal {{ $maxHours }} jam).</p>
@@ -164,7 +164,7 @@
         </section>
 
         {{-- Lokasi + peta --}}
-        <section class="card overflow-hidden" aria-labelledby="lokasi">
+        <section class="card overflow-hidden reveal-on-scroll" aria-labelledby="lokasi">
             <div class="grid md:grid-cols-5">
                 <div class="space-y-4 p-6 md:col-span-2">
                     <h2 id="lokasi" class="font-display text-xl font-extrabold tracking-tight text-ink">Lokasi</h2>
@@ -185,7 +185,7 @@
         </section>
 
         {{-- Tentang, fasilitas, aturan --}}
-        <div class="grid gap-6 md:grid-cols-2">
+        <div class="grid gap-6 md:grid-cols-2 reveal-on-scroll">
             <section class="card space-y-5 p-6">
                 <div>
                     <h2 class="font-display text-xl font-extrabold tracking-tight text-ink">Tentang venue</h2>
@@ -221,7 +221,7 @@
         </div>
 
         {{-- Ulasan --}}
-        <section id="ulasan" class="scroll-mt-24 space-y-4">
+        <section id="ulasan" class="scroll-mt-24 space-y-4 reveal-on-scroll">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <h2 class="font-display text-2xl font-extrabold tracking-tight text-ink">Ulasan pemain</h2>
                 <p class="flex items-center gap-2 text-sm text-muted">

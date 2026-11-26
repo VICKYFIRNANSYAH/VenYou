@@ -29,59 +29,61 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::redirect('/overview', '/admin', 301);
 
     // Operasional
-    Route::get('/reservasi', [BookingController::class, 'index'])->name('bookings.index');
-    Route::post('/reservasi/scan', [BookingController::class, 'scan'])->name('bookings.scan')->middleware('throttle:60,1');
-    Route::post('/reservasi/bulk-action', [BookingController::class, 'bulkAction'])->name('bookings.bulk')->middleware('throttle:30,1');
-    Route::patch('/reservasi/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status');
-    Route::get('/venue', [VenueController::class, 'index'])->name('venues.index');
+    Route::get('/reservasi', [BookingController::class, 'index'])->name('bookings.index')->middleware('admin:booking-list');
+    Route::post('/reservasi/scan', [BookingController::class, 'scan'])->name('bookings.scan')->middleware('throttle:60,1')->middleware('admin:booking-checkin');
+    Route::post('/reservasi/bulk-action', [BookingController::class, 'bulkAction'])->name('bookings.bulk')->middleware('throttle:30,1');  // izin per aksi dicek di controller
+    Route::patch('/reservasi/{booking}/status', [BookingController::class, 'updateStatus'])->name('bookings.status'); // izin per status dicek di controller
+    Route::get('/venue', [VenueController::class, 'index'])->name('venues.index')->middleware('admin:venue-list');
     Route::redirect('/venues', '/admin/venue', 301);
-    Route::post('/venue', [VenueController::class, 'store'])->name('venues.store');
-    Route::post('/venue/resolve-location', [VenueController::class, 'resolveLocation'])->name('venues.resolve-location');
-    Route::post('/venue/bulk-action', [VenueController::class, 'bulkAction'])->name('venues.bulk')->middleware('throttle:30,1');
-    Route::put('/venue/{venue}', [VenueController::class, 'update'])->name('venues.update');
-    Route::patch('/venue/{venue}/status', [VenueController::class, 'updateStatus'])->name('venues.status');
-    Route::delete('/venue/{venue}', [VenueController::class, 'destroy'])->name('venues.destroy');
+    Route::post('/venue', [VenueController::class, 'store'])->name('venues.store')->middleware('admin:venue-create');
+    Route::post('/venue/resolve-location', [VenueController::class, 'resolveLocation'])->name('venues.resolve-location')->middleware('admin:venue-create');
+    Route::post('/venue/bulk-action', [VenueController::class, 'bulkAction'])->name('venues.bulk')->middleware('throttle:30,1');  // izin per aksi dicek di controller
+    Route::put('/venue/{venue}', [VenueController::class, 'update'])->name('venues.update')->middleware('admin:venue-edit');
+    Route::patch('/venue/{venue}/status', [VenueController::class, 'updateStatus'])->name('venues.status')->middleware('admin:venue-edit');
+    Route::delete('/venue/{venue}', [VenueController::class, 'destroy'])->name('venues.destroy')->middleware('admin:venue-delete');
 
     // Lapangan
-    Route::post('/venue/{venue}/courts', [CourtController::class, 'store'])->name('venues.courts.store');
-    Route::put('/courts/{court}', [CourtController::class, 'update'])->name('courts.update');
-    Route::patch('/courts/{court}/status', [CourtController::class, 'updateStatus'])->name('courts.status');
-    Route::delete('/courts/{court}', [CourtController::class, 'destroy'])->name('courts.destroy');
+    Route::post('/venue/{venue}/courts', [CourtController::class, 'store'])->name('venues.courts.store')->middleware('admin:venue-edit');
+    Route::put('/courts/{court}', [CourtController::class, 'update'])->name('courts.update')->middleware('admin:venue-edit');
+    Route::patch('/courts/{court}/status', [CourtController::class, 'updateStatus'])->name('courts.status')->middleware('admin:venue-edit');
+    Route::delete('/courts/{court}', [CourtController::class, 'destroy'])->name('courts.destroy')->middleware('admin:venue-delete');
 
-    Route::get('/customer', [CustomerController::class, 'index'])->name('customers.index');
+    Route::get('/customer', [CustomerController::class, 'index'])->name('customers.index')->middleware('admin:customer-list');
+    Route::get('/customer/export', [CustomerController::class, 'export'])->name('customers.export')->middleware('admin:customer-export');
     Route::redirect('/pembayaran', '/admin/accounting/pembayaran', 301);
 
     // Keuangan
     Route::prefix('accounting')->group(function () {
-        Route::get('/', [AccountingController::class, 'index'])->name('accounting.index');
-        Route::get('/pembayaran', [PaymentController::class, 'index'])->name('payments.index');
-        Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index');
-        Route::get('/laporan/export-csv', [ReportController::class, 'exportCsv'])->name('reports.export');
+        Route::get('/', [AccountingController::class, 'index'])->name('accounting.index')->middleware('admin:accounting-list');
+        Route::get('/export', [AccountingController::class, 'export'])->name('accounting.export')->middleware('admin:report-export');
+        Route::get('/pembayaran', [PaymentController::class, 'index'])->name('payments.index')->middleware('admin:accounting-list');
+        Route::get('/laporan', [ReportController::class, 'index'])->name('reports.index')->middleware('admin:accounting-list');
+        Route::get('/laporan/export', [ReportController::class, 'export'])->name('reports.export')->middleware('admin:report-export');
+        Route::get('/laporan/export-csv', [ReportController::class, 'exportCsv'])->middleware('admin:report-export');
+        Route::get('/laporan/export-xlsx', [ReportController::class, 'exportXlsx'])->name('reports.export.xlsx')->middleware('admin:report-export');
     });
 
     // Sistem
     Route::get('/activity-log', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+    Route::get('/activity-log/export', [ActivityLogController::class, 'export'])->name('activity-logs.export');
 
     Route::prefix('pengaturan')->name('settings.')->group(function () {
         Route::get('/profil', [ProfileController::class, 'index'])->name('profile');
         Route::post('/profil', [ProfileController::class, 'update'])->name('profile.update');
 
-        Route::middleware('admin:user-list')->group(function () {
-            Route::get('/pengguna', [UserController::class, 'index'])->name('users');
-            Route::post('/pengguna', [UserController::class, 'store'])->name('users.store');
-            Route::post('/pengguna/bulk-action', [UserController::class, 'bulkAction'])->name('users.bulk')->middleware('throttle:30,1');
-            Route::put('/pengguna/{user}', [UserController::class, 'update'])->name('users.update');
-            Route::patch('/pengguna/{user}/role', [UserController::class, 'updateRole'])->name('users.role');
-            Route::patch('/pengguna/{user}/status', [UserController::class, 'updateStatus'])->name('users.status');
-            Route::delete('/pengguna/{user}', [UserController::class, 'destroy'])->name('users.destroy');
-        });
+        // Izin dicek per aksi: melihat daftar TIDAK berarti boleh mengubah, menghapus, atau mengganti sandi.
+        Route::get('/pengguna', [UserController::class, 'index'])->name('users')->middleware('admin:user-list');
+        Route::post('/pengguna', [UserController::class, 'store'])->name('users.store')->middleware('admin:user-create');
+        Route::post('/pengguna/bulk-action', [UserController::class, 'bulkAction'])->name('users.bulk')->middleware(['admin:user-list', 'throttle:30,1']); // izin per aksi dicek di controller
+        Route::put('/pengguna/{user}', [UserController::class, 'update'])->name('users.update')->middleware('admin:user-edit');
+        Route::patch('/pengguna/{user}/role', [UserController::class, 'updateRole'])->name('users.role')->middleware('admin:user-edit');
+        Route::patch('/pengguna/{user}/status', [UserController::class, 'updateStatus'])->name('users.status')->middleware('admin:user-edit');
+        Route::delete('/pengguna/{user}', [UserController::class, 'destroy'])->name('users.destroy')->middleware('admin:user-delete');
 
-        Route::middleware('admin:role-list')->group(function () {
-            Route::get('/peran', [RoleController::class, 'index'])->name('roles');
-            Route::post('/peran', [RoleController::class, 'store'])->name('roles.store');
-            Route::post('/peran/duplicate', [RoleController::class, 'duplicate'])->name('roles.duplicate');
-            Route::put('/peran/{role}', [RoleController::class, 'update'])->name('roles.update');
-            Route::delete('/peran/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');
-        });
+        Route::get('/peran', [RoleController::class, 'index'])->name('roles')->middleware('admin:role-list');
+        Route::post('/peran', [RoleController::class, 'store'])->name('roles.store')->middleware('admin:role-create');
+        Route::post('/peran/duplicate', [RoleController::class, 'duplicate'])->name('roles.duplicate')->middleware('admin:role-create');
+        Route::put('/peran/{role}', [RoleController::class, 'update'])->name('roles.update')->middleware('admin:role-edit');
+        Route::delete('/peran/{role}', [RoleController::class, 'destroy'])->name('roles.destroy')->middleware('admin:role-delete');
     });
 });

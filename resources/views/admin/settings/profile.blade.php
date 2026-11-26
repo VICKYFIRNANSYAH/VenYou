@@ -109,6 +109,14 @@
                         <p class="text-xs text-muted mt-0.5">Biarkan kosong jika Anda tidak berencana mengganti kata sandi akun.</p>
                     </div>
 
+                    <div>
+                        <label class="label text-xs font-semibold text-ink" for="current_password">Kata Sandi Saat Ini</label>
+                        <input id="current_password" name="current_password" type="password" placeholder="Wajib diisi bila mengganti kata sandi" class="input w-full text-sm @error('current_password') !border-danger @enderror" autocomplete="current-password">
+                        @error('current_password')
+                            <p class="mt-1 text-xs text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+
                     <div class="grid gap-5 sm:grid-cols-2">
                         <div>
                             <label class="label text-xs font-semibold text-ink" for="password">Kata Sandi Baru</label>
@@ -134,6 +142,8 @@
             </form>
         </section>
 
+    <x-avatar-cropper />
+
     @push('scripts')
         <script>
             function previewAvatar(event) {
@@ -147,28 +157,42 @@
                     return;
                 }
 
-                const reader = new FileReader();
-                reader.onload = function(e) {
-                    const img = document.getElementById('avatar-preview-img');
-                    const initial = document.getElementById('avatar-fallback-initial');
-                    const btnRemove = document.getElementById('btn-remove-avatar');
-                    const removeInput = document.getElementById('remove-avatar-input');
+                if (window.AvatarCropper) {
+                    window.AvatarCropper.open(
+                        file,
+                        function (croppedFile, previewUrl) {
+                            try {
+                                const dt = new DataTransfer();
+                                dt.items.add(croppedFile);
+                                input.files = dt.files;
+                            } catch (err) {
+                                console.warn('DataTransfer fallback', err);
+                            }
 
-                    if (img) {
-                        img.src = e.target.result;
-                        img.classList.remove('hidden');
-                    }
-                    if (initial) {
-                        initial.classList.add('hidden');
-                    }
-                    if (btnRemove) {
-                        btnRemove.classList.remove('hidden');
-                    }
-                    if (removeInput) {
-                        removeInput.value = '0';
-                    }
-                };
-                reader.readAsDataURL(file);
+                            const img = document.getElementById('avatar-preview-img');
+                            const initial = document.getElementById('avatar-fallback-initial');
+                            const btnRemove = document.getElementById('btn-remove-avatar');
+                            const removeInput = document.getElementById('remove-avatar-input');
+
+                            if (img) {
+                                img.src = previewUrl;
+                                img.classList.remove('hidden');
+                            }
+                            if (initial) {
+                                initial.classList.add('hidden');
+                            }
+                            if (btnRemove) {
+                                btnRemove.classList.remove('hidden');
+                            }
+                            if (removeInput) {
+                                removeInput.value = '0';
+                            }
+                        },
+                        function () {
+                            input.value = '';
+                        }
+                    );
+                }
             }
 
             function removeAvatarPhoto() {

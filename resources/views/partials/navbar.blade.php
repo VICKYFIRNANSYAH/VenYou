@@ -38,9 +38,9 @@
                 <x-theme-toggle />
 
                 @auth
-                    {{-- Profil Kapsul Ringkas dengan Dropdown Hover & Touch --}}
+                    {{-- Profil Kapsul Ringkas dengan Dropdown Hover & Touch (pada HP hanya ikon avatar, nama tampil di tablet/desktop) --}}
                     <details class="relative group" data-dropdown data-hover>
-                        <summary class="flex cursor-pointer list-none items-center gap-2 rounded-full border border-line/70 bg-surface/80 py-1 pl-1.5 pr-2.5 shadow-xs transition-all duration-fast hover:border-brand/40 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 select-none"
+                        <summary class="flex cursor-pointer list-none items-center p-0.5 sm:gap-2 sm:py-1 sm:pl-1.5 sm:pr-2.5 rounded-full border border-line/70 bg-surface/80 shadow-xs transition-all duration-fast hover:border-brand/40 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 select-none"
                                  aria-label="Menu akun {{ $userName }}">
                             @if ($user?->avatarUrl())
                                 <img src="{{ $user->avatarUrl() }}" alt="{{ $userName }}" class="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-line">
@@ -50,13 +50,13 @@
                                 </span>
                             @endif
 
-                            {{-- Nama pengguna rapi dengan pemendekan otomatis (ellipsis) jika teks panjang --}}
-                            <span class="block max-w-[105px] truncate text-xs font-semibold text-ink sm:max-w-[140px] md:max-w-[160px] sm:text-sm group-hover:text-brand transition-colors"
+                            {{-- Nama pengguna tampil mulai layar sm ke atas agar tidak tumpang tindih dengan logo di HP --}}
+                            <span class="hidden sm:block max-w-[120px] md:max-w-[160px] truncate text-xs font-semibold text-ink sm:text-sm group-hover:text-brand transition-colors"
                                   title="{{ $userName }}">
                                 {{ $userName }}
                             </span>
 
-                            <x-icon name="chevron-down" class="h-4 w-4 shrink-0 text-subtle transition-transform duration-fast group-open:rotate-180" />
+                            <x-icon name="chevron-down" class="hidden sm:block h-4 w-4 shrink-0 text-subtle transition-transform duration-fast group-open:rotate-180" />
                         </summary>
 
                         <div class="card absolute right-0 mt-2 w-64 animate-slide-down p-1.5 shadow-pop z-50">
@@ -153,6 +153,45 @@
                     </a>
                 </div>
             @endguest
+
+            @auth
+                <div class="pt-2 border-t border-line/60 space-y-1">
+                    <div class="px-3.5 py-1.5 flex items-center justify-between">
+                        <span class="text-xs font-bold text-ink truncate">{{ $userName }}</span>
+                        <span class="badge {{ $isAdmin ? 'badge-brand' : 'badge-neutral' }} !text-[10px] !py-0 !px-2">
+                            {{ $isAdmin ? 'Admin' : 'Customer' }}
+                        </span>
+                    </div>
+
+                    @if (Route::has('profile.edit'))
+                        <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 px-3.5 py-2 text-sm text-ink hover:bg-canvas rounded-lg">
+                            <x-icon name="user" class="h-4 w-4 text-muted" />
+                            <span>Profil Saya</span>
+                        </a>
+                        <a href="{{ route('profile.edit', ['tab' => 'pesanan']) }}" class="flex items-center gap-2 px-3.5 py-2 text-sm text-ink hover:bg-canvas rounded-lg">
+                            <x-icon name="history" class="h-4 w-4 text-muted" />
+                            <span>Riwayat Booking</span>
+                        </a>
+                    @endif
+
+                    @if ($isAdmin && Route::has('admin.dashboard'))
+                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-3.5 py-2 text-sm text-brand font-semibold hover:bg-canvas rounded-lg">
+                            <x-icon name="shield" class="h-4 w-4" />
+                            <span>Panel Admin</span>
+                        </a>
+                    @endif
+
+                    @if (Route::has('logout'))
+                        <form method="POST" action="{{ route('logout') }}" class="pt-1">
+                            @csrf
+                            <button type="submit" class="w-full flex items-center gap-2 px-3.5 py-2 text-sm text-danger hover:bg-danger/10 rounded-lg">
+                                <x-icon name="logout" class="h-4 w-4" />
+                                <span>Keluar</span>
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            @endauth
         </div>
     </div>
 </header>

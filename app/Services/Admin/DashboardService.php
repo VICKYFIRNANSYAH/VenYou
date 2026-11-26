@@ -3,6 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Models\ActivityLog;
+use App\Models\Booking;
 use App\Models\Venue;
 use App\Support\Demo\DemoData;
 use Carbon\Carbon;
@@ -207,7 +208,7 @@ class DashboardService
             return [];
         }
 
-        return DB::table('bookings')
+        return Booking::with('latestPayment')
             ->where('status', 'pending')
             ->latest('id')
             ->limit(5)
@@ -216,7 +217,7 @@ class DashboardService
                 'code' => $b->code,
                 'customer' => $b->customer_name,
                 'amount' => (int) $b->total_amount,
-                'method' => 'Payment Gateway',
+                'method' => $b->paymentMethodLabel(),
                 'ago' => Carbon::parse($b->created_at)->diffForHumans(),
             ])->all();
     }

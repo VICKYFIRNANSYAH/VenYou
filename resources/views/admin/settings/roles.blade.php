@@ -68,9 +68,6 @@
                                         <span class="badge badge-brand text-[10px]">Sistem</span>
                                     @endif
                                 </div>
-                                @if (!empty($role->description))
-                                    <p class="text-xs text-muted mt-0.5">{{ $role->description }}</p>
-                                @endif
                             </td>
                             <td class="col-hak-akses">
                                 @php

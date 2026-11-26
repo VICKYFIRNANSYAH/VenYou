@@ -4,12 +4,16 @@
 
 @section('content')
     <x-admin.page-header title="Activity Log" subtitle="Jejak audit seluruh tindakan penting: siapa melakukan apa, dan kapan.">
-        <button type="button" class="btn btn-secondary" disabled title="Segera hadir"><x-icon name="download" class="h-4 w-4" />Ekspor</button>
+        <a href="{{ route('admin.activity-logs.export') }}" class="btn btn-secondary inline-flex items-center gap-1.5" title="Ekspor audit log aktivitas ke Excel (.xlsx)">
+            <x-icon name="download" class="h-4 w-4 text-success" />
+            <span>Ekspor XLSX</span>
+        </a>
     </x-admin.page-header>
 
     @if (count($rows))
         <div class="card animate-fade-up overflow-hidden">
-            <x-admin.toolbar target="#tabel-log" placeholder="Cari pelaku atau aktivitas..." />
+            <x-admin.toolbar target="#tabel-log" placeholder="Cari pelaku atau aktivitas..."
+                             :statuses="['success' => 'Berhasil / Lunas', 'danger' => 'Dibatalkan / Ditolak', 'warning' => 'Peringatan', 'brand' => 'Informasi', 'neutral' => 'Sistem']" />
 
             <div class="overflow-x-auto">
                 <table id="tabel-log" class="data-table">
@@ -21,8 +25,8 @@
                             @php
                                 $tone = ['success' => 'bg-success/10 text-success', 'danger' => 'bg-danger/10 text-danger', 'warning' => 'bg-warning/10 text-warning', 'brand' => 'bg-brand/10 text-brand', 'neutral' => 'bg-muted/10 text-muted'][$a['tone']] ?? 'bg-muted/10 text-muted';
                             @endphp
-                            <tr>
-                                <td class="whitespace-nowrap text-muted">{{ $a['time'] }}</td>
+                            <tr data-status="{{ $a['tone'] }}">
+                                <td class="whitespace-nowrap text-muted" data-sort-value="{{ $a['time'] }}">{{ $a['time'] }}</td>
                                 <td class="whitespace-nowrap font-semibold text-ink">{{ $a['actor'] }}</td>
                                 <td>
                                     <span class="inline-flex items-center gap-2.5 whitespace-nowrap">
