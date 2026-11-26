@@ -10,7 +10,7 @@
     @if (count($rows))
         <div class="card animate-fade-up overflow-hidden">
             <x-admin.toolbar target="#tabel-pembayaran" placeholder="Cari referensi, kode booking, customer, atau saluran..."
-                             :statuses="['verified' => 'Terverifikasi (Lunas)', 'pending' => 'Menunggu Pembayaran']" />
+                             :statuses="['verified' => 'Terverifikasi (Lunas)', 'pending' => 'Menunggu Pembayaran', 'cancelled' => 'Dibatalkan']" />
 
             <div class="overflow-x-auto">
                 <table id="tabel-pembayaran" class="data-table w-full">
@@ -50,10 +50,22 @@
                                     {{ Format::rupiah($p['amount']) }}
                                 </td>
                                 <td class="text-right whitespace-nowrap">
-                                    <span class="inline-flex items-center gap-1 text-xs font-semibold text-success bg-success/10 px-2.5 py-1 rounded-lg">
-                                        <x-icon name="check-circle" class="h-3.5 w-3.5" />
-                                        <span>Otomatis Terverifikasi</span>
-                                    </span>
+                                    @if ($p['status'] === 'verified')
+                                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-success bg-success/10 px-2.5 py-1 rounded-lg">
+                                            <x-icon name="check-circle" class="h-3.5 w-3.5" />
+                                            <span>Otomatis Terverifikasi</span>
+                                        </span>
+                                    @elseif ($p['status'] === 'pending')
+                                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-warning bg-warning/10 px-2.5 py-1 rounded-lg">
+                                            <x-icon name="clock" class="h-3.5 w-3.5" />
+                                            <span>Menunggu Pembayaran</span>
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-danger bg-danger/10 px-2.5 py-1 rounded-lg">
+                                            <x-icon name="x" class="h-3.5 w-3.5" />
+                                            <span>Dibatalkan</span>
+                                        </span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach

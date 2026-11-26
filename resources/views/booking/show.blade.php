@@ -86,6 +86,10 @@
                                     <div class="mt-2 inline-flex items-center gap-1.5 text-xs text-muted font-semibold bg-canvas px-2.5 py-1 rounded-lg border border-line">
                                         <x-icon name="check-circle" class="h-4 w-4 text-muted" /> Sesi Bermain Telah Selesai
                                     </div>
+                                @else
+                                    <div class="mt-2 inline-flex items-center gap-1.5 text-[11px] text-muted">
+                                        <x-icon name="info" class="h-3.5 w-3.5 text-subtle" /> Pesanan lunas bersifat final dan jadwal terkunci (tidak dapat dibatalkan).
+                                    </div>
                                 @endif
                             </div>
                         </div>
