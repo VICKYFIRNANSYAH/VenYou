@@ -27,8 +27,7 @@
                 <section class="card overflow-hidden">
                     @if ($isPending)
                         <div class="bg-warning/10 px-6 py-5">
-                            <x-admin.status value="pending" />
-                            <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Menunggu pembayaran</h1>
+                            <h1 class="font-display text-2xl font-extrabold tracking-tight text-ink">Menunggu pembayaran</h1>
                             <p class="mt-1 text-sm text-muted">Slot {{ Format::dateLong($booking->booking_date) }}, {{ $timeRange }} sedang ditahan untukmu.</p>
                         </div>
                         <div class="space-y-4 p-6">
@@ -50,15 +49,14 @@
                         </div>
                     @elseif ($status === 'confirmed' || $status === 'checked' || $status === 'completed')
                         <div class="{{ $status === 'completed' ? 'bg-canvas' : 'bg-success/10' }} px-6 py-5">
-                            <x-admin.status :value="$status" />
                             @if ($status === 'checked')
-                                <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Sedang Bermain</h1>
+                                <h1 class="font-display text-2xl font-extrabold tracking-tight text-ink">Sedang Bermain</h1>
                                 <p class="mt-1 text-sm text-muted">Tiket telah diverifikasi. Sesi bermain Anda di lapangan sedang berlangsung hingga jam sewa berakhir.</p>
                             @elseif ($status === 'completed')
-                                <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Sesi Selesai</h1>
+                                <h1 class="font-display text-2xl font-extrabold tracking-tight text-ink">Sesi Selesai</h1>
                                 <p class="mt-1 text-sm text-muted">Waktu sewa lapangan Anda telah berakhir. Terima kasih telah memesan melalui VenYou.</p>
                             @else
-                                <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Pesanan terkonfirmasi</h1>
+                                <h1 class="font-display text-2xl font-extrabold tracking-tight text-ink">Pesanan terkonfirmasi</h1>
                                 <p class="mt-1 text-sm text-muted">Tunjukkan QR Code atau kode booking ini kepada petugas venue saat tiba untuk verifikasi kehadiran.</p>
                             @endif
                         </div>
@@ -72,7 +70,7 @@
                             </div>
                             <div class="space-y-1.5 text-center sm:text-left flex-1">
                                 <span class="badge badge-success text-xs font-semibold inline-flex items-center gap-1">
-                                    <x-icon name="check-circle" class="h-3.5 w-3.5" /> Pembayaran Lunas (Gateway)
+                                    <x-icon name="check-circle" class="h-3.5 w-3.5" /> Pembayaran Lunas
                                 </span>
                                 <h3 class="text-sm font-bold text-ink">E-Tiket Masuk Venue</h3>
                                 <p class="text-xs text-muted leading-relaxed">
@@ -95,8 +93,7 @@
                         </div>
                     @else
                         <div class="bg-danger/10 px-6 py-5">
-                            <x-admin.status value="cancelled" />
-                            <h1 class="mt-2 font-display text-2xl font-extrabold tracking-tight text-ink">Pesanan dibatalkan</h1>
+                            <h1 class="font-display text-2xl font-extrabold tracking-tight text-ink">Pesanan dibatalkan</h1>
                             <p class="mt-1 text-sm text-muted">Slot ini sudah dilepas dan bisa dipesan orang lain. Kamu bisa memesan jadwal lain kapan saja.</p>
                         </div>
                         <div class="p-6"><a href="{{ $rebookUrl }}" class="btn btn-primary">Pesan jadwal lain</a></div>

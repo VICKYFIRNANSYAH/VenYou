@@ -7,7 +7,7 @@
         use App\Support\Format;
     @endphp
 
-    <x-admin.page-header title="Reservasi & Tiket" subtitle="Pantau seluruh jadwal main, status kehadiran pemain via QR Code, dan verifikasi otomatis Payment Gateway.">
+    <x-admin.page-header title="Reservasi & Tiket" subtitle="Pantau seluruh jadwal main, status kehadiran pemain via QR Code, dan verifikasi tiket masuk.">
         <button type="button" onclick="openQrScannerModal()" class="btn btn-primary inline-flex items-center gap-2 shadow-xs">
             <x-icon name="qr" class="h-4 w-4" />
             <span>Scan QR Reservasi</span>
