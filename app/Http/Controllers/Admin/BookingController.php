@@ -316,12 +316,12 @@ class BookingController extends Controller
                 'success' => false,
                 'status' => 'pending',
                 'can_checkin' => false,
-                'message' => 'TIKET BELUM LUNAS: Pembayaran belum diselesaikan melalui payment gateway.',
+                'message' => 'TIKET BELUM LUNAS: Pembayaran belum diselesaikan.',
                 'booking' => $bookingData,
             ], 400);
         }
 
-        // 5. Tiket Confirmed (Lunas via Payment Gateway) -> Siap Check-in
+        // 5. Tiket Confirmed -> Siap Check-in
         if ($booking->status === Booking::STATUS_CONFIRMED) {
             // Jika admin mengaktifkan centang "Auto Check-in saat scan"
             if ($request->boolean('auto_checkin')) {

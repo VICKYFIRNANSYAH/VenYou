@@ -186,7 +186,7 @@ class BookingPaymentCheckinEndToEndTest extends TestCase
         $confirmedResponse = $this->get($statusPageUrl);
         $confirmedResponse->assertOk()
             ->assertSee('Pesanan terkonfirmasi')
-            ->assertSee('Pembayaran Lunas (Gateway)')
+            ->assertSee('Pembayaran Lunas')
             ->assertSee('E-Tiket Masuk Venue')
             ->assertSee('create-qr-code/?size=160x160&data='.$booking->code, false);
 
