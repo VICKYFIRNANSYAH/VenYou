@@ -44,6 +44,7 @@ class PagesTest extends TestCase
             'reservasi' => ['admin.bookings.index', 'Reservasi'],
             'venue' => ['admin.venues.index', 'Venue &amp; Lapangan'],
             'customer' => ['admin.customers.index', 'Customer'],
+            'pesan' => ['admin.messages.index', 'Kotak Pesan'],
             'accounting' => ['admin.accounting.index', 'Accounting'],
             'laporan' => ['admin.reports.index', 'Laporan Transaksi'],
             'activity log' => ['admin.activity-logs.index', 'Activity Log'],
