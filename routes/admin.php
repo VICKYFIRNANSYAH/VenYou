@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CourtController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\Settings\ProfileController;
@@ -51,6 +52,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/customer', [CustomerController::class, 'index'])->name('customers.index')->middleware('admin:customer-list');
     Route::get('/customer/export', [CustomerController::class, 'export'])->name('customers.export')->middleware('admin:customer-export');
     Route::redirect('/pembayaran', '/admin/accounting/pembayaran', 301);
+
+    // Kotak Pesan (Inbox formulir kontak)
+    Route::get('/pesan-masuk', [MessageController::class, 'index'])->name('messages.index');
+    Route::get('/pesan-masuk/{message}', [MessageController::class, 'show'])->name('messages.show');
+    Route::patch('/pesan-masuk/{message}/toggle-read', [MessageController::class, 'toggleRead'])->name('messages.toggle-read');
+    Route::delete('/pesan-masuk/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
 
     // Keuangan
     Route::prefix('accounting')->group(function () {
