@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\ContactMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class ContactController extends Controller
@@ -36,6 +38,11 @@ class ContactController extends Controller
             'message.required' => 'Pesan tidak boleh kosong.',
             'message.min' => 'Pesan minimal terdiri dari 10 karakter.',
         ]);
+
+        // Simpan pesan ke database agar dapat dibaca di Panel Admin
+        if (Schema::hasTable('contact_messages')) {
+            ContactMessage::create($validated);
+        }
 
         // Catatan: Pemicu notifikasi dan log aktivitas sistem untuk admin
         ActivityLog::log(

@@ -20,6 +20,7 @@ return [
             ['label' => 'Reservasi', 'icon' => 'calendar-check', 'route' => 'admin.bookings.index', 'active' => 'admin.bookings.*'],
             ['label' => 'Venue & Lapangan', 'icon' => 'building', 'route' => 'admin.venues.index', 'active' => 'admin.venues.*'],
             ['label' => 'Customer', 'icon' => 'users', 'route' => 'admin.customers.index', 'active' => 'admin.customers.*'],
+            ['label' => 'Kotak Pesan', 'icon' => 'inbox', 'route' => 'admin.messages.index', 'active' => 'admin.messages.*'],
         ],
     ],
     [
