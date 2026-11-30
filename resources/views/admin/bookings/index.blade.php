@@ -149,7 +149,7 @@
         </span>
         <div class="h-4 w-px bg-white/20"></div>
 
-        <form method="POST" action="{{ route('admin.bookings.bulk') }}" class="flex items-center gap-2" onsubmit="return confirm('Apakah Anda yakin ingin memproses aksi massal pada pesanan yang dipilih?');">
+        <form method="POST" action="{{ route('admin.bookings.bulk') }}" class="flex items-center gap-2" data-confirm="Apakah Anda yakin ingin memproses aksi massal pada pesanan yang dipilih?" data-confirm-title="Konfirmasi Aksi Massal">
             @csrf
             <div id="bulk-inputs-container"></div>
             <select name="action" required class="input text-xs !py-1 !bg-surface !text-ink border-0 rounded-lg">
@@ -250,7 +250,7 @@
                                             </button>
 
                                             @if (in_array($b['status'], ['pending', 'confirmed']) && $hasRealId)
-                                                <form method="POST" action="{{ route('admin.bookings.status', $bId) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan {{ $b['code'] }}? Slot lapangan akan dibuka kembali.');">
+                                                <form method="POST" action="{{ route('admin.bookings.status', $bId) }}" class="inline-block" data-confirm="Apakah Anda yakin ingin membatalkan pesanan {{ $b['code'] }}? Slot lapangan akan dibuka kembali." data-confirm-title="Batalkan Pesanan">
                                                     @csrf
                                                     @method('PATCH')
                                                     <input type="hidden" name="status" value="cancelled">
@@ -801,7 +801,7 @@
                         btnToggle.classList.add('btn-secondary');
                     }
                 }).catch(err => {
-                    alert('Tidak dapat mengakses kamera: ' + (err.message || 'Izin kamera ditolak.'));
+                    window.notify ? window.notify('error', 'Tidak dapat mengakses kamera: ' + (err.message || 'Izin kamera ditolak.')) : alert('Tidak dapat mengakses kamera: ' + (err.message || 'Izin kamera ditolak.'));
                     stopCameraScanner();
                 });
             }
@@ -839,7 +839,7 @@
                 if (!input) return;
                 const val = input.value.trim();
                 if (!val) {
-                    alert('Silakan masukkan nama pemesan, nomor telepon, atau kode booking.');
+                    window.notify ? window.notify('warning', 'Silakan masukkan nama pemesan, nomor telepon, atau kode booking.') : alert('Silakan masukkan nama pemesan, nomor telepon, atau kode booking.');
                     input.focus();
                     return;
                 }
@@ -873,7 +873,7 @@
                     if (notice) notice.classList.add('hidden');
 
                     if (!ok || !body.success) {
-                        alert(body.message || 'Tiket tidak ditemukan atau status tiket tidak valid.');
+                        window.notify ? window.notify('error', body.message || 'Tiket tidak ditemukan atau status tiket tidak valid.') : alert(body.message || 'Tiket tidak ditemukan atau status tiket tidak valid.');
                         return;
                     }
 
@@ -884,7 +884,7 @@
                     }
 
                     if (body.status === 'already_checked') {
-                        alert(body.message || 'Pemain dengan tiket ini sudah diverifikasi dan saat ini sedang bermain di lapangan.');
+                        window.notify ? window.notify('info', body.message || 'Pemain dengan tiket ini sudah diverifikasi dan saat ini sedang bermain di lapangan.') : alert(body.message || 'Pemain dengan tiket ini sudah diverifikasi dan saat ini sedang bermain di lapangan.');
                         return;
                     }
 
@@ -894,7 +894,7 @@
                 })
                 .catch(() => {
                     if (notice) notice.classList.add('hidden');
-                    alert('Terjadi kendala jaringan saat memverifikasi tiket.');
+                    window.notify ? window.notify('error', 'Terjadi kendala jaringan saat memverifikasi tiket.') : alert('Terjadi kendala jaringan saat memverifikasi tiket.');
                 });
             }
 
@@ -1004,12 +1004,12 @@
                 })
                 .then(res => res.json())
                 .then(data => {
-                    alert('✓ Verifikasi Berhasil! Pemain resmi masuk lapangan dan status menjadi Sedang Bermain.');
+                    window.notify ? window.notify('success', 'Pemain resmi masuk lapangan dan status menjadi Sedang Bermain.', 'Verifikasi Berhasil!') : alert('✓ Verifikasi Berhasil! Pemain resmi masuk lapangan dan status menjadi Sedang Bermain.');
                     closeVerificationModal();
                     applyBookingFilter();
                 })
                 .catch(() => {
-                    alert('Gagal melakukan verifikasi tiket. Silakan coba kembali.');
+                    window.notify ? window.notify('error', 'Gagal melakukan verifikasi tiket. Silakan coba kembali.') : alert('Gagal melakukan verifikasi tiket. Silakan coba kembali.');
                     if (btnVerify) {
                         btnVerify.disabled = false;
                         btnVerify.innerHTML = `<span>Verifikasi</span>`;

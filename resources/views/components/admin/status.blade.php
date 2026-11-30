@@ -18,6 +18,8 @@
         'active' => ['Aktif', '#d4edda', '#15803d', '#a3d9b1'],
         'inactive' => ['Nonaktif', '#e2e8f0', '#475569', '#cbd5e1'],
         'maintenance' => ['Perawatan', '#fff3cd', '#997404', '#ffe08a'],
+        'unread' => ['Belum Dibaca', '#ffe5cc', '#c45e00', '#ffca99'],
+        'read' => ['Sudah Dibaca', '#e2e8f0', '#475569', '#cbd5e1'],
     ];
     [$label, $bg, $text, $border] = $map[$value] ?? [ucfirst((string) $value), '#e9ecef', '#495057', '#ced4da'];
 @endphp

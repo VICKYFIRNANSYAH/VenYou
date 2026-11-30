@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Hubungi Kami - '.config('app.name', 'VenYou'))
+@section('hide_alerts', true)
 
 @section('content')
     <div class="mx-auto max-w-6xl space-y-10 py-4 sm:py-8">
@@ -14,17 +15,6 @@
             </p>
         </div>
 
-        {{-- Flash Success Alert --}}
-        @if (session('success'))
-            <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-4 sm:p-5 flex items-start gap-3.5 text-emerald-700 dark:text-emerald-400">
-                <x-icon name="check-circle" class="h-5 w-5 shrink-0 mt-0.5" />
-                <div class="space-y-0.5 text-xs sm:text-sm">
-                    <p class="font-bold">Pesan Terkirim!</p>
-                    <p>{{ session('success') }}</p>
-                </div>
-            </div>
-        @endif
-
         {{-- Main Grid: Contact Form & Info Cards --}}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {{-- Kolom Kiri: Formulir Kontak --}}
@@ -35,6 +25,17 @@
                         Isi formulir di bawah ini dan tim kami akan merespons melalui email atau WhatsApp.
                     </p>
                 </div>
+
+                {{-- Notifikasi Sukses di Dalam Form --}}
+                @if (session('success'))
+                    <div class="rounded-xl bg-success/10 border border-success/30 p-4 flex items-start gap-3 animate-fade-in" role="alert">
+                        <x-icon name="check-circle" class="h-5 w-5 shrink-0 text-success mt-0.5" />
+                        <div class="space-y-0.5 text-xs sm:text-sm">
+                            <p class="font-bold text-ink">Pesan Anda Berhasil Terkirim!</p>
+                            <p class="text-muted leading-relaxed">{{ session('success') }}</p>
+                        </div>
+                    </div>
+                @endif
 
                 <form action="{{ route('contact.send') }}" method="POST" class="space-y-4">
                     @csrf
@@ -138,17 +139,21 @@
 
             {{-- Kolom Kanan: Saluran Bantuan Langsung & Info Operasional --}}
             <div class="lg:col-span-5 space-y-4 reveal-on-scroll">
-                {{-- Card WhatsApp Tercepat --}}
+                {{-- Kartu WhatsApp Customer Care --}}
                 <div class="card p-6 border-brand/30 bg-surface space-y-4 relative overflow-hidden">
                     <div class="space-y-1">
                         <h3 class="font-display text-base font-bold text-ink">WhatsApp Customer Care</h3>
                         <p class="text-xs text-muted leading-relaxed">
                             Butuh bantuan mendesak di venue atau konfirmasi instan? Hubungi tim support kami via WhatsApp resmi.
                         </p>
+                        <p class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 pt-1 flex items-center gap-1.5 font-mono">
+                            <x-icon name="phone" class="h-3.5 w-3.5" />
+                            <span>{{ config('venyou.whatsapp_display', '+62 859-3657-7552') }}</span>
+                        </p>
                     </div>
 
                     <div class="pt-1">
-                        <a href="https://wa.me/"
+                        <a href="{{ config('venyou.whatsapp_url', 'https://wa.me/6285936577552') }}"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="btn w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl py-2.5 text-xs font-bold flex items-center justify-center gap-2 shadow-xs transition-colors">
@@ -214,4 +219,9 @@
             </div>
         </div>
     </div>
+
+    {{-- Modal Konfirmasi Pengiriman --}}
+    @if (session('success'))
+        <x-notice-modal type="success" title="Pesan Berhasil Terkirim!" :message="session('success')" />
+    @endif
 @endsection

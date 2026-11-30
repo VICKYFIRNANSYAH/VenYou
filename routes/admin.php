@@ -54,10 +54,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::redirect('/pembayaran', '/admin/accounting/pembayaran', 301);
 
     // Kotak Pesan (Inbox formulir kontak)
-    Route::get('/pesan-masuk', [MessageController::class, 'index'])->name('messages.index');
-    Route::get('/pesan-masuk/{message}', [MessageController::class, 'show'])->name('messages.show');
-    Route::patch('/pesan-masuk/{message}/toggle-read', [MessageController::class, 'toggleRead'])->name('messages.toggle-read');
-    Route::delete('/pesan-masuk/{message}', [MessageController::class, 'destroy'])->name('messages.destroy');
+    Route::get('/pesan-masuk', [MessageController::class, 'index'])->name('messages.index')->middleware('admin:message-list');
+    Route::post('/pesan-masuk/bulk-action', [MessageController::class, 'bulkAction'])->name('messages.bulk')->middleware(['admin:message-list', 'throttle:30,1']);
+    Route::get('/pesan-masuk/{message}', [MessageController::class, 'show'])->name('messages.show')->middleware('admin:message-list');
+    Route::patch('/pesan-masuk/{message}/toggle-read', [MessageController::class, 'toggleRead'])->name('messages.toggle-read')->middleware('admin:message-list');
+    Route::delete('/pesan-masuk/{message}', [MessageController::class, 'destroy'])->name('messages.destroy')->middleware('admin:message-delete');
 
     // Keuangan
     Route::prefix('accounting')->group(function () {

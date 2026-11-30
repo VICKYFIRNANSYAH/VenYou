@@ -18,22 +18,28 @@ class MessageController extends Controller
     public function index(Request $request): View
     {
         $isDemo = (bool) config('venyou.demo_data') && ContactMessage::count() === 0;
+        $tab = $request->query('tab', 'all');
 
         if ($isDemo) {
-            $messages = collect($this->demoMessages());
-            $totalCount = $messages->count();
-            $unreadCount = $messages->where('is_read', false)->count();
-            $bookingCount = $messages->where('topic', 'booking')->count();
-            $partnershipCount = $messages->where('topic', 'partnership')->count();
+            $allDemo = collect($this->demoMessages());
+            $totalCount = $allDemo->count();
+            $unreadCount = $allDemo->where('is_read', false)->count();
+            $readCount = $allDemo->where('is_read', true)->count();
+
+            if ($tab === 'unread') {
+                $messages = $allDemo->where('is_read', false);
+            } elseif ($tab === 'read') {
+                $messages = $allDemo->where('is_read', true);
+            } else {
+                $messages = $allDemo;
+            }
         } else {
             $query = ContactMessage::query()->latest();
 
-            if ($request->filled('status')) {
-                if ($request->status === 'unread') {
-                    $query->where('is_read', false);
-                } elseif ($request->status === 'read') {
-                    $query->where('is_read', true);
-                }
+            if ($tab === 'unread' || $request->status === 'unread') {
+                $query->where('is_read', false);
+            } elseif ($tab === 'read' || $request->status === 'read') {
+                $query->where('is_read', true);
             }
 
             if ($request->filled('topic')) {
@@ -41,19 +47,23 @@ class MessageController extends Controller
             }
 
             $messages = $query->paginate(15)->withQueryString();
-            $totalCount = ContactMessage::count();
-            $unreadCount = ContactMessage::where('is_read', false)->count();
-            $bookingCount = ContactMessage::where('topic', 'booking')->count();
-            $partnershipCount = ContactMessage::where('topic', 'partnership')->count();
+
+            $counts = ContactMessage::query()
+                ->selectRaw('count(*) as total, sum(case when is_read = 0 then 1 else 0 end) as unread, sum(case when is_read = 1 then 1 else 0 end) as read_count')
+                ->first();
+
+            $totalCount = (int) ($counts->total ?? 0);
+            $unreadCount = (int) ($counts->unread ?? 0);
+            $readCount = (int) ($counts->read_count ?? 0);
         }
 
         return view('admin.messages.index', [
             'messages' => $messages,
             'isDemo' => $isDemo,
+            'currentTab' => $tab,
             'totalCount' => $totalCount,
             'unreadCount' => $unreadCount,
-            'bookingCount' => $bookingCount,
-            'partnershipCount' => $partnershipCount,
+            'readCount' => $readCount,
         ]);
     }
 
@@ -109,10 +119,72 @@ class MessageController extends Controller
             action: 'menghapus pesan kontak',
             target: "Pesan dari {$name}",
             tone: 'danger',
-            icon: 'x'
+            icon: 'trash'
         );
 
         return back()->with('success', "Pesan dari {$name} telah berhasil dihapus.");
+    }
+
+    /**
+     * Aksi massal untuk pesan kontak (tandai dibaca, tandai belum dibaca, hapus).
+     */
+    public function bulkAction(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array'],
+            'ids.*' => ['integer'],
+            'action' => ['required', 'string', 'in:mark_read,mark_unread,delete'],
+        ]);
+
+        $needed = $validated['action'] === 'delete' ? 'message-delete' : 'message-list';
+        abort_unless($request->user()->hasPermission($needed), 403, "Anda tidak memiliki izin [{$needed}].");
+
+        $messages = ContactMessage::whereIn('id', $validated['ids'])->get();
+        $count = $messages->count();
+
+        if ($count === 0) {
+            return back()->with('error', 'Tidak ada pesan valid yang dapat diproses.');
+        }
+
+        switch ($validated['action']) {
+            case 'mark_read':
+                ContactMessage::whereIn('id', $validated['ids'])->update(['is_read' => true]);
+
+                ActivityLog::log(
+                    action: 'menandai dibaca pesan massal',
+                    target: "{$count} pesan kontak",
+                    tone: 'info',
+                    icon: 'check'
+                );
+
+                return back()->with('success', "{$count} pesan berhasil ditandai sebagai sudah dibaca.");
+
+            case 'mark_unread':
+                ContactMessage::whereIn('id', $validated['ids'])->update(['is_read' => false]);
+
+                ActivityLog::log(
+                    action: 'menandai belum dibaca pesan massal',
+                    target: "{$count} pesan kontak",
+                    tone: 'info',
+                    icon: 'eye-off'
+                );
+
+                return back()->with('success', "{$count} pesan berhasil ditandai sebagai belum dibaca.");
+
+            case 'delete':
+                ContactMessage::whereIn('id', $validated['ids'])->delete();
+
+                ActivityLog::log(
+                    action: 'menghapus pesan massal',
+                    target: "{$count} pesan kontak",
+                    tone: 'danger',
+                    icon: 'trash'
+                );
+
+                return back()->with('success', "{$count} pesan berhasil dihapus.");
+        }
+
+        return back();
     }
 
     /**

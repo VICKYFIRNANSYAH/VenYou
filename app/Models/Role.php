@@ -63,6 +63,10 @@ class Role extends Model
                 'customer-list' => 'Lihat data pelanggan',
                 'customer-export' => 'Ekspor data pelanggan',
             ],
+            'Menu kotak pesan' => [
+                'message-list' => 'Lihat daftar & detail pesan masuk',
+                'message-delete' => 'Hapus pesan masuk',
+            ],
             'Menu accounting' => [
                 'accounting-list' => 'Lihat ringkasan accounting',
                 'payment-verify' => 'Verifikasi pembayaran',

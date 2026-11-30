@@ -44,20 +44,6 @@
         </div>
     </div>
 
-    {{-- Flash messages --}}
-    @if (session('success'))
-        <div class="mb-6 rounded-xl bg-success/10 border border-success/30 p-4 text-success text-sm flex items-center gap-2">
-            <x-icon name="check-circle" class="h-5 w-5 shrink-0" />
-            <span>{{ session('success') }}</span>
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="mb-6 rounded-xl bg-danger/10 border border-danger/30 p-4 text-danger text-sm flex items-center gap-2">
-            <x-icon name="alert-circle" class="h-5 w-5 shrink-0" />
-            <span>{{ session('error') }}</span>
-        </div>
-    @endif
-
     {{-- Navigasi Tab Profil & Riwayat Booking --}}
     <div class="border-b border-line mb-8 flex gap-2 overflow-x-auto whitespace-nowrap">
         <a href="{{ route('profile.edit', ['tab' => 'profil']) }}"
@@ -390,7 +376,7 @@
         if (!file) return;
 
         if (file.size > 2 * 1024 * 1024) {
-            alert('Ukuran file foto maksimal adalah 2MB.');
+            window.notify ? window.notify('error', 'Ukuran file foto maksimal adalah 2MB.') : alert('Ukuran file foto maksimal adalah 2MB.');
             event.target.value = '';
             return;
         }

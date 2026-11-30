@@ -15,18 +15,6 @@
         </a>
     </div>
 
-    {{-- Flash messages --}}
-    @if (session('success'))
-        <div class="mb-6 rounded-lg bg-green-500/10 border border-green-500/30 p-4 text-green-400 text-sm">
-            {{ session('success') }}
-        </div>
-    @endif
-    @if (session('error'))
-        <div class="mb-6 rounded-lg bg-red-500/10 border border-red-500/30 p-4 text-red-400 text-sm">
-            {{ session('error') }}
-        </div>
-    @endif
-
     {{-- Filter & Search --}}
     <div class="card p-4 mb-6">
         <form method="GET" class="flex flex-wrap gap-4">

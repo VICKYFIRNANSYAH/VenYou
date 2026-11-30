@@ -41,4 +41,16 @@ return [
 
     // Batas pesanan menunggu pembayaran per nomor WhatsApp / email (mencegah penimbunan slot).
     'max_pending_per_customer' => (int) env('MAX_PENDING_PER_CUSTOMER', 3),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Kontak WhatsApp Resmi VenYou
+    |--------------------------------------------------------------------------
+    |
+    | Nomor WhatsApp customer care dan konsultasi kemitraan venue resmi.
+    |
+    */
+    'whatsapp_number' => env('VENYOU_WHATSAPP_NUMBER', '6285936577552'),
+    'whatsapp_display' => env('VENYOU_WHATSAPP_DISPLAY', '+62 859-3657-7552'),
+    'whatsapp_url' => env('VENYOU_WHATSAPP_URL', 'https://wa.me/6285936577552'),
 ];

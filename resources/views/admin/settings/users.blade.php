@@ -25,7 +25,7 @@
             <button type="submit" name="action" value="deactivate" class="btn btn-secondary !py-1 !px-2.5 text-xs text-warning hover:bg-warning/10">
                 <x-icon name="alert" class="h-3.5 w-3.5" />Nonaktifkan
             </button>
-            <button type="submit" name="action" value="delete" onclick="return confirm('Apakah Anda yakin ingin menghapus pengguna yang dipilih? Tindakan ini tidak dapat dibatalkan.')" class="btn btn-secondary !py-1 !px-2.5 text-xs text-danger hover:bg-danger/10">
+            <button type="submit" name="action" value="delete" data-confirm="Apakah Anda yakin ingin menghapus pengguna yang dipilih? Tindakan ini tidak dapat dibatalkan." data-confirm-title="Hapus Pengguna Terpilih" class="btn btn-secondary !py-1 !px-2.5 text-xs text-danger hover:bg-danger/10">
                 <x-icon name="trash" class="h-3.5 w-3.5" />Hapus
             </button>
         </form>
@@ -131,7 +131,7 @@
                                                 <x-icon name="edit" class="h-4 w-4" />
                                             </button>
                                             @if (auth()->id() !== $u['id'])
-                                                <form method="POST" action="{{ route('admin.settings.users.destroy', $u['id']) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus pengguna {{ $u['name'] }}? Tindakan ini tidak dapat dibatalkan.');">
+                                                <form method="POST" action="{{ route('admin.settings.users.destroy', $u['id']) }}" class="inline-block" data-confirm="Apakah Anda yakin ingin menghapus pengguna {{ $u['name'] }}? Tindakan ini tidak dapat dibatalkan." data-confirm-title="Hapus Pengguna">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-ghost btn-icon !h-8 !w-8 text-muted hover:text-danger" title="Hapus pengguna" aria-label="Hapus">

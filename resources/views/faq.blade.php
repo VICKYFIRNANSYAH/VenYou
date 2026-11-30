@@ -300,7 +300,7 @@
                         </span>
                     </summary>
                     <p class="mt-3 text-xs sm:text-sm text-muted leading-relaxed">
-                        Sangat mudah! Anda dapat menghubungi tim kemitraan kami melalui <a href="https://wa.me/" target="_blank" class="font-semibold text-brand hover:underline">WhatsApp Kemitraan</a> atau mengirimkan pesan melalui halaman <a href="{{ route('contact.index') }}" class="font-semibold text-brand hover:underline">Kontak</a>. Tim kami akan membantu mendaftarkan venue, foto lapangan, dan jam operasional Anda tanpa biaya pendaftaran awal.
+                        Sangat mudah! Anda dapat menghubungi tim kemitraan kami melalui <a href="{{ config('venyou.whatsapp_url', 'https://wa.me/6285936577552') }}" target="_blank" class="font-semibold text-brand hover:underline">WhatsApp Kemitraan ({{ config('venyou.whatsapp_display', '+62 859-3657-7552') }})</a> atau mengirimkan pesan melalui halaman <a href="{{ route('contact.index') }}" class="font-semibold text-brand hover:underline">Kontak</a>. Tim kami akan membantu mendaftarkan venue, foto lapangan, dan jam operasional Anda tanpa biaya pendaftaran awal.
                     </p>
                 </details>
 
@@ -331,7 +331,7 @@
             <a href="{{ route('contact.index') }}" class="btn btn-secondary text-xs sm:text-sm">
                 Hubungi via Form Kontak
             </a>
-            <a href="https://wa.me/" target="_blank" class="btn btn-primary text-xs sm:text-sm">
+            <a href="{{ config('venyou.whatsapp_url', 'https://wa.me/6285936577552') }}" target="_blank" class="btn btn-primary text-xs sm:text-sm">
                 Chat WhatsApp Customer Care &rarr;
             </a>
         </div>
