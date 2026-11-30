@@ -152,7 +152,7 @@
 
                 const file = input.files[0];
                 if (file.size > 2 * 1024 * 1024) {
-                    alert('Ukuran file foto maksimal adalah 2MB.');
+                    window.notify ? window.notify('error', 'Ukuran file foto maksimal adalah 2MB.') : alert('Ukuran file foto maksimal adalah 2MB.');
                     input.value = '';
                     return;
                 }

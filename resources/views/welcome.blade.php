@@ -2,10 +2,14 @@
 
 @section('title', 'VenYou - Temukan & Booking Lapangan Terbaik')
 
-{{-- Hero full-bleed: Backdrop imersif model Pomaii dengan smooth crossfade & soft organic framing --}}
+@push('preload')
+    <link rel="preload" as="image" href="{{ asset('images/hero-soccer-sunny.webp') }}" type="image/webp" fetchpriority="high">
+@endpush
+
+{{-- Hero Section --}}
 @section('hero')
     <section class="relative overflow-hidden pt-[5.5rem] lg:pt-[6.5rem] pb-12 lg:pb-16" id="hero-slider-container">
-        {{-- 1. Background Slider Images with Smooth Crossfade --}}
+        {{-- Background Image Slider --}}
         <div class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
             @php
                 $slides = [
@@ -44,21 +48,17 @@
                 </div>
             @endforeach
 
-            {{-- Overlay Gradasi Organik: Memastikan teks di kiri kontras tinggi, foto tetap bersinar megah --}}
-            {{-- Lapisan 1: Gradasi horizontal lembut (Desktop: pekat di kiri, transparan di kanan) --}}
+            {{-- Gradient Overlays --}}
             <div class="absolute inset-0 bg-linear-to-r from-canvas via-canvas/92 to-transparent sm:to-transparent lg:via-canvas/85 lg:to-transparent"></div>
-
-            {{-- Lapisan Transisi Bawah: Memudar halus ke warna background kanvas di bawahnya (tanpa potongan garis kaku) --}}
             <div class="absolute inset-x-0 bottom-0 h-64 sm:h-80 lg:h-96 pointer-events-none z-10"
                  style="background: linear-gradient(to top, rgb(var(--c-canvas)) 0%, rgb(var(--c-canvas)) 22%, rgb(var(--c-canvas) / 0.9) 48%, rgb(var(--c-canvas) / 0.4) 75%, transparent 100%);"></div>
             <div class="absolute inset-0 bg-linear-to-b from-canvas/60 via-transparent to-transparent sm:hidden pointer-events-none"></div>
 
-            {{-- Lapisan 3: Organic decorative wave blur di sudut layar (gaya Pomaii) --}}
             <div class="absolute right-0 bottom-0 h-72 w-72 rounded-full bg-brand/10 blur-3xl pointer-events-none"></div>
             <div class="absolute left-0 top-20 h-60 w-60 rounded-full bg-brand/5 blur-2xl pointer-events-none"></div>
         </div>
 
-        {{-- 2. Konten Utama Hero: Headline & CTA Bersih dan Elegan --}}
+        {{-- Konten Utama Hero --}}
         <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="pt-6 pb-10 lg:pt-10 lg:pb-14 max-w-2xl space-y-6">
                 <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-black leading-[1.08] text-ink tracking-tight">
@@ -90,9 +90,8 @@
             </div>
         </div>
 
-        {{-- Kolom pencarian melayang --}}
-        <div class="relative z-20 mx-auto mt-0 max-w-7xl px-4 sm:px-6 lg:px-8">
         {{-- Floating Search Bar --}}
+        <div class="relative z-20 mx-auto mt-0 max-w-7xl px-4 sm:px-6 lg:px-8">
         <form action="{{ Route::has('venues.index') ? route('venues.index') : '#' }}" method="GET"
               class="relative mx-auto -mt-6 lg:mt-6 max-w-5xl rounded-2xl lg:rounded-full bg-surface p-3 sm:px-6 sm:py-3.5 shadow-float border border-line">
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
@@ -104,8 +103,8 @@
                         </svg>
                     </span>
                     <div class="min-w-0 flex-1">
-                        <label class="block text-[11px] font-semibold text-muted">Lokasi / Nama Venue</label>
-                        <input type="text" name="q" placeholder="Cari venue atau kota..."
+                        <label for="hero-q" class="block text-[11px] font-semibold text-muted">Lokasi / Nama Venue</label>
+                        <input type="text" id="hero-q" name="q" placeholder="Cari venue atau kota..." aria-label="Lokasi atau nama venue"
                                class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink placeholder:text-muted/70 focus:outline-none focus:ring-0">
                     </div>
                 </div>
@@ -117,8 +116,8 @@
                         </svg>
                     </span>
                     <div class="min-w-0 flex-1">
-                        <label class="block text-[11px] font-semibold text-muted">Tanggal Main</label>
-                        <input type="date" name="date" value="{{ now()->toDateString() }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(max(1, (int) config('venyou.booking_window_days', 7)) - 1)->toDateString() }}"
+                        <label for="hero-date" class="block text-[11px] font-semibold text-muted">Tanggal Main</label>
+                        <input type="date" id="hero-date" name="date" aria-label="Pilih tanggal main" value="{{ now()->toDateString() }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(max(1, (int) config('venyou.booking_window_days', 7)) - 1)->toDateString() }}"
                                class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
                     </div>
                 </div>
@@ -130,8 +129,8 @@
                         </svg>
                     </span>
                     <div class="min-w-0 flex-1">
-                        <label class="block text-[11px] font-semibold text-muted">Cabang Olahraga</label>
-                        <select name="sport"
+                        <label for="hero-sport" class="block text-[11px] font-semibold text-muted">Cabang Olahraga</label>
+                        <select id="hero-sport" name="sport" aria-label="Pilih cabang olahraga"
                                 class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
                             <option value="">Semua Olahraga</option>
                             <option value="futsal">Futsal</option>
@@ -172,7 +171,7 @@
         </div>
     </section>
 
-    {{-- Script Timer Crossfade Otomatis Hero (Tanpa Tombol/Pill Berantakan) --}}
+    {{-- Skrip Otomasi Hero Slider --}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const slides = document.querySelectorAll('.hero-slide');
@@ -224,9 +223,9 @@
 @endsection
 
 @section('content')
-    {{-- Lower Showcase: Promo + Stats & Venue Populer --}}
+    {{-- Katalog & Ringkasan Metrik --}}
     <section id="katalog" class="mt-8 grid gap-6 lg:grid-cols-12">
-        {{-- Kiri: Promo Card + Stats --}}
+        {{-- Kartu Promo & Statistik --}}
         <div class="lg:col-span-4 flex flex-col gap-5 reveal-on-scroll">
             <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#1D63ED] via-[#1552CC] to-[#0E43B3] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
                 <picture class="absolute inset-y-0 right-0 h-full w-1/2 opacity-35 mix-blend-luminosity">
@@ -273,7 +272,7 @@
             </div>
         </div>
 
-        {{-- Kanan: Venue Populer --}}
+        {{-- Rekomendasi Venue Unggulan --}}
         <div class="lg:col-span-8">
             <div class="flex items-center justify-between mb-4 reveal-on-scroll">
                 <div>
@@ -298,7 +297,7 @@
                             'sport' => 'futsal',
                             'rating' => 4.9,
                             'price_start' => 120000,
-                            'image_url' => asset('images/venue-futsal.jpg'),
+                            'image_url' => asset('images/venue-futsal.webp'),
                             'slug' => 'arena-futsal-pro-surabaya',
                         ],
                         (object) [
@@ -307,7 +306,7 @@
                             'sport' => 'badminton',
                             'rating' => 4.9,
                             'price_start' => 70000,
-                            'image_url' => asset('images/venue-badminton.jpg'),
+                            'image_url' => asset('images/venue-badminton.webp'),
                             'slug' => 'smash-badminton-center-surabaya',
                         ],
                         (object) [
@@ -316,7 +315,7 @@
                             'sport' => 'basket',
                             'rating' => 4.9,
                             'price_start' => 150000,
-                            'image_url' => asset('images/venue-basket.jpg'),
+                            'image_url' => asset('images/venue-basket.webp'),
                             'slug' => 'hoops-basketball-arena-surabaya',
                         ],
                     ]);
@@ -328,7 +327,7 @@
                         $targetUrl = Route::has('venues.show') && !empty($venue->slug)
                             ? route('venues.show', $venue->slug)
                             : (Route::has('venues.index') ? route('venues.index') : '#');
-                        $venueImage = $venue->image_url ?? asset($venue->image ?? 'images/venue-futsal.jpg');
+                        $venueImage = $venue->image_url ?? asset($venue->image ?? 'images/venue-futsal.webp');
                         $sportName = $venue->sport_label ?? ucfirst($venue->sport ?? 'Olahraga');
                         $priceLabel = isset($venue->price_start) ? Format::rupiahCompact($venue->price_start) : 'Rp 100rb';
                     @endphp
@@ -363,7 +362,7 @@
         </div>
     </section>
 
-    {{-- Section: Cara Booking Praktis (Tanpa Teori Berbelit) --}}
+    {{-- Langkah Pemesanan --}}
     <section id="cara-booking" class="mt-20 pt-6">
         <div class="text-center max-w-2xl mx-auto space-y-2 reveal-on-scroll">
             <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-ink tracking-tight">
@@ -431,7 +430,7 @@
             </a>
         </div>
     </section>
-    {{-- Section: Mitra Venue (Tone Profesional & Solutif) --}}
+    {{-- Registrasi Kemitraan Venue --}}
     <section id="gabung-mitra" class="mt-20 reveal-on-scroll reveal-scale">
         <div class="rounded-3xl bg-brand-950 border border-white/10 p-8 sm:p-12 text-white shadow-float relative overflow-hidden">
             <div class="relative z-10 w-full space-y-4">
@@ -442,7 +441,7 @@
                     Tinggalkan pencatatan manual di buku tulis yang rawan dobel booking. Hubungkan venue Anda ke sistem reservasi otomatis VenYou dan jangkau ribuan pemain aktif di kotamu.
                 </p>
                 <div class="pt-3 flex flex-wrap items-center gap-4">
-                    <a href="https://wa.me/" target="_blank"
+                    <a href="{{ config('venyou.whatsapp_url', 'https://wa.me/6285936577552') }}" target="_blank"
                        class="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-xs sm:text-sm font-bold text-white shadow-soft hover:bg-brand-hover transition-colors">
                         <span>Konsultasi Kemitraan via WhatsApp</span>
                         <span>&rarr;</span>

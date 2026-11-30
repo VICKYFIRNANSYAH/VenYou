@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\ContactMessage;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -124,5 +125,72 @@ class MessageTest extends TestCase
         $customer = User::factory()->create(['role' => User::ROLE_CUSTOMER]);
         $responseCustomer = $this->actingAs($customer)->get(route('admin.messages.index'));
         $responseCustomer->assertForbidden();
+    }
+
+    public function test_staf_tanpa_izin_message_list_tidak_bisa_mengakses_pesan(): void
+    {
+        Role::create(['name' => 'Operator', 'slug' => 'operator', 'permissions' => ['booking-checkin'], 'is_system' => false]);
+        $staff = User::factory()->create(['role' => 'operator', 'status' => 'active']);
+
+        $response = $this->actingAs($staff)->get(route('admin.messages.index'));
+        $response->assertForbidden();
+    }
+
+    public function test_staf_dengan_izin_message_list_bisa_mengakses_dan_melihat_detail(): void
+    {
+        Role::create(['name' => 'Helpdesk', 'slug' => 'helpdesk', 'permissions' => ['message-list'], 'is_system' => false]);
+        $staff = User::factory()->create(['role' => 'helpdesk', 'status' => 'active']);
+
+        $message = ContactMessage::create([
+            'name' => 'Rina Wijaya',
+            'email' => 'rina@example.com',
+            'topic' => 'booking',
+            'message' => 'Pertanyaan jadwal lapangan badminton.',
+        ]);
+
+        $responseIndex = $this->actingAs($staff)->get(route('admin.messages.index'));
+        $responseIndex->assertOk()->assertSee('Rina Wijaya');
+
+        $responseShow = $this->actingAs($staff)->get(route('admin.messages.show', $message));
+        $responseShow->assertOk()->assertJson(['name' => 'Rina Wijaya']);
+
+        // Staf helpdesk tanpa izin message-delete dilarang menghapus
+        $responseDelete = $this->actingAs($staff)->delete(route('admin.messages.destroy', $message));
+        $responseDelete->assertForbidden();
+        $this->assertDatabaseHas('contact_messages', ['id' => $message->id]);
+    }
+
+    public function test_admin_dapat_melakukan_bulk_action_pada_pesan(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+
+        $m1 = ContactMessage::create(['name' => 'User 1', 'email' => 'u1@example.com', 'topic' => 'general', 'message' => 'Pesan 1', 'is_read' => false]);
+        $m2 = ContactMessage::create(['name' => 'User 2', 'email' => 'u2@example.com', 'topic' => 'booking', 'message' => 'Pesan 2', 'is_read' => false]);
+
+        // Bulk tandai dibaca
+        $this->actingAs($admin)->post(route('admin.messages.bulk'), [
+            'ids' => [$m1->id, $m2->id],
+            'action' => 'mark_read',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->assertTrue($m1->fresh()->is_read);
+        $this->assertTrue($m2->fresh()->is_read);
+
+        // Bulk tandai belum dibaca
+        $this->actingAs($admin)->post(route('admin.messages.bulk'), [
+            'ids' => [$m1->id],
+            'action' => 'mark_unread',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->assertFalse($m1->fresh()->is_read);
+
+        // Bulk hapus
+        $this->actingAs($admin)->post(route('admin.messages.bulk'), [
+            'ids' => [$m1->id, $m2->id],
+            'action' => 'delete',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('contact_messages', ['id' => $m1->id]);
+        $this->assertDatabaseMissing('contact_messages', ['id' => $m2->id]);
     }
 }

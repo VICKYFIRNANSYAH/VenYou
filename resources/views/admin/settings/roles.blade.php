@@ -93,7 +93,7 @@
                                         <x-icon name="edit" class="h-4 w-4" />
                                     </button>
                                     @if (!$role->is_system && !in_array($role->slug, ['admin', 'customer']))
-                                        <form method="POST" action="{{ route('admin.settings.roles.destroy', $role->id) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus peran {{ $role->name }}?');">
+                                        <form method="POST" action="{{ route('admin.settings.roles.destroy', $role->id) }}" class="inline-block" data-confirm="Apakah Anda yakin ingin menghapus peran {{ $role->name }}?" data-confirm-title="Hapus Peran">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-ghost btn-icon !h-8 !w-8 text-muted hover:text-danger" title="Hapus peran" aria-label="Hapus">

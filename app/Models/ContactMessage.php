@@ -16,6 +16,13 @@ class ContactMessage extends Model
         'general' => 'Pertanyaan Umum',
     ];
 
+    public const SHORT_TOPICS = [
+        'booking' => 'Pemesanan',
+        'payment' => 'Pembayaran',
+        'partnership' => 'Kemitraan',
+        'general' => 'Umum',
+    ];
+
     protected $fillable = [
         'name',
         'email',
@@ -36,7 +43,12 @@ class ContactMessage extends Model
 
     public function getTopicLabelAttribute(): string
     {
-        return self::TOPICS[$this->topic] ?? ucfirst($this->topic);
+        return self::TOPICS[$this->topic] ?? ucfirst((string) $this->topic);
+    }
+
+    public function getShortTopicLabelAttribute(): string
+    {
+        return self::SHORT_TOPICS[$this->topic] ?? ucfirst((string) $this->topic);
     }
 
     public function getWhatsappUrlAttribute(): ?string
@@ -48,6 +60,12 @@ class ContactMessage extends Model
         $cleaned = preg_replace('/[^\d]/', '', (string) $this->phone);
         if (str_starts_with($cleaned, '0')) {
             $cleaned = '62'.substr($cleaned, 1);
+        } elseif (str_starts_with($cleaned, '8')) {
+            $cleaned = '62'.$cleaned;
+        }
+
+        if (strlen($cleaned) < 9) {
+            return null;
         }
 
         $text = rawurlencode("Halo {$this->name}, kami dari tim Customer Care VenYou ingin menindaklanjuti pesan Anda terkait [{$this->topic_label}].");

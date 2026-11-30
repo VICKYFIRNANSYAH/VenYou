@@ -6,9 +6,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="description" content="@yield('meta_description', 'VenYou - Platform reservasi lapangan olahraga instan dan terpercaya. Temukan lapangan futsal, badminton, basket, dan mini soccer terbaik dengan harga transparan.')">
 <meta name="theme-color" content="#1D63ED">
 <link rel="icon" type="image/png" href="{{ asset('images/venyou-mark.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('images/venyou-mark.png') }}">
+
+@stack('preload')
 
 {{-- Terapkan tema & status sidebar sebelum render pertama (mencegah layar berkedip) --}}
 <script>

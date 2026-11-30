@@ -7,48 +7,7 @@
         <link rel="icon" type="image/png" href="{{ asset('images/venyou-mark.png') }}">
     </head>
     <body class="min-h-screen bg-canvas font-sans text-ink antialiased lg:h-screen lg:overflow-hidden">
-        {{-- Floating Toast Pop-up Notification --}}
-        @if (session('success') || session('status') || session('error') || session('warning'))
-            <div id="toast-notification"
-                 class="fixed right-4 top-4 z-50 flex w-full max-w-sm animate-fade-down items-start gap-3 rounded-xl border border-line bg-surface/95 p-4 shadow-float backdrop-blur-md"
-                 role="alert"
-                 aria-live="polite">
-                <div class="mt-0.5 shrink-0">
-                    @if (session('success') || session('status'))
-                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-success/15 text-success">
-                            <x-icon name="check-circle" class="h-4 w-4" />
-                        </span>
-                    @else
-                        <span class="flex h-6 w-6 items-center justify-center rounded-full bg-danger/15 text-danger">
-                            <x-icon name="alert" class="h-4 w-4" />
-                        </span>
-                    @endif
-                </div>
-
-                <div class="flex-1 text-xs font-medium leading-snug text-ink sm:text-sm">
-                    {{ session('success') ?? session('status') ?? session('error') ?? session('warning') }}
-                </div>
-
-                <button type="button"
-                        onclick="document.getElementById('toast-notification')?.remove()"
-                        class="cursor-pointer text-muted transition-colors hover:text-ink shrink-0 p-0.5"
-                        aria-label="Tutup notifikasi">
-                    <x-icon name="x" class="h-4 w-4" />
-                </button>
-            </div>
-
-            <script>
-                setTimeout(function () {
-                    var toast = document.getElementById('toast-notification');
-                    if (toast) {
-                        toast.style.transition = 'all 0.35s ease-out';
-                        toast.style.opacity = '0';
-                        toast.style.transform = 'translateY(-10px)';
-                        setTimeout(function () { toast.remove(); }, 350);
-                    }
-                }, 4000);
-            </script>
-        @endif
+        @include('partials.alerts')
 
         <div class="flex min-h-screen lg:h-screen">
             {{-- Panel kiri: sengaja hanya logo dan slogan --}}

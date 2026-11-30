@@ -166,7 +166,7 @@
             <button type="submit" name="action" value="deactivate" class="btn btn-secondary !py-1 !px-2.5 text-xs text-warning hover:bg-warning/10">
                 <x-icon name="alert" class="h-3.5 w-3.5" />Nonaktifkan
             </button>
-            <button type="submit" name="action" value="delete" onclick="return confirm('Apakah Anda yakin ingin menghapus venue yang dipilih?')" class="btn btn-secondary !py-1 !px-2.5 text-xs text-danger hover:bg-danger/10">
+            <button type="submit" name="action" value="delete" data-confirm="Apakah Anda yakin ingin menghapus venue yang dipilih?" data-confirm-title="Hapus Venue Terpilih" class="btn btn-secondary !py-1 !px-2.5 text-xs text-danger hover:bg-danger/10">
                 <x-icon name="trash" class="h-3.5 w-3.5" />Hapus
             </button>
         </form>
@@ -302,7 +302,7 @@
                                             </button>
 
                                             {{-- Tombol Hapus --}}
-                                            <form method="POST" action="{{ route('admin.venues.destroy', $v['id']) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus venue {{ $v['name'] }} beserta seluruh lapangannya?');">
+                                            <form method="POST" action="{{ route('admin.venues.destroy', $v['id']) }}" class="inline-block" data-confirm="Apakah Anda yakin ingin menghapus venue {{ $v['name'] }} beserta seluruh lapangannya?" data-confirm-title="Hapus Venue">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-ghost btn-icon !h-8 !w-8 text-muted hover:text-danger" title="Hapus venue" aria-label="Hapus">
@@ -775,7 +775,7 @@
                                                 </form>
 
                                                 {{-- Hapus Lapangan --}}
-                                                <form method="POST" action="{{ route('admin.courts.destroy', $court->id) }}" onsubmit="return confirm('Hapus {{ $court->name }}?')">
+                                                <form method="POST" action="{{ route('admin.courts.destroy', $court->id) }}" data-confirm="Apakah Anda yakin ingin menghapus lapangan {{ $court->name }}?" data-confirm-title="Hapus Lapangan">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-ghost btn-icon !h-8 !w-8 text-muted hover:text-danger" title="Hapus lapangan">
@@ -1194,7 +1194,7 @@
 
                 const maxSizeBytes = 5 * 1024 * 1024; // 5 MB
                 if (file.size > maxSizeBytes) {
-                    alert('Ukuran file foto maksimal adalah 5MB.');
+                    window.notify ? window.notify('error', 'Ukuran file foto maksimal adalah 5MB.') : alert('Ukuran file foto maksimal adalah 5MB.');
                     input.value = '';
                     const infoElem = infoId ? document.getElementById(infoId) : null;
                     if (infoElem) {
@@ -1542,7 +1542,7 @@
             function getCurrentLocation(contextId) {
                 const feedbackElem = document.getElementById('gmaps-feedback-' + contextId);
                 if (!navigator.geolocation) {
-                    alert('Fitur Geolocation tidak didukung oleh browser Anda.');
+                    window.notify ? window.notify('warning', 'Fitur Geolocation tidak didukung oleh browser Anda.') : alert('Fitur Geolocation tidak didukung oleh browser Anda.');
                     return;
                 }
 

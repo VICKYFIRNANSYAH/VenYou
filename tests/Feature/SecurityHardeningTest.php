@@ -116,7 +116,7 @@ class SecurityHardeningTest extends TestCase
         $booking->update(['status' => Booking::STATUS_CONFIRMED]);
 
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'status' => 'active']);
-        $csv = $this->actingAs($admin)->get('/admin/accounting/laporan/export-csv')->streamedContent();
+        $csv = $this->actingAs($admin)->get('/admin/accounting/laporan/export-csv?periode=all')->streamedContent();
 
         $this->assertStringContainsString("'=HYPERLINK", $csv);
         $this->assertStringNotContainsString(',=HYPERLINK', $csv);
