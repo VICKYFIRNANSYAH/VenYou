@@ -99,24 +99,25 @@
                                 {{ \App\Support\Format::rupiah($booking->total_amount) }}
                             </td>
                             <td class="py-4">
+                                @php $bookingShowUrl = URL::signedRoute('booking.show', ['booking' => $booking->code]); @endphp
                                 <div class="flex items-center justify-end gap-2">
                                     @if ($booking->status === 'pending')
-                                        <a href="{{ route('booking.show', $booking->code) }}"
+                                        <a href="{{ $bookingShowUrl }}"
                                            class="btn btn-primary btn-sm">
                                             <x-icon name="credit-card" class="h-3.5 w-3.5" /> Bayar
                                         </a>
                                     @elseif ($booking->status === 'confirmed')
-                                        <a href="{{ route('booking.show', $booking->code) }}"
+                                        <a href="{{ $bookingShowUrl }}"
                                            class="btn btn-secondary btn-sm">
                                             <x-icon name="qrcode" class="h-3.5 w-3.5" /> QR Check-in
                                         </a>
                                     @elseif (in_array($booking->status, ['completed', 'cancelled', 'no_show']))
-                                        <a href="{{ route('booking.show', $booking->code) }}"
+                                        <a href="{{ $bookingShowUrl }}"
                                            class="btn btn-ghost btn-sm">
                                             <x-icon name="eye" class="h-3.5 w-3.5" /> Detail
                                         </a>
                                     @else
-                                        <a href="{{ route('booking.show', $booking->code) }}"
+                                        <a href="{{ $bookingShowUrl }}"
                                            class="btn btn-ghost btn-sm">
                                             <x-icon name="eye" class="h-3.5 w-3.5" /> Detail
                                         </a>
