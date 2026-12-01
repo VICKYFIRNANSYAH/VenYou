@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\VenueCatalogController;
@@ -55,12 +56,20 @@ Route::redirect('/syarat-dan-ketentuan', '/syarat-ketentuan', 301);
 // FAQ
 Route::view('/faq', 'faq')->name('faq.index');
 
-// Profil pengguna & riwayat booking (terpadu dalam 1 menu)
+// Profil pengguna, riwayat booking, & asisten chatbot (terpadu khusus user login)
 Route::middleware('auth')->group(function () {
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/pesanan', fn () => redirect()->route('profile.edit', ['tab' => 'pesanan']))->name('bookings.index');
     Route::get('/dashboard', fn () => redirect()->route('profile.edit'))->name('dashboard');
+
+    Route::prefix('chatbot')->name('chatbot.')->group(function () {
+        Route::get('/history', [ChatbotController::class, 'history'])->name('history');
+        Route::post('/message', [ChatbotController::class, 'send'])->middleware('throttle:30,1')->name('send');
+        Route::post('/nearest', [ChatbotController::class, 'nearest'])->middleware('throttle:30,1')->name('nearest');
+        Route::post('/book', [ChatbotController::class, 'book'])->middleware('throttle:10,1')->name('book');
+        Route::delete('/history', [ChatbotController::class, 'reset'])->name('reset');
+    });
 });
 
 // Pemesanan (pemesan tamu tidak perlu login; halaman status memakai signed URL)
