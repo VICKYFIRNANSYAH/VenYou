@@ -80,7 +80,7 @@ class BookingController extends Controller
     /** Halaman status pesanan (tautan bertanda tangan). */
     public function show(Booking $booking): View
     {
-        $booking->load('court.venue');
+        $booking->load('court.venue', 'latestPayment');
 
         return view('booking.show', [
             'booking' => $booking,

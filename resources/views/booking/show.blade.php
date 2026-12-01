@@ -229,7 +229,8 @@
         });
     }
 
-    // Rekonsiliasi pasif: periksa status ke gateway saat halaman pertama kali dibuka
+    @if ($booking->latestPayment)
+    // Rekonsiliasi pasif: hanya periksa ke gateway bila transaksi pembayaran sudah pernah dibuat
     fetch(@json(URL::signedRoute('payment.status', ['booking' => $booking->code])), {
         headers: { 'Accept': 'application/json' }
     }).then(res => res.json()).then(data => {
@@ -237,6 +238,7 @@
             window.location.reload();
         }
     }).catch(() => {});
+    @endif
 })();
 </script>
 @endif
