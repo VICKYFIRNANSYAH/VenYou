@@ -327,29 +327,15 @@ class VenueController extends Controller
             ], 422);
         }
 
-        // 1. Koordinat mentah "-7.2575, 112.7521"
-        if (preg_match('/^(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)$/', $input, $m)) {
+        if ($coords = $this->extractCoordinates($input)) {
             return response()->json([
                 'success' => true,
-                'lat' => (float) $m[1],
-                'lng' => (float) $m[2],
+                'lat' => $coords['lat'],
+                'lng' => $coords['lng'],
             ]);
         }
 
-        // 2. Pattern koordinat langsung dalam URL (@lat,lng atau q=lat,lng atau query=lat,lng atau !3dlat!4dlng)
-        if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $input, $m) ||
-            preg_match('/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/', $input, $m) ||
-            preg_match('/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/', $input, $m) ||
-            preg_match('/\/\/(-?\d+\.\d+),(-?\d+\.\d+)/', $input, $m) ||
-            preg_match('/(-?\d{1,2}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/', $input, $m)) {
-            return response()->json([
-                'success' => true,
-                'lat' => (float) $m[1],
-                'lng' => (float) $m[2],
-            ]);
-        }
-
-        // 3. Resolusi Shortlink Google Maps (maps.app.goo.gl)
+        // Resolusi shortlink Google Maps (maps.app.goo.gl)
         if (filter_var($input, FILTER_VALIDATE_URL)) {
             try {
                 $response = Http::withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
@@ -359,19 +345,16 @@ class VenueController extends Controller
 
                 $targetUrl = $response->header('Location') ?: $input;
 
-                if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $targetUrl, $m) ||
-                    preg_match('/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/', $targetUrl, $m) ||
-                    preg_match('/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/', $targetUrl, $m) ||
-                    preg_match('/(-?\d{1,2}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/', $targetUrl, $m)) {
+                if ($coords = $this->extractCoordinates($targetUrl)) {
                     return response()->json([
                         'success' => true,
-                        'lat' => (float) $m[1],
-                        'lng' => (float) $m[2],
+                        'lat' => $coords['lat'],
+                        'lng' => $coords['lng'],
                         'resolved_url' => $targetUrl,
                     ]);
                 }
             } catch (\Throwable) {
-                // Silently fallback jika network request timeout
+                // Abaikan bila jaringan ke shortlink timeout
             }
         }
 
@@ -379,5 +362,30 @@ class VenueController extends Controller
             'success' => false,
             'message' => 'Koordinat tidak ditemukan pada link tersebut. Pastikan link Google Maps valid atau salin angka koordinat langsung.',
         ], 404);
+    }
+
+    /**
+     * Ekstrak koordinat dengan memprioritaskan pin lokasi (!3d!4d, q/query/ll) sebelum pusat kamera (@lat,lng).
+     *
+     * @return array{lat: float, lng: float}|null
+     */
+    private function extractCoordinates(string $text): ?array
+    {
+        $patterns = [
+            '/^(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)$/',
+            '/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/',
+            '/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/',
+            '/@(-?\d+\.\d+),(-?\d+\.\d+)/',
+            '/\/\/(-?\d+\.\d+),(-?\d+\.\d+)/',
+            '/(-?\d{1,2}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/',
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $text, $m)) {
+                return ['lat' => (float) $m[1], 'lng' => (float) $m[2]];
+            }
+        }
+
+        return null;
     }
 }
