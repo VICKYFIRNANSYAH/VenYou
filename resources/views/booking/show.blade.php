@@ -138,7 +138,7 @@
                 </dl>
 
                 <p class="border-t border-line bg-canvas px-5 py-3 text-[11px] leading-relaxed text-muted">
-                    Simpan halaman ini. Kamu juga bisa membukanya lagi lewat <a href="{{ route('booking.lookup') }}" class="font-semibold text-brand hover:underline">Cek Pesanan</a> dengan kode booking dan nomor WhatsApp.
+                    Simpan tautan halaman ini untuk membukanya kembali. Jika memesan saat sudah masuk akun, pesanan juga tersimpan di riwayat pesanan pada menu Profil.
                 </p>
             </aside>
         </div>
