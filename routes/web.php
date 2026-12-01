@@ -77,8 +77,6 @@ Route::get('/booking/checkout', [BookingController::class, 'checkout'])->name('b
 Route::post('/booking', [BookingController::class, 'store'])->middleware('throttle:10,1')->name('booking.store');
 Route::get('/booking/{booking:code}', [BookingController::class, 'show'])->middleware('signed')->name('booking.show');
 Route::post('/booking/{booking:code}/cancel', [BookingController::class, 'cancel'])->middleware('signed')->name('booking.cancel');
-Route::get('/cek-pesanan', [BookingController::class, 'lookup'])->name('booking.lookup');
-Route::post('/cek-pesanan', [BookingController::class, 'find'])->middleware('throttle:10,1')->name('booking.find');
 
 // Pembayaran via Payment Gateway (route bertanda tangan, dipanggil dari halaman status booking)
 Route::post('/payment/{booking:code}/create', [PaymentController::class, 'create'])

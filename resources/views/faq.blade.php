@@ -200,7 +200,7 @@
                         </span>
                     </summary>
                     <p class="mt-3 text-xs sm:text-sm text-muted leading-relaxed">
-                        Anda dapat membuka menu <a href="{{ route('booking.lookup') }}" class="font-semibold text-brand hover:underline">Cek Pesanan</a> di bagian navigasi, lalu masukkan Kode Booking dan nomor telepon yang Anda gunakan saat pemesanan. Halaman status pemesanan Anda akan langsung ditampilkan.
+                        Setelah pesanan dibuat, Anda akan diarahkan ke halaman status pemesanan. Simpan tautan halaman tersebut untuk membukanya kembali. Agar riwayat pesanan tersimpan otomatis, disarankan untuk masuk atau mendaftar akun sebelum memesan; seluruh pesanan dapat dilihat pada menu Profil.
                     </p>
                 </details>
 

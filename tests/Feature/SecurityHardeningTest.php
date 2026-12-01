@@ -137,18 +137,6 @@ class SecurityHardeningTest extends TestCase
         $this->assertNull($booking->fresh()->user_id);
     }
 
-    public function test_guest_booking_is_linked_after_proving_code_and_phone_while_logged_in(): void
-    {
-        $this->seed(VenueSeeder::class);
-        $court = Venue::first()->courts->first();
-        $booking = app(BookingService::class)->createBooking($court, now()->addDay(), 10, 1, ['name' => 'Pemilik', 'phone' => '081234500000', 'email' => 'pemilik@example.test']);
-        $user = User::factory()->create();
-
-        $this->actingAs($user)->post(route('booking.find'), ['code' => $booking->code, 'phone' => '081234500000'])->assertRedirect();
-
-        $this->assertSame($user->id, $booking->fresh()->user_id);
-    }
-
     public function test_staff_with_only_user_list_cannot_modify_users(): void
     {
         $staff = $this->staff(['user-list']);

@@ -84,7 +84,6 @@
                     <div class="space-y-2 border-t border-line pt-4 text-xs text-muted">
                         <p class="flex items-start gap-2"><x-icon name="shield" class="mt-0.5 h-4 w-4 shrink-0 text-brand" /> Slot ditahan {{ config('venyou.booking_hold_minutes', 30) }} menit setelah pesanan dibuat.</p>
                         <p class="flex items-start gap-2"><x-icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-brand" /> Jadwal diperbarui langsung, tidak ada booking ganda.</p>
-                        <p class="flex items-start gap-2"><x-icon name="receipt" class="mt-0.5 h-4 w-4 shrink-0 text-brand" /> Sudah pesan? <a href="{{ route('booking.lookup') }}" class="font-semibold text-brand hover:underline">Cek pesanan</a></p>
                     </div>
                 </div>
             </aside>

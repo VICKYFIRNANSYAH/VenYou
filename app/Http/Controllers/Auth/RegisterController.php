@@ -29,7 +29,7 @@ class RegisterController extends Controller
         Auth::login($user);
 
         // Pesanan tamu TIDAK otomatis ditautkan lewat email: email belum diverifikasi, jadi siapa pun bisa
-        // mendaftar dengan email orang lain. Pesanan tamu ditautkan lewat Cek Pesanan (kode booking + nomor WhatsApp).
+        // mendaftar dengan email orang lain.
 
         return redirect('/')->with('success', 'Registrasi berhasil! Selamat datang di VenYou.');
     }
