@@ -115,30 +115,13 @@ class VinsiaPayService
      *
      *  - X-Vinsia-Pay-Signature-V2 = HMAC-SHA256("{timestamp}.{body mentah}", Client Secret)
      *  - X-Vinsia-Pay-Timestamp   : tolak bila lebih tua dari 5 menit (mencegah kiriman yang disadap diputar ulang)
-     *  - X-Vinsia-Pay-Signature   : HMAC-SHA256(body mentah, Client Secret); hanya dipakai bila V2 tidak ada (merchant lama)
      *
-     * Kuncinya adalah Client Secret, BUKAN Server Key, dan tidak ada `signature_key` ala Midtrans di badan permintaan.
+     * Hanya V2 yang diterima. Tanda tangan lama (X-Vinsia-Pay-Signature, tanpa timestamp) dan `signature_key`
+     * ala Midtrans bersifat statis sehingga satu kiriman yang disadap bisa diputar ulang selamanya.
+     * Kuncinya adalah Client Secret, BUKAN Server Key.
      */
     public function verifyWebhook(Request $request): bool
     {
-        $body = $request->getContent();
-        $payload = $request->all();
-
-        // 1. Dukung verifikasi standar Midtrans signature_key (SHA512) jika disediakan di payload
-        $orderId = (string) ($payload['order_id'] ?? '');
-        $statusCode = (string) ($payload['status_code'] ?? '');
-        $grossAmount = (string) ($payload['gross_amount'] ?? '');
-        $serverKey = (string) config('vinsiapay.server_key');
-        $signatureKey = (string) ($payload['signature_key'] ?? '');
-
-        if ($signatureKey !== '' && $serverKey !== '' && $orderId !== '' && $statusCode !== '') {
-            $expected = hash('sha512', $orderId.$statusCode.$grossAmount.$serverKey);
-            if (hash_equals($expected, $signatureKey)) {
-                return true;
-            }
-        }
-
-        // 2. Verifikasi HMAC-SHA256 via Client Secret (Header X-Vinsia-Pay-Signature / V2)
         $secret = (string) config('vinsiapay.client_secret');
 
         if ($secret === '') {
@@ -150,16 +133,10 @@ class VinsiaPayService
         $v2 = (string) $request->header('X-Vinsia-Pay-Signature-V2', '');
         $timestamp = (string) $request->header('X-Vinsia-Pay-Timestamp', '');
 
-        if ($v2 !== '') {
-            if (! ctype_digit($timestamp) || abs(time() - (int) $timestamp) > self::WEBHOOK_TOLERANCE_SECONDS) {
-                return false;
-            }
-
-            return hash_equals(hash_hmac('sha256', $timestamp.'.'.$body, $secret), $v2);
+        if ($v2 === '' || ! ctype_digit($timestamp) || abs(time() - (int) $timestamp) > self::WEBHOOK_TOLERANCE_SECONDS) {
+            return false;
         }
 
-        $legacy = (string) $request->header('X-Vinsia-Pay-Signature', '');
-
-        return $legacy !== '' && hash_equals(hash_hmac('sha256', $body, $secret), $legacy);
+        return hash_equals(hash_hmac('sha256', $timestamp.'.'.$request->getContent(), $secret), $v2);
     }
 }
