@@ -56,7 +56,8 @@ class SecurityHardeningTest extends TestCase
         $this->get('/login')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
-            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(self), payment=()');
     }
 
     private function staff(array $permissions): User
