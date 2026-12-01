@@ -22,6 +22,8 @@ class ChatbotService
 
     private const CONTEXT_WINDOW_LIMIT = 16;
 
+    private const VISIBLE_HISTORY_LIMIT = 60;
+
     public function __construct(
         private readonly AiClientService $ai,
         private readonly McpToolRegistry $tools,
@@ -29,7 +31,7 @@ class ChatbotService
     ) {}
 
     /**
-     * Ambil pesan aktif yang ditampilkan di widget chat pengguna.
+     * Ambil pesan aktif terbaru (urut lama ke baru) yang ditampilkan di widget chat pengguna.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -38,9 +40,11 @@ class ChatbotService
         return ChatbotMessage::query()
             ->where('user_id', $user->id)
             ->visible()
-            ->orderBy('id')
-            ->limit(60)
+            ->latest('id')
+            ->limit(self::VISIBLE_HISTORY_LIMIT)
             ->get()
+            ->reverse()
+            ->values()
             ->map(fn (ChatbotMessage $m) => $this->serializeMessage($m))
             ->all();
     }
@@ -346,6 +350,7 @@ PROMPT;
             'content' => (string) $message->content,
             'metadata' => $message->metadata ?? [],
             'created_at' => $message->created_at?->format('H:i'),
+            'created_date' => $message->created_at?->format('Y-m-d'),
         ];
     }
 }
