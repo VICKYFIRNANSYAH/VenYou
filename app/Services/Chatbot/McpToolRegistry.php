@@ -198,7 +198,11 @@ class McpToolRegistry
      */
     private function searchVenues(array $args): array
     {
-        $date = $this->sanitizeDate($args['date'] ?? null);
+        $date = $this->resolveDate($args['date'] ?? null);
+        if (! $date) {
+            return $this->invalidDate();
+        }
+
         $duration = max(1, min(4, (int) ($args['duration'] ?? 1)));
         $startHour = isset($args['start_hour']) ? max(0, min(23, (int) $args['start_hour'])) : 18;
 
@@ -360,7 +364,11 @@ class McpToolRegistry
             ];
         }
 
-        $date = $this->sanitizeDate($args['date'] ?? null);
+        $date = $this->resolveDate($args['date'] ?? null);
+        if (! $date) {
+            return $this->invalidDate();
+        }
+
         $duration = max(1, min(4, (int) ($args['duration'] ?? 1)));
         $grid = $this->bookings->slotGrid($venue, $date, $duration);
 
@@ -415,17 +423,14 @@ class McpToolRegistry
             ];
         }
 
-        $date = $this->sanitizeDate($args['date'] ?? null);
+        // Tanggal wajib eksplisit: draf pesanan tidak boleh diam-diam jatuh ke hari ini.
+        $date = blank($args['date'] ?? null) ? null : $this->resolveDate($args['date']);
+        if (! $date) {
+            return $this->invalidDate();
+        }
+
         $duration = max(1, min(4, (int) ($args['duration'] ?? 1)));
         $startHour = max(0, min(23, (int) ($args['start_hour'] ?? 0)));
-
-        $maxDays = max(1, (int) config('venyou.booking_window_days', 7));
-        if ($date->isAfter(now()->addDays($maxDays - 1)->endOfDay())) {
-            return [
-                'result' => ['error' => "Pemesanan hanya tersedia maksimal {$maxDays} hari ke depan."],
-                'ui' => [],
-            ];
-        }
 
         $occupied = $this->bookings->occupiedHours($venue->courts->pluck('id')->all(), $date);
         $requestedCourtId = isset($args['court_id']) ? (int) $args['court_id'] : null;
@@ -580,25 +585,47 @@ class McpToolRegistry
             ->first();
     }
 
-    private function sanitizeDate(?string $input): CarbonImmutable
+    /**
+     * Tanggal kosong berarti hari ini. Format salah, tanggal lewat, atau di luar jendela pemesanan
+     * menghasilkan null agar AI memberi tahu pengguna, bukan diam-diam mengganti tanggalnya.
+     */
+    private function resolveDate(mixed $input): ?CarbonImmutable
     {
-        $maxDays = max(1, (int) config('venyou.booking_window_days', 7));
-
-        if (! $input || ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $input)) {
+        if (blank($input)) {
             return CarbonImmutable::today();
         }
 
-        try {
-            $parsed = CarbonImmutable::createFromFormat('Y-m-d', $input)->startOfDay();
-        } catch (\Throwable) {
-            return CarbonImmutable::today();
+        if (! is_string($input) || ! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $input, $m) || ! checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return null;
         }
 
-        if ($parsed->isBefore(CarbonImmutable::today()) || $parsed->isAfter(CarbonImmutable::today()->addDays($maxDays - 1))) {
-            return CarbonImmutable::today();
+        $parsed = CarbonImmutable::create((int) $m[1], (int) $m[2], (int) $m[3]);
+
+        if ($parsed->isBefore(CarbonImmutable::today()) || $parsed->isAfter($this->lastBookableDate())) {
+            return null;
         }
 
         return $parsed;
+    }
+
+    private function lastBookableDate(): CarbonImmutable
+    {
+        return CarbonImmutable::today()->addDays(max(1, (int) config('venyou.booking_window_days', 7)) - 1);
+    }
+
+    /**
+     * @return array{result: array<string, mixed>, ui: array<string, mixed>}
+     */
+    private function invalidDate(): array
+    {
+        return [
+            'result' => ['error' => sprintf(
+                'Tanggal tidak valid. Pemesanan hanya tersedia dari %s sampai %s (format YYYY-MM-DD). Beri tahu pengguna dan minta tanggal lain.',
+                CarbonImmutable::today()->toDateString(),
+                $this->lastBookableDate()->toDateString(),
+            )],
+            'ui' => [],
+        ];
     }
 
     private function haversineKm(float $lat1, float $lon1, float $lat2, float $lon2): float

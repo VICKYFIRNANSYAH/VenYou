@@ -417,4 +417,47 @@ class ChatbotTest extends TestCase
             ->assertOk()
             ->assertJsonPath('assistant_message.content', 'Halo! Siap bantu cari venue.');
     }
+
+    public function test_history_returns_the_newest_messages_with_their_date(): void
+    {
+        $user = User::factory()->create();
+
+        for ($i = 1; $i <= 70; $i++) {
+            ChatbotMessage::create(['user_id' => $user->id, 'role' => 'user', 'content' => "pesan {$i}"]);
+        }
+
+        $this->actingAs($user)->getJson(route('chatbot.history'))
+            ->assertOk()
+            ->assertJsonCount(60, 'messages')
+            ->assertJsonPath('messages.0.content', 'pesan 11')
+            ->assertJsonPath('messages.59.content', 'pesan 70')
+            ->assertJsonPath('messages.59.created_date', now()->toDateString());
+    }
+
+    public function test_tools_reject_invalid_or_out_of_window_dates_instead_of_using_today(): void
+    {
+        $user = User::factory()->create();
+        $registry = app(McpToolRegistry::class);
+        $slug = 'arena-futsal-pro-surabaya';
+        $badDates = [now()->addDays(30)->toDateString(), now()->subDay()->toDateString(), '2026-02-31', 'besok'];
+
+        foreach ($badDates as $date) {
+            foreach ([
+                'search_venues' => ['date' => $date],
+                'get_venue_availability' => ['venue_slug' => $slug, 'date' => $date],
+                'prepare_booking' => ['venue_slug' => $slug, 'date' => $date, 'start_hour' => 19, 'duration' => 1],
+            ] as $tool => $arguments) {
+                $execution = $registry->execute($tool, $arguments, $user);
+
+                $this->assertStringContainsString('Tanggal tidak valid', $execution['result']['error'] ?? '', "{$tool} {$date}");
+                $this->assertSame([], $execution['ui']);
+            }
+        }
+
+        $missing = $registry->execute('prepare_booking', ['venue_slug' => $slug, 'start_hour' => 19, 'duration' => 1], $user);
+        $this->assertStringContainsString('Tanggal tidak valid', $missing['result']['error'] ?? '');
+
+        $today = $registry->execute('get_venue_availability', ['venue_slug' => $slug], $user);
+        $this->assertSame(now()->toDateString(), $today['result']['date']);
+    }
 }

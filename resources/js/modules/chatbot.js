@@ -26,6 +26,25 @@ function renderFormattedText(container, text) {
     });
 }
 
+const dateKey = (date) => {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+};
+
+// Label pemisah tanggal ala aplikasi chat: Hari ini, Kemarin, nama hari (< 7 hari), lalu tanggal lengkap.
+const dateLabel = (key) => {
+    const [year, month, day] = key.split('-').map(Number);
+    const date = new Date(year, month - 1, day);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const diffDays = Math.round((today - date) / 86400000);
+
+    if (diffDays === 0) return 'Hari ini';
+    if (diffDays === 1) return 'Kemarin';
+    if (diffDays > 1 && diffDays < 7) return date.toLocaleDateString('id-ID', { weekday: 'long' });
+    return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
 function initChatbot() {
     const root = document.getElementById('venyou-chatbot');
     if (!root) return;
@@ -314,7 +333,26 @@ function initChatbot() {
         return card;
     };
 
+    // Sisipkan pemisah bila tanggal pesan berbeda dari pemisah terakhir.
+    const appendDateSeparator = (key) => {
+        const separators = messagesBox.querySelectorAll('[data-chat-date]');
+        // Perbarui label lama agar tetap benar bila halaman dibiarkan terbuka melewati tengah malam.
+        separators.forEach((node) => {
+            node.firstElementChild.textContent = dateLabel(node.dataset.chatDate);
+        });
+
+        if (separators[separators.length - 1]?.dataset.chatDate === key) return;
+
+        const row = el('div', 'flex justify-center');
+        row.dataset.chatDate = key;
+        row.appendChild(el('span', 'rounded-lg border border-line bg-surface px-3 py-1 text-[10px] font-semibold text-muted shadow-xs', dateLabel(key)));
+        messagesBox.appendChild(row);
+    };
+
     const appendMessage = (msg) => {
+        // Pesan lokal (sapaan, pesan baru, galat) belum punya tanggal dari server.
+        appendDateSeparator(msg.created_date || dateKey(new Date()));
+
         const isUser = msg.role === 'user';
         const row = el('div', `flex flex-col ${isUser ? 'items-end' : 'items-start'}`);
         const bubble = el(
