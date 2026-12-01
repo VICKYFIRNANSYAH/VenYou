@@ -48,7 +48,7 @@
                         <input id="customer_phone" name="customer_phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20"
                                value="{{ old('customer_phone') }}" placeholder="081234567890"
                                class="input @error('customer_phone') !border-danger @enderror">
-                        @error('customer_phone') <p class="mt-1.5 text-xs text-danger">{{ $message }}</p> @else <p class="hint">Dipakai untuk konfirmasi &amp; cek pesanan.</p> @enderror
+                        @error('customer_phone') <p class="mt-1.5 text-xs text-danger">{{ $message }}</p> @else <p class="hint">Dipakai untuk konfirmasi pesanan.</p> @enderror
                     </div>
                     <div>
                         <label for="customer_email" class="label">Email</label>
