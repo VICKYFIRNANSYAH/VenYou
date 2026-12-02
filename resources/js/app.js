@@ -16,3 +16,4 @@ import './modules/countdown'; // hitung mundur batas bayar
 import './modules/timetable'; // tabel jadwal & pemilihan rentang jam
 import './modules/gallery'; // galeri foto venue
 import './modules/notify'; // toast & dialog konfirmasi global
+import './modules/chatbot'; // asisten floating chatbot (pengguna login)

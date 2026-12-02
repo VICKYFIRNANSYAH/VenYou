@@ -66,6 +66,11 @@ class User extends Authenticatable
         return $this->hasMany(Booking::class);
     }
 
+    public function chatbotMessages(): HasMany
+    {
+        return $this->hasMany(ChatbotMessage::class);
+    }
+
     public function isActive(): bool
     {
         return ($this->status ?? self::STATUS_ACTIVE) === self::STATUS_ACTIVE;

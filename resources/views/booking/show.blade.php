@@ -138,7 +138,7 @@
                 </dl>
 
                 <p class="border-t border-line bg-canvas px-5 py-3 text-[11px] leading-relaxed text-muted">
-                    Simpan halaman ini. Kamu juga bisa membukanya lagi lewat <a href="{{ route('booking.lookup') }}" class="font-semibold text-brand hover:underline">Cek Pesanan</a> dengan kode booking dan nomor WhatsApp.
+                    Simpan tautan halaman ini untuk membukanya kembali. Jika memesan saat sudah masuk akun, pesanan juga tersimpan di riwayat pesanan pada menu Profil.
                 </p>
             </aside>
         </div>
@@ -229,7 +229,8 @@
         });
     }
 
-    // Rekonsiliasi pasif: periksa status ke gateway saat halaman pertama kali dibuka
+    @if ($booking->latestPayment)
+    // Rekonsiliasi pasif: hanya periksa ke gateway bila transaksi pembayaran sudah pernah dibuat
     fetch(@json(URL::signedRoute('payment.status', ['booking' => $booking->code])), {
         headers: { 'Accept': 'application/json' }
     }).then(res => res.json()).then(data => {
@@ -237,6 +238,7 @@
             window.location.reload();
         }
     }).catch(() => {});
+    @endif
 })();
 </script>
 @endif

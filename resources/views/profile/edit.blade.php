@@ -177,9 +177,10 @@
                             </thead>
                             <tbody class="divide-y divide-line">
                                 @foreach ($bookings as $b)
+                                    @php $bookingShowUrl = URL::signedRoute('booking.show', ['booking' => $b->code]); @endphp
                                     <tr class="hover:bg-canvas/60 transition-colors">
                                         <td class="px-5 py-3.5 font-mono font-semibold text-ink" data-sort-value="{{ $b->created_at?->timestamp ?? 0 }}">
-                                            <a href="{{ route('booking.show', $b->code) }}" class="hover:text-brand transition-colors">
+                                            <a href="{{ $bookingShowUrl }}" class="hover:text-brand transition-colors">
                                                 {{ $b->code }}
                                             </a>
                                             <span class="block text-[11px] font-sans font-normal text-muted">
@@ -201,7 +202,7 @@
                                             {{ Format::rupiah($b->total_amount) }}
                                         </td>
                                         <td class="px-5 py-3.5 text-right">
-                                            <a href="{{ route('booking.show', $b->code) }}"
+                                            <a href="{{ $bookingShowUrl }}"
                                                class="btn btn-secondary !py-1 !px-2.5 !text-xs inline-flex items-center gap-1">
                                                 <x-icon name="ticket" class="h-3.5 w-3.5" />
                                                 <span>E-Tiket</span>

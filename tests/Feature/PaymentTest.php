@@ -221,7 +221,7 @@ class PaymentTest extends TestCase
         $this->assertSame('pending', $this->booking->fresh()->status);
     }
 
-    public function test_webhook_accepts_the_legacy_body_only_signature_when_v2_is_absent(): void
+    public function test_webhook_with_only_the_legacy_body_signature_is_rejected_because_it_can_be_replayed(): void
     {
         $this->pendingPayment();
         $body = json_encode($this->webhookPayload());
@@ -229,9 +229,33 @@ class PaymentTest extends TestCase
         $this->call('POST', '/payment/webhook', [], [], [], $this->transformHeadersToServerVars([
             'X-Vinsia-Pay-Signature' => hash_hmac('sha256', $body, 'SB-CLIENT-SECRET'),
             'Content-Type' => 'application/json',
-        ]), $body)->assertOk();
+        ]), $body)->assertForbidden();
 
-        $this->assertSame('confirmed', $this->booking->fresh()->status);
+        $this->assertSame('pending', $this->booking->fresh()->status);
+    }
+
+    public function test_webhook_with_only_a_static_midtrans_style_signature_key_is_rejected(): void
+    {
+        $this->pendingPayment();
+        $payload = $this->webhookPayload();
+        $payload['signature_key'] = hash('sha512', 'VY-ORDER-1'.'200'.'240000.00'.'SB-SERVER-KEY');
+
+        $this->postJson('/payment/webhook', $payload)->assertForbidden();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
+    }
+
+    public function test_webhook_with_v2_signature_but_missing_timestamp_is_rejected(): void
+    {
+        $this->pendingPayment();
+        $body = json_encode($this->webhookPayload());
+
+        $this->call('POST', '/payment/webhook', [], [], [], $this->transformHeadersToServerVars([
+            'X-Vinsia-Pay-Signature-V2' => hash_hmac('sha256', '.'.$body, 'SB-CLIENT-SECRET'),
+            'Content-Type' => 'application/json',
+        ]), $body)->assertForbidden();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
     }
 
     public function test_webhook_without_signature_headers_or_without_client_secret_is_rejected(): void

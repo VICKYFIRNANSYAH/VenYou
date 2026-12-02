@@ -188,20 +188,6 @@ class BookingFlowTest extends TestCase
         $this->assertSame('pending', $booking->fresh()->status);
     }
 
-    public function test_lookup_finds_booking_by_code_and_phone(): void
-    {
-        $this->post(route('booking.store'), $this->payload());
-        $booking = Booking::firstOrFail();
-
-        $this->get(route('booking.lookup'))->assertOk()->assertSee('Cek pesanan');
-
-        $this->post(route('booking.find'), ['code' => strtolower($booking->code), 'phone' => '0812 3456 7890'])
-            ->assertRedirect(URL::signedRoute('booking.show', ['booking' => $booking->code]));
-
-        $this->post(route('booking.find'), ['code' => $booking->code, 'phone' => '089999999999'])
-            ->assertSessionHasErrors('code');
-    }
-
     public function test_logged_in_user_gets_the_booking_linked_to_their_account(): void
     {
         $user = User::factory()->create();
