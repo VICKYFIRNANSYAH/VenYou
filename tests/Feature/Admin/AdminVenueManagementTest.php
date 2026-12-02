@@ -434,6 +434,17 @@ class AdminVenueManagementTest extends TestCase
             'lat' => -7.31,
             'lng' => 112.74,
         ]);
+
+        // 4. Google Maps Place URL yang memuat pusat kamera (@) sekaligus pin tempat (!3d!4d) harus memprioritaskan pin asli (!3d!4d)
+        $resPlacePin = $this->actingAs($this->admin)->postJson(route('admin.venues.resolve-location'), [
+            'url' => 'https://www.google.com/maps/place/Arena+Futsal/@-7.2500000,112.7500000,15z/data=!3m1!4b1!4m6!3m5!1s0x0:0x0!8m2!3d-7.2912450!4d112.7115800',
+        ]);
+        $resPlacePin->assertOk();
+        $resPlacePin->assertJson([
+            'success' => true,
+            'lat' => -7.291245,
+            'lng' => 112.71158,
+        ]);
     }
 
     public function test_resolve_location_validates_empty_and_invalid_input(): void

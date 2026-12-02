@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'ai' => [
+        'provider' => env('AI_PROVIDER', 'auto'),
+        'api_key' => env('AI_API_KEY', env('API_AI')),
+        'base_url' => rtrim((string) env('AI_BASE_URL', 'https://api.openai.com/v1'), '/'),
+        'model' => trim((string) env('AI_MODEL', '')),
+        'timeout' => (int) env('AI_TIMEOUT', 45),
+        'retention_days' => max(1, (int) env('CHATBOT_RETENTION_DAYS', 30)),
+    ],
+
 ];

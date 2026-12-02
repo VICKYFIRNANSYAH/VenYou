@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Exceptions\SlotUnavailableException;
 use App\Http\Requests\CheckoutRequest;
-use App\Http\Requests\FindBookingRequest;
 use App\Http\Requests\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\Court;
@@ -81,7 +80,7 @@ class BookingController extends Controller
     /** Halaman status pesanan (tautan bertanda tangan). */
     public function show(Booking $booking): View
     {
-        $booking->load('court.venue');
+        $booking->load('court.venue', 'latestPayment');
 
         return view('booking.show', [
             'booking' => $booking,
@@ -99,32 +98,6 @@ class BookingController extends Controller
             ->with($cancelled ? 'success' : 'error', $cancelled
                 ? 'Pesanan dibatalkan. Slot kembali tersedia untuk pemain lain.'
                 : 'Pesanan ini sudah tidak dapat dibatalkan karena telah dibayar atau batas waktu telah berakhir.');
-    }
-
-    /** Form "Cek Pesanan" untuk pemesan tamu. */
-    public function lookup(): View
-    {
-        return view('booking.lookup');
-    }
-
-    public function find(FindBookingRequest $request): RedirectResponse
-    {
-        $booking = Booking::query()
-            ->where('code', $request->input('code'))
-            ->where('customer_phone', $request->input('phone'))
-            ->first();
-
-        if (! $booking) {
-            return back()->withInput($request->only('code'))
-                ->withErrors(['code' => 'Pesanan tidak ditemukan. Periksa kembali kode booking dan nomor WhatsApp.']);
-        }
-
-        // Pemesan yang sudah login membuktikan kepemilikan lewat kode + nomor WhatsApp: tautkan ke akunnya.
-        if ($booking->user_id === null && auth()->check()) {
-            $booking->update(['user_id' => auth()->id()]);
-        }
-
-        return redirect(URL::signedRoute('booking.show', ['booking' => $booking->code]));
     }
 
     private function isSlotFree(Court $court, CarbonImmutable $date, int $start, int $duration): bool

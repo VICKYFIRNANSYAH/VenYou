@@ -3,8 +3,12 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Models\Venue;
+use App\Services\BookingService;
+use Database\Seeders\VenueSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class UserDashboardTest extends TestCase
@@ -122,5 +126,80 @@ class UserDashboardTest extends TestCase
 
         $user->refresh();
         $this->assertNull($user->avatar);
+    }
+
+    public function test_user_profile_booking_history_links_use_valid_signed_urls(): void
+    {
+        $this->seed(VenueSeeder::class);
+        $court = Venue::where('slug', 'arena-futsal-pro-surabaya')->firstOrFail()->courts()->firstOrFail();
+
+        $user = User::factory()->create([
+            'name' => 'Andi Pratama',
+            'email' => 'andi.booking@example.com',
+            'phone' => '081234567890',
+        ]);
+
+        $booking = app(BookingService::class)->createBooking(
+            $court,
+            now()->addDay(),
+            10,
+            1,
+            [
+                'name' => $user->name,
+                'phone' => $user->phone,
+                'email' => $user->email,
+            ],
+            $user->id,
+        );
+
+        $response = $this->actingAs($user)->get(route('profile.edit', ['tab' => 'pesanan']));
+        $response->assertStatus(200);
+
+        preg_match('/href="([^"]*\/booking\/'.preg_quote($booking->code, '/').'[^"]*)"/', $response->getContent(), $matches);
+        $this->assertNotEmpty($matches[1] ?? null);
+
+        $signedPath = html_entity_decode($matches[1], ENT_QUOTES);
+        $this->assertStringContainsString('signature=', $signedPath);
+
+        $this->actingAs($user)->get($signedPath)->assertStatus(200)->assertSee($booking->code);
+    }
+
+    public function test_checkout_prefills_user_phone_and_show_skips_passive_poll_without_payment(): void
+    {
+        $this->seed(VenueSeeder::class);
+        $court = Venue::where('slug', 'arena-futsal-pro-surabaya')->firstOrFail()->courts()->firstOrFail();
+
+        $user = User::factory()->create([
+            'name' => 'Siti Aminah',
+            'email' => 'siti@example.com',
+            'phone' => '081298765432',
+        ]);
+
+        $checkout = $this->actingAs($user)->get(route('booking.checkout', [
+            'court_id' => $court->id,
+            'date' => now()->addDay()->toDateString(),
+            'start_hour' => 11,
+            'duration' => 1,
+        ]));
+
+        $checkout->assertStatus(200);
+        $checkout->assertSee('value="081298765432"', false);
+
+        $booking = app(BookingService::class)->createBooking(
+            $court,
+            now()->addDay(),
+            11,
+            1,
+            [
+                'name' => $user->name,
+                'phone' => $user->phone,
+                'email' => $user->email,
+            ],
+            $user->id,
+        );
+
+        $show = $this->actingAs($user)->get(URL::signedRoute('booking.show', ['booking' => $booking->code]));
+        $show->assertStatus(200);
+        $show->assertDontSee('Rekonsiliasi pasif: hanya periksa ke gateway');
     }
 }

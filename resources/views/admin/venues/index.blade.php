@@ -1405,50 +1405,24 @@
                     return;
                 }
 
-                // 1. Ekstraksi langsung via regex di sisi browser (Instan & 0ms latency)
+                // 1. Ekstraksi langsung via regex di sisi browser (prioritaskan pin lokasi !3d!4d dan q/query/ll sebelum pusat kamera @lat,lng)
+                const patterns = [
+                    /^(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)$/,
+                    /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+                    /[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/,
+                    /@(-?\d+\.\d+),(-?\d+\.\d+)/,
+                    /(-?\d{1,2}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/,
+                ];
+
                 let lat = null;
                 let lng = null;
 
-                // Format 1: Koordinat mentah "-7.2575, 112.7521"
-                const rawMatch = val.match(/^(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)$/);
-                if (rawMatch) {
-                    lat = parseFloat(rawMatch[1]);
-                    lng = parseFloat(rawMatch[2]);
-                }
-
-                // Format 2: URL @lat,lng
-                if (!lat) {
-                    const atMatch = val.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-                    if (atMatch) {
-                        lat = parseFloat(atMatch[1]);
-                        lng = parseFloat(atMatch[2]);
-                    }
-                }
-
-                // Format 3: Query parameter q=lat,lng atau query=lat,lng atau ll=lat,lng
-                if (!lat) {
-                    const qMatch = val.match(/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/);
-                    if (qMatch) {
-                        lat = parseFloat(qMatch[1]);
-                        lng = parseFloat(qMatch[2]);
-                    }
-                }
-
-                // Format 4: Data parameter !3dlat!4dlng
-                if (!lat) {
-                    const dMatch = val.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
-                    if (dMatch) {
-                        lat = parseFloat(dMatch[1]);
-                        lng = parseFloat(dMatch[2]);
-                    }
-                }
-
-                // Format 5: Koordinat di dalam teks URL di mana saja
-                if (!lat) {
-                    const anyMatch = val.match(/(-?\d{1,2}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/);
-                    if (anyMatch) {
-                        lat = parseFloat(anyMatch[1]);
-                        lng = parseFloat(anyMatch[2]);
+                for (const pattern of patterns) {
+                    const match = val.match(pattern);
+                    if (match) {
+                        lat = parseFloat(match[1]);
+                        lng = parseFloat(match[2]);
+                        break;
                     }
                 }
 
