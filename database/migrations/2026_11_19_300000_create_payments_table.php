@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('snap_token')->nullable();
             $table->string('redirect_url')->nullable();
             $table->unsignedBigInteger('amount');
-            $table->string('status')->default('pending'); // pending, paid, failed, expired
+            $table->string('status')->default('pending')->index(); // pending, paid, failed, expired
             $table->string('payment_type')->nullable();
             $table->string('transaction_id')->nullable();
             $table->timestamp('paid_at')->nullable();

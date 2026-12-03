@@ -16,6 +16,8 @@ return new class extends Migration
             $table->string('city', 60)->index();
             $table->string('area', 80);
             $table->string('address');
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
             $table->text('description');
             $table->string('image');
             $table->string('badge', 60)->nullable();
@@ -24,6 +26,7 @@ return new class extends Migration
             $table->decimal('rating', 2, 1)->default(0);
             $table->unsignedInteger('reviews_count')->default(0);
             $table->json('facilities');
+            $table->json('rules')->nullable(); // daftar aturan venue (teks)
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
