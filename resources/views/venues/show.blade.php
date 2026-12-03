@@ -236,7 +236,7 @@
                     <div class="flex items-center gap-3">
                         <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/10 text-sm font-bold text-brand">{{ mb_strtoupper(mb_substr($review->reviewer_name, 0, 1)) }}</span>
                         <div class="min-w-0 flex-1">
-                            <p class="truncate text-sm font-semibold text-ink">{{ $review->reviewer_name }}</p>
+                            <p class="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">{{ $review->reviewer_name }}@if ($review->isVerified()) <span class="badge badge-success !px-1.5 !py-0 !text-[10px]">Sudah bermain</span>@endif</p>
                             <p class="text-[11px] text-muted">{{ Format::dateShort($review->created_at) }}</p>
                         </div>
                         <span class="text-sm text-status-checked" aria-label="Rating {{ $review->rating }} dari 5">{{ str_repeat('★', $review->rating) }}<span class="text-line">{{ str_repeat('★', 5 - $review->rating) }}</span></span>
