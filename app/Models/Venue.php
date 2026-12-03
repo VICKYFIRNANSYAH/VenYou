@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\ImageCompressionService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Venue extends Model
 {
@@ -81,6 +83,20 @@ class Venue extends Model
     public function getOpenHoursLabelAttribute(): string
     {
         return sprintf('%02d:00 - %02d:00', $this->open_hour, $this->close_hour);
+    }
+
+    /** Thumbnail ringan untuk kartu/daftar; jatuh ke gambar utama bila thumbnail belum ada. */
+    public function getThumbUrlAttribute(): string
+    {
+        if ($this->image && str_starts_with($this->image, 'venues/')) {
+            $thumb = app(ImageCompressionService::class)->thumbPath($this->image);
+
+            if (Storage::disk('public')->exists($thumb)) {
+                return asset('storage/'.$thumb);
+            }
+        }
+
+        return $this->image_url;
     }
 
     public function getImageUrlAttribute(): string

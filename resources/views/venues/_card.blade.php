@@ -15,7 +15,7 @@
 
 <article class="card flex flex-col overflow-hidden transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float reveal-on-scroll">
     <a href="{{ $showUrl }}" class="relative block h-44 shrink-0 overflow-hidden bg-line" aria-label="Lihat jadwal {{ $venue->name }}">
-        <img src="{{ $venue->image_url }}" alt="{{ $venue->name }}" loading="lazy"
+        <img src="{{ $venue->thumb_url }}" alt="{{ $venue->name }}" loading="lazy"
              class="absolute inset-0 h-full w-full object-cover transition-transform duration-slow ease-smooth hover:scale-105">
         <div class="absolute inset-0 bg-linear-to-t from-brand-950/55 via-transparent to-brand-950/10"></div>
 
