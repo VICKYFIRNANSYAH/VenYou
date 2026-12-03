@@ -12,7 +12,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -54,6 +53,7 @@ class VenueController extends Controller
                     'is_active' => $v->is_active,
                     'image' => $v->image,
                     'image_url' => $v->image_url,
+                    'thumb_url' => $v->thumb_url,
                     'rating' => $v->rating,
                     'reviews_count' => $v->reviews_count ?? 0,
                     'gmaps_url' => $v->gmaps_url,
@@ -108,7 +108,7 @@ class VenueController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'facilities' => ['nullable'],
             'rules' => ['nullable'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
             'is_active' => ['required', 'boolean'],
             'initial_court_name' => ['nullable', 'string', 'max:255'],
             'initial_court_surface' => ['nullable', 'string', 'max:100'],
@@ -116,6 +116,7 @@ class VenueController extends Controller
         ], [
             'image.max' => 'Ukuran file foto maksimal adalah 5MB.',
             'image.image' => 'File harus berupa gambar.',
+            'image.dimensions' => 'Dimensi foto terlalu besar (maksimal 8000x8000 piksel).',
             'image.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
         ]);
 
@@ -199,11 +200,12 @@ class VenueController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'facilities' => ['nullable'],
             'rules' => ['nullable'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
             'is_active' => ['required', 'boolean'],
         ], [
             'image.max' => 'Ukuran file foto maksimal adalah 5MB.',
             'image.image' => 'File harus berupa gambar.',
+            'image.dimensions' => 'Dimensi foto terlalu besar (maksimal 8000x8000 piksel).',
             'image.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
         ]);
 
@@ -224,7 +226,7 @@ class VenueController extends Controller
         $imagePath = $venue->image;
         if ($request->hasFile('image')) {
             if ($venue->image && str_starts_with($venue->image, 'venues/')) {
-                Storage::disk('public')->delete($venue->image);
+                $this->imageOptimizer->delete($venue->image);
             }
             $imagePath = $this->imageOptimizer->compressAndStore($request->file('image'), 'venues');
         }
@@ -293,7 +295,7 @@ class VenueController extends Controller
             case 'delete':
                 foreach ($venues as $v) {
                     if ($v->image && str_starts_with($v->image, 'venues/')) {
-                        Storage::disk('public')->delete($v->image);
+                        $this->imageOptimizer->delete($v->image);
                     }
                     $v->delete();
                 }
@@ -308,7 +310,7 @@ class VenueController extends Controller
     {
         $name = $venue->name;
         if ($venue->image && str_starts_with($venue->image, 'venues/')) {
-            Storage::disk('public')->delete($venue->image);
+            $this->imageOptimizer->delete($venue->image);
         }
         $venue->delete();
 
