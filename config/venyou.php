@@ -15,6 +15,14 @@ return [
     | Safeguard: Di environment production, demo data OTOMATIS false (tidak aktif).
     |
     */
+    /*
+    |--------------------------------------------------------------------------
+    | Kata sandi akun bawaan seeder (admin@venyou.id & customer@venyou.id)
+    |--------------------------------------------------------------------------
+    | Hanya dipakai DefaultUsersSeeder, yang tidak berjalan di production.
+    */
+    'seed_password' => env('SEED_DEFAULT_PASSWORD') ?: 'password',
+
     'demo_data' => env('APP_ENV') === 'production' ? false : (bool) env('VENYOU_DEMO_DATA', false),
 
     /*
