@@ -291,12 +291,12 @@ Aplikasi siap diakses melalui peramban di alamat: **`http://localhost:8000`**
 
 ## Akun Pengguna Bawaan (Default Credentials)
 
-Setelah menjalankan `php artisan migrate --seed`, Anda dapat menggunakan akun bawaan berikut untuk menguji sistem:
+Setelah menjalankan `php artisan migrate --seed`, Anda dapat menggunakan akun bawaan berikut untuk menguji sistem. Kata sandi dapat diubah lewat `SEED_DEFAULT_PASSWORD` di `.env`; seeder akun ini otomatis dilewati di `APP_ENV=production`:
 
 | Peran (Role) | Email | Kata Sandi | Akses Utama |
 |---|---|---|---|
 | **Super Admin** | `admin@venyou.id` | `password` | Akses penuh dashboard `/admin`, pengaturan role, kotak pesan, & laporan |
-| **Customer / User** | `test@example.com` | `password` | Pemesanan venue publik, histori reservasi, & E-Tiket profil |
+| **Customer / User** | `customer@venyou.id` | `password` | Pemesanan venue publik, histori reservasi, & E-Tiket profil |
 
 ---
 
