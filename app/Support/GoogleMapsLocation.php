@@ -10,7 +10,7 @@ namespace App\Support;
 class GoogleMapsLocation
 {
     /** Host yang boleh dibuka server saat mengikuti shortlink (mencegah server dipakai membuka URL sembarang). */
-    private const ALLOWED_HOSTS = '/(^|\.)(google\.[a-z.]{2,6}|goo\.gl|g\.co)$/i';
+    private const ALLOWED_HOSTS = '/(^|\.)(google\.(com(\.[a-z]{2})?|co\.[a-z]{2}|[a-z]{2})|goo\.gl|g\.co)$/i';
 
     /**
      * @return array{lat: float, lng: float}|null
