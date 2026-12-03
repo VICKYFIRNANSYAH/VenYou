@@ -25,7 +25,7 @@ class ProfileController extends Controller
         // Query riwayat booking customer
         $query = Booking::query()
             ->where('user_id', $user->id)
-            ->with(['court.venue'])
+            ->with(['court.venue', 'review'])
             ->latest('id');
 
         // Pencarian booking

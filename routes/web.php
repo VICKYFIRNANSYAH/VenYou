@@ -7,6 +7,7 @@ use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\VenueCatalogController;
 use App\Models\Venue;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +62,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/pesanan', fn () => redirect()->route('profile.edit', ['tab' => 'pesanan']))->name('bookings.index');
+    Route::post('/pesanan/{booking:code}/ulasan', [ReviewController::class, 'store'])->middleware('throttle:10,1')->name('reviews.store');
+    Route::put('/ulasan/{review}', [ReviewController::class, 'update'])->middleware('throttle:20,1')->name('reviews.update');
+    Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])->middleware('throttle:20,1')->name('reviews.destroy');
     Route::get('/dashboard', fn () => redirect()->route('profile.edit'))->name('dashboard');
 
     Route::prefix('chatbot')->name('chatbot.')->group(function () {

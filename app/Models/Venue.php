@@ -38,7 +38,7 @@ class Venue extends Model
 
     public function reviews(): HasMany
     {
-        return $this->hasMany(VenueReview::class)->latest();
+        return $this->hasMany(VenueReview::class)->visible()->latest();
     }
 
     /**
