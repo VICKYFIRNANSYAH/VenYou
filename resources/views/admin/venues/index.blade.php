@@ -202,7 +202,7 @@
                                 <td>
                                     <div class="flex items-center gap-3">
                                         <div class="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-line">
-                                            <img src="{{ $v['image_url'] ?? asset($v['image'] ?? 'images/hero-arena.jpg') }}" alt="{{ $v['name'] }}" loading="lazy" class="h-full w-full object-cover">
+                                            <img src="{{ $v['thumb_url'] ?? $v['image_url'] ?? asset($v['image'] ?? 'images/hero-arena.jpg') }}" alt="{{ $v['name'] }}" loading="lazy" class="h-full w-full object-cover">
                                         </div>
                                         <div>
                                             <p class="font-bold text-ink whitespace-nowrap">{{ $v['name'] }}</p>

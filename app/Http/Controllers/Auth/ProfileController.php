@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ProfileUpdateRequest;
 use App\Models\Booking;
+use App\Services\ImageCompressionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -83,7 +83,7 @@ class ProfileController extends Controller
     /**
      * Update profil pengguna.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, ImageCompressionService $images): RedirectResponse
     {
         $user = $request->user();
         $data = $request->validated();
@@ -96,20 +96,15 @@ class ProfileController extends Controller
 
         // Handle hapus avatar jika diminta
         if ($request->boolean('remove_avatar') && $user->avatar) {
-            if (! str_starts_with($user->avatar, 'http')) {
-                Storage::disk('public')->delete($user->avatar);
-            }
+            $images->delete($user->avatar);
             $user->avatar = null;
             $data['avatar'] = null;
         }
 
         // Handle avatar upload
         if ($request->hasFile('avatar')) {
-            if ($user->avatar && ! str_starts_with($user->avatar, 'http')) {
-                Storage::disk('public')->delete($user->avatar);
-            }
-            $path = $request->file('avatar')->store('avatars', 'public');
-            $data['avatar'] = $path;
+            $images->delete($user->avatar);
+            $data['avatar'] = $images->compressSquareAndStore($request->file('avatar'), 'avatars');
         }
 
         $user->fill($data);
