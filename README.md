@@ -363,7 +363,7 @@ Proyek ini dikembangkan oleh tim mahasiswa **S1 Teknik Informatika — Universit
 - **Program Studi**: S1 Teknik Informatika — Angkatan 2025
 - **Institusi**: Universitas Negeri Surabaya (UNESA)
 - **GitHub**: —
-- **Website / Portofolio**: —
+- **Website / Portofolio**: [www.linkedin.com/in/wahyusetya/](https://www.linkedin.com/in/wahyusetya/)
 
 ---
 
