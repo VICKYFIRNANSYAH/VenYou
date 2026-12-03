@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\Settings\ProfileController;
 use App\Http\Controllers\Admin\Settings\RoleController;
 use App\Http\Controllers\Admin\Settings\UserController;
@@ -52,6 +53,11 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/customer', [CustomerController::class, 'index'])->name('customers.index')->middleware('admin:customer-list');
     Route::get('/customer/export', [CustomerController::class, 'export'])->name('customers.export')->middleware('admin:customer-export');
     Route::redirect('/pembayaran', '/admin/accounting/pembayaran', 301);
+
+    // Ulasan venue (moderasi)
+    Route::get('/ulasan', [ReviewController::class, 'index'])->name('reviews.index')->middleware('admin:review-list');
+    Route::patch('/ulasan/{review}/visibility', [ReviewController::class, 'toggleVisibility'])->name('reviews.visibility')->middleware('admin:review-moderate');
+    Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy')->middleware('admin:review-moderate');
 
     // Kotak Pesan (Inbox formulir kontak)
     Route::get('/pesan-masuk', [MessageController::class, 'index'])->name('messages.index')->middleware('admin:message-list');

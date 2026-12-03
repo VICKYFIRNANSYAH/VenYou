@@ -48,6 +48,11 @@ class Booking extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function review(): HasOne
+    {
+        return $this->hasOne(VenueReview::class);
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
