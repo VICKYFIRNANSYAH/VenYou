@@ -7,6 +7,7 @@ use App\Models\Court;
 use App\Models\Venue;
 use App\Services\ImageCompressionService;
 use App\Support\Demo\DemoData;
+use App\Support\GoogleMapsLocation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -327,34 +328,30 @@ class VenueController extends Controller
             ], 422);
         }
 
-        if ($coords = $this->extractCoordinates($input)) {
-            return response()->json([
-                'success' => true,
-                'lat' => $coords['lat'],
-                'lng' => $coords['lng'],
-            ]);
+        // Shortlink (maps.app.goo.gl) sering belum memuat koordinat: ikuti pengalihannya lebih dulu,
+        // karena koordinat pada URL pendek itu sendiri (bila ada) bukan pin tempat.
+        $isUrl = filter_var($input, FILTER_VALIDATE_URL) !== false;
+        $isShortlink = $isUrl && preg_match('#^https://(maps\.app\.goo\.gl|goo\.gl|g\.co)/#i', $input) === 1;
+
+        if (! $isShortlink && ($coords = GoogleMapsLocation::parse($input))) {
+            return response()->json(['success' => true, 'lat' => $coords['lat'], 'lng' => $coords['lng']]);
         }
 
-        // Resolusi shortlink Google Maps (maps.app.goo.gl)
-        if (filter_var($input, FILTER_VALIDATE_URL)) {
-            try {
-                $response = Http::withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
-                    ->withoutRedirecting()
-                    ->timeout(4)
-                    ->get($input);
+        if ($isUrl) {
+            if (! GoogleMapsLocation::isAllowedUrl($input)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Hanya link Google Maps (https) yang bisa dibaca. Salin link dari tombol Bagikan di Google Maps atau masukkan koordinat langsung.',
+                ], 422);
+            }
 
-                $targetUrl = $response->header('Location') ?: $input;
-
-                if ($coords = $this->extractCoordinates($targetUrl)) {
-                    return response()->json([
-                        'success' => true,
-                        'lat' => $coords['lat'],
-                        'lng' => $coords['lng'],
-                        'resolved_url' => $targetUrl,
-                    ]);
-                }
-            } catch (\Throwable) {
-                // Abaikan bila jaringan ke shortlink timeout
+            if ($resolved = $this->followRedirects($input)) {
+                return response()->json([
+                    'success' => true,
+                    'lat' => $resolved['coords']['lat'],
+                    'lng' => $resolved['coords']['lng'],
+                    'resolved_url' => $resolved['url'],
+                ]);
             }
         }
 
@@ -365,24 +362,36 @@ class VenueController extends Controller
     }
 
     /**
-     * Ekstrak koordinat dengan memprioritaskan pin lokasi (!3d!4d, q/query/ll) sebelum pusat kamera (@lat,lng).
+     * Ikuti pengalihan shortlink sampai menemukan koordinat (maksimal 5 lompatan),
+     * dan berhenti bila pengalihan keluar dari domain Google.
      *
-     * @return array{lat: float, lng: float}|null
+     * @return array{coords: array{lat: float, lng: float}, url: string}|null
      */
-    private function extractCoordinates(string $text): ?array
+    private function followRedirects(string $url): ?array
     {
-        $patterns = [
-            '/^(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)$/',
-            '/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/',
-            '/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/',
-            '/@(-?\d+\.\d+),(-?\d+\.\d+)/',
-            '/\/\/(-?\d+\.\d+),(-?\d+\.\d+)/',
-            '/(-?\d{1,2}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/',
-        ];
+        for ($hop = 0; $hop < 5; $hop++) {
+            try {
+                $response = Http::withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
+                    ->withoutRedirecting()
+                    ->timeout(4)
+                    ->get($url);
+            } catch (\Throwable) {
+                return null; // jaringan ke Google bermasalah
+            }
 
-        foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $text, $m)) {
-                return ['lat' => (float) $m[1], 'lng' => (float) $m[2]];
+            $location = $response->header('Location');
+            if (! $location) {
+                return ($coords = GoogleMapsLocation::parse($url)) ? ['coords' => $coords, 'url' => $url] : null;
+            }
+
+            $url = GoogleMapsLocation::absolute($location, $url);
+
+            if ($coords = GoogleMapsLocation::parse($url)) {
+                return ['coords' => $coords, 'url' => $url];
+            }
+
+            if (! GoogleMapsLocation::isAllowedUrl($url)) {
+                return null;
             }
         }
 
