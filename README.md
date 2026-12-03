@@ -172,8 +172,8 @@ VenYou/
 │   ├── migrations/             # Skema tabel database MySQL
 │   └── seeders/                # Data awal venue, lapangan, dan konfigurasi role
 ├── docs/                       # Dokumentasi arsitektur, pedoman kontribusi, & pratinjau visual
+│   ├── menu/                   # Dokumentasi tiap menu (publik & admin)
 │   ├── preview/                # Tangkapan layar antarmuka untuk dokumentasi
-│   ├── CONTRIBUTING.md         # Standar kode & alur git tim
 │   ├── DESIGN-SYSTEM.md        # Panduan token warna, tipografi, & komponen
 │   └── STRUCTURE.md            # Konvensi modul dan penambahan menu admin
 ├── public/
