@@ -13,3 +13,6 @@ Schedule::command('bookings:expire-pending')->everyFiveMinutes();
 
 // Bersihkan log percakapan chatbot yang melewati masa retensi audit (30 hari)
 Schedule::command('chatbot:prune-messages')->daily();
+
+// Optimasi media historis: jalankan sekali --force, lalu harian simulasi cek ukuran
+Schedule::command('media:optimize --force')->dailyAt('03:00')->runInBackground();
