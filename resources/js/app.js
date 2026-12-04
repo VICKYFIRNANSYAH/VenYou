@@ -4,8 +4,6 @@ import '@fontsource-variable/outfit'; // 100–900, judul landing page (font-dis
 import '@fontsource-variable/playfair-display'; // 400–900
 import '@fontsource-variable/playfair-display/wght-italic.css';
 
-import './bootstrap';
-
 // Perilaku antarmuka (satu berkas = satu tanggung jawab)
 import './modules/theme'; // mode terang/gelap
 import './modules/admin-shell'; // sidebar, dropdown, pintasan keyboard
