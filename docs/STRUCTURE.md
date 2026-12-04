@@ -65,11 +65,17 @@ resources/
 │   └── utilities.css                     # .stagger .tabular .bg-brand-gradient
 ├── js/
 │   ├── app.js                            # pintu masuk: font + impor modul
-│   ├── bootstrap.js
 │   └── modules/
 │       ├── theme.js                      # mode terang/gelap
 │       ├── admin-shell.js                # sidebar, dropdown, pintasan keyboard
-│       └── table-filter.js               # pencarian & filter tabel
+│       ├── table-filter.js               # pencarian, filter, & urutan tabel
+│       ├── landing.js                    # scroll halus, animasi reveal, menu mobile
+│       ├── auto-submit.js                # filter katalog terkirim otomatis
+│       ├── countdown.js                  # hitung mundur batas bayar
+│       ├── timetable.js                  # jadwal & pemilihan rentang jam
+│       ├── gallery.js                    # galeri foto venue
+│       ├── notify.js                     # toast & dialog konfirmasi
+│       └── chatbot.js                    # asisten chatbot (pengguna login)
 └── views/
     ├── layouts/        app · admin · guest
     ├── partials/       head · navbar · alerts          (dipakai semua layout)

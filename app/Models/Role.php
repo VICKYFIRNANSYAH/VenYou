@@ -67,6 +67,10 @@ class Role extends Model
                 'message-list' => 'Lihat daftar & detail pesan masuk',
                 'message-delete' => 'Hapus pesan masuk',
             ],
+            'Menu ulasan' => [
+                'review-list' => 'Lihat daftar ulasan venue',
+                'review-moderate' => 'Sembunyikan, tampilkan, dan hapus ulasan',
+            ],
             'Menu accounting' => [
                 'accounting-list' => 'Lihat ringkasan accounting',
                 'payment-verify' => 'Verifikasi pembayaran',

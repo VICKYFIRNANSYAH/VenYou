@@ -129,7 +129,7 @@ class MessageTest extends TestCase
 
     public function test_staf_tanpa_izin_message_list_tidak_bisa_mengakses_pesan(): void
     {
-        Role::create(['name' => 'Operator', 'slug' => 'operator', 'permissions' => ['booking-checkin'], 'is_system' => false]);
+        Role::updateOrCreate(['slug' => 'operator'], ['name' => 'Operator', 'permissions' => ['booking-checkin'], 'is_system' => false]);
         $staff = User::factory()->create(['role' => 'operator', 'status' => 'active']);
 
         $response = $this->actingAs($staff)->get(route('admin.messages.index'));

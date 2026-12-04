@@ -15,10 +15,10 @@ return new class extends Migration
             $table->foreignId('court_id')->constrained()->restrictOnDelete();
 
             $table->string('customer_name', 80);
-            $table->string('customer_phone', 20);
-            $table->string('customer_email', 120);
+            $table->string('customer_phone', 20)->index();
+            $table->string('customer_email', 120)->index();
 
-            $table->date('booking_date');
+            $table->date('booking_date')->index();
             $table->time('start_time');
             $table->time('end_time');
             $table->unsignedTinyInteger('duration_hours');
