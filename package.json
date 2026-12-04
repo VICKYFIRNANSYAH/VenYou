@@ -13,6 +13,6 @@
         "concurrently": "^10.0.7",
         "laravel-vite-plugin": "^1.2.0",
         "tailwindcss": "^4.3.5",
-        "vite": "^6.0.11"
+        "vite": "^8.4.0"
     }
 }
