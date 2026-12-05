@@ -65,9 +65,10 @@ class PasswordResetTest extends TestCase
         $mail = (new ResetPasswordNotification('token-rahasia'))->toMail($user);
 
         $this->assertSame('Atur ulang kata sandi akun VenYou', $mail->subject);
-        $this->assertSame('Atur Ulang Kata Sandi', $mail->actionText);
-        $this->assertStringContainsString('/reset-password/token-rahasia', $mail->actionUrl);
-        $this->assertStringContainsString(rawurlencode('andi@example.test'), $mail->actionUrl);
+        $html = (string) $mail->render();
+        $this->assertStringContainsString('Atur Ulang Kata Sandi', $html);
+        $this->assertStringContainsString('/reset-password/token-rahasia', $html);
+        $this->assertStringContainsString(rawurlencode('andi@example.test'), $html);
     }
 
     public function test_password_can_be_reset_with_valid_token(): void
