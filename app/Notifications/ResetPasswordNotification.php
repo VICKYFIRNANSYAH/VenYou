@@ -27,11 +27,9 @@ class ResetPasswordNotification extends Notification implements ShouldQueue
 
         return (new MailMessage)
             ->subject('Atur ulang kata sandi akun VenYou')
-            ->greeting('Halo, '.($notifiable->name ?? 'Pengguna').'!')
-            ->line('Kami menerima permintaan untuk mengatur ulang kata sandi akun VenYou kamu.')
-            ->action('Atur Ulang Kata Sandi', $url)
-            ->line("Tautan ini berlaku selama {$minutes} menit dan hanya bisa dipakai sekali.")
-            ->line('Jika kamu tidak meminta ini, abaikan saja email ini. Kata sandi kamu tidak akan berubah.')
-            ->salutation('Salam, Tim VenYou');
+            ->view(
+                ['emails.reset-password', 'emails.reset-password-text'],
+                ['name' => $notifiable->name ?? 'Pengguna', 'url' => $url, 'minutes' => $minutes],
+            );
     }
 }
