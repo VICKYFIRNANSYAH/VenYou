@@ -13,7 +13,6 @@
                 @include('emails._header')
                 <tr>
                     <td style="padding:28px;">
-                        <div style="width:56px;height:56px;line-height:56px;text-align:center;font-size:26px;border-radius:50%;background:#dbeafe;margin:0 0 16px;">&#128274;</div>
                         <h1 style="margin:0 0 6px;font-size:20px;line-height:1.3;">Atur ulang kata sandi</h1>
                         <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#475569;">Halo, {{ $name }}. Kami menerima permintaan untuk mengatur ulang kata sandi akun VenYou kamu. Klik tombol di bawah untuk membuat kata sandi baru.</p>
 
