@@ -57,7 +57,7 @@
                             <button type="button" role="listitem" data-gallery-thumb data-src="{{ $photo['url'] }}" data-caption="{{ $photo['caption'] }}"
                                     aria-label="Tampilkan foto: {{ $photo['caption'] }}"
                                     class="relative h-16 w-28 shrink-0 overflow-hidden rounded-lg border-2 transition-colors {{ $i === 0 ? 'border-brand' : 'border-transparent opacity-80 hover:opacity-100' }}">
-                                <img src="{{ $photo['url'] }}" alt="" loading="lazy" class="h-full w-full object-cover">
+                                <img src="{{ $photo['thumb'] ?? $photo['url'] }}" alt="" loading="lazy" class="h-full w-full object-cover">
                             </button>
                         @endforeach
                     </div>

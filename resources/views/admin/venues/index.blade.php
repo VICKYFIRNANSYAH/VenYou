@@ -301,6 +301,11 @@
                                                 <x-icon name="calendar-check" class="h-4 w-4" />
                                             </button>
 
+                                            {{-- Tombol Galeri Foto --}}
+                                            <button type="button" onclick="document.getElementById('modal-gallery-venue-{{ $v['id'] }}').showModal()" class="btn btn-ghost btn-icon !h-8 !w-8 text-ink hover:text-brand" title="Kelola galeri foto" aria-label="Galeri Foto">
+                                                <x-icon name="image" class="h-4 w-4" />
+                                            </button>
+
                                             {{-- Tombol Hapus --}}
                                             <form method="POST" action="{{ route('admin.venues.destroy', $v['id']) }}" class="inline-block" data-confirm="Apakah Anda yakin ingin menghapus venue {{ $v['name'] }} beserta seluruh lapangannya?" data-confirm-title="Hapus Venue">
                                                 @csrf
@@ -713,6 +718,9 @@
                         </div>
                     </form>
                 </dialog>
+
+                {{-- 3a. Modal Galeri Foto --}}
+                @include('admin.venues._gallery-modal')
 
                 {{-- 3. Modal Kelola Lapangan (Courts Management) --}}
                 <dialog id="modal-courts-venue-{{ $v['id'] }}" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-3xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
@@ -1566,6 +1574,12 @@
                     initVenueMap('new', -7.2575, 112.7521);
                 }, 150);
             }
+
+            @if (session('open_gallery'))
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.getElementById('modal-gallery-venue-{{ (int) session('open_gallery') }}')?.showModal();
+                });
+            @endif
 
             function openEditVenueModal(venueId, lat, lng) {
                 const modal = document.getElementById('modal-edit-venue-' + venueId);
