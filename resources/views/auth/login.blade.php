@@ -84,6 +84,8 @@
         </button>
     </form>
 
+    @include('auth._google', ['label' => 'Masuk dengan Google'])
+
     <div class="mt-6 text-center text-sm text-muted short:mt-4">
         Belum punya akun?
         <a href="{{ route('register') }}" class="font-semibold text-brand hover:underline">
