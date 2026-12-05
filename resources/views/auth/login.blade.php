@@ -36,7 +36,10 @@
 
         {{-- Password --}}
         <div>
-            <label for="password" class="label">Kata Sandi</label>
+            <div class="flex items-center justify-between">
+                <label for="password" class="label">Kata Sandi</label>
+                <a href="{{ route('password.request') }}" class="mb-1.5 text-xs font-semibold text-brand hover:underline">Lupa kata sandi?</a>
+            </div>
             <div class="relative flex items-center">
                 <input
                     type="password"

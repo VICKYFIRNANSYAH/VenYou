@@ -23,6 +23,9 @@ return [
     */
     'seed_password' => env('SEED_DEFAULT_PASSWORD') ?: 'password',
 
+    /** Alamat balasan (Reply-To) email invoice; kosongkan bila belum ada kotak masuk dukungan. */
+    'support_email' => env('VENYOU_SUPPORT_EMAIL'),
+
     'demo_data' => env('APP_ENV') === 'production' ? false : (bool) env('VENYOU_DEMO_DATA', false),
 
     /*
