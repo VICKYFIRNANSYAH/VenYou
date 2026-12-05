@@ -46,13 +46,13 @@ class Venue extends Model
     /**
      * Foto untuk galeri: foto tambahan bila ada, jika tidak foto utama venue.
      *
-     * @return array<int, array{url: string, caption: string}>
+     * @return array<int, array{url: string, thumb: string, caption: string}>
      */
     public function getGalleryAttribute(): array
     {
-        $photos = $this->photos->map(fn (VenuePhoto $p) => ['url' => $p->url, 'caption' => $p->caption ?? $this->name])->all();
+        $photos = $this->photos->map(fn (VenuePhoto $p) => ['url' => $p->url, 'thumb' => $p->thumb_url, 'caption' => $p->caption ?? $this->name])->all();
 
-        return $photos !== [] ? $photos : [['url' => $this->image_url, 'caption' => $this->name]];
+        return $photos !== [] ? $photos : [['url' => $this->image_url, 'thumb' => $this->thumb_url, 'caption' => $this->name]];
     }
 
     public function courts(): HasMany
