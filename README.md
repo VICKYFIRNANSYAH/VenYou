@@ -2,10 +2,11 @@
 ### **Platform Reservasi Venue & Lapangan Olahraga Online**
 
 ![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
-![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
+![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-06B6D4?logo=tailwindcss&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?logo=vite&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-263%20passed-success)
 ![Status](https://img.shields.io/badge/Status-Active%20%7C%20Production-success)
 
 <p align="center">
@@ -27,7 +28,7 @@
 
 **VenYou** adalah platform reservasi dan penyewaan venue olahraga (*futsal, badminton, basket, mini soccer*) modern, transparan, dan terpercaya. Platform ini dirancang untuk mengatasi permasalahan pencatatan jadwal manual di buku konvensional yang rentan terhadap jadwal ganda (*double booking*), keterlambatan rekonsiliasi pembayaran, serta proses verifikasi tiket yang memakan waktu.
 
-Dibangun dengan arsitektur **Laravel 12**, antarmuka terkurasi **Tailwind CSS**, dan alur pemrosesan pesanan berbasis *Service Pattern*, VenYou menghadirkan pengalaman sewa instan mulai dari pencarian jadwal waktu nyata (*real-time*), sistem penguncian slot otomatis anti-bentrok, penerbitan E-Tiket ber-QR code dinamis, hingga panel kontrol manajemen operasional staf/admin yang lengkap.
+Dibangun dengan arsitektur **Laravel 13**, antarmuka terkurasi **Tailwind CSS**, dan alur pemrosesan pesanan berbasis *Service Pattern*, VenYou menghadirkan pengalaman sewa instan mulai dari pencarian jadwal waktu nyata (*real-time*), sistem penguncian slot otomatis anti-bentrok, penerbitan E-Tiket ber-QR code dinamis, hingga panel kontrol manajemen operasional staf/admin yang lengkap.
 
 ---
 
@@ -128,22 +129,32 @@ Hasil pengujian performa Google PageSpeed Insights pada perangkat seluler (mobil
 - **Anti-Hoarding Protection**: Pembatasan maksimal transaksi tertunda (*pending*) per nomor WhatsApp/email untuk mencegah penimbunan slot sepihak.
 
 ### 3. Alur Pembayaran & E-Tiket Digital
-- **Multi-Metode Pembayaran**: Mendukung pembayaran simulasi instan serta integrasi gateway pembayaran (QRIS / Midtrans).
-- **Verifikasi Webhook Bersignature**: Webhook pembayaran diamankan dengan verifikasi tanda tangan kriptografi (`signature_key`) untuk mencegah manipulasi status transaksi.
+- **Pembayaran via VINSIA Pay**: Popup pembayaran (Snap) dengan QRIS, Virtual Account (BCA, BNI, BRI, Mandiri, Permata, CIMB), dan Indomaret. Tersedia lingkungan **sandbox** (staging) dan **production**.
+- **Penjaga Lingkungan Kredensial**: Kunci sandbox tidak bisa dipakai di production dan sebaliknya; ketidaksesuaian `APP_ENV` dengan `VINSIA_PAY_ENV` memblokir pemanggilan gateway dan webhook.
+- **Verifikasi Webhook Bersignature**: Webhook diverifikasi dengan HMAC-SHA256 (V2: `timestamp.body` dengan Client Secret) serta batas umur timestamp untuk mencegah manipulasi dan replay.
 - **E-Tiket Ber-QR Code Dinamis**: Setiap pesanan yang terkonfirmasi menerbitkan kode booking alfanumerik unik dan QR Code dinamis yang memuat payload terverifikasi untuk proses *check-in* di pintu masuk venue.
 
 ### 4. Scanner QR Code Terintegrasi
 - **Kamera Scanner Bawaan**: Panel staf/admin dilengkapi pemindai kamera QR interaktif berbasis HTML5 untuk memvalidasi tiket pemain secara langsung di lokasi.
 - **Pencegahan Tiket Ganda**: Sistem secara otomatis menandai tiket yang telah dipakai (*checked-in*) dan memblokir upaya scan ulang pada tiket yang sama.
 
-### 5. Panel Administrasi Komprehensif (RBAC)
+### 5. Akun, Login Google & Ulasan Venue
+- **Masuk/Daftar dengan Google (OAuth 2.0)**: Hanya email Google terverifikasi yang diterima; akun lama dengan email sama otomatis ditautkan.
+- **Rating & Ulasan**: Pelanggan dapat menilai venue (1-5 bintang) dan menulis ulasan **setelah booking selesai**, satu ulasan per booking. Rating venue dihitung ulang otomatis dan admin dapat memoderasi ulasan.
+
+### 6. Optimasi Media Otomatis
+- **Kompresi Saat Unggah**: Foto venue dan foto profil dikoreksi orientasinya (EXIF), dibersihkan metadatanya, dikecilkan, diubah ke **WebP**, dan dibuatkan thumbnail. Foto profil dipotong persegi 400px.
+- **Galeri Foto Multi-File**: Admin mengunggah beberapa foto sekaligus per venue (maks. 12 foto), lengkap dengan keterangan, pengaturan urutan, dan hapus. File dan thumbnail ikut terhapus saat foto atau venue dihapus.
+- **Perintah `media:optimize`**: Mengoptimasi file lama yang sudah terunggah (mode simulasi secara default, `--force` untuk menerapkan).
+
+### 7. Panel Administrasi Komprehensif (RBAC)
 - **Role & Permission Granular**: Pengaturan hak akses staf bertingkat (*Admin*, *Operator*, *Viewer*) menggunakan model permission granular (`booking-list`, `venue-edit`, `message-delete`, `report-export`, dll.).
-- **Manajemen Venue & Lapangan**: Pembuatan profil venue, pengelolaan beberapa lapangan (*courts*) dalam satu venue, penetapan tarif per jam, koordinat peta lokasi, dan unggah galeri foto dengan *client-side crop*.
+- **Manajemen Venue & Lapangan**: Pembuatan profil venue, pengelolaan beberapa lapangan (*courts*) dalam satu venue, penetapan tarif per jam, koordinat peta lokasi, dan galeri foto multi-file yang dikompres otomatis.
 - **Kotak Pesan Kontak**: Pengelolaan pesan kontak masuk dengan penyaringan status (*Semua*, *Belum Dibaca*, *Sudah Dibaca*), penandaan otomatis saat dibuka, dan fitur aksi massal (*bulk action*).
 - **Audit Trail (Activity Log)**: Pencatatan otomatis riwayat aktivitas administratif krusial (pembatalan booking, pembaruan venue, perubahan role) lengkap dengan pencatat waktu dan pengguna penanggung jawab.
 - **Laporan & Ekspor CSV**: Rekapitulasi transaksi dan pendapatan berkala yang dapat diekspor langsung ke spreadsheet, dilengkapi pembersihan karakter formula (*CSV injection protection*).
 
-### 6. Performa, Keamanan & Aksesibilitas Web
+### 8. Performa, Keamanan & Aksesibilitas Web
 - **Optimasi Mobile Core Web Vitals**: LCP (*Largest Contentful Paint*) di bawah 2.5 detik dengan *preload tag*, kompresi format WebP (penghematan aset > 90%), dan *browser caching* 1 tahun melalui konfigurasi `.htaccess`.
 - **Standar Aksesibilitas (WCAG AA)**: Seluruh kontrol formulir terikat dengan atribut label & aria yang valid, serta rasio kontras warna teks di atas 4.5:1.
 - **Keamanan Berlapis**: Proteksi bawaan terhadap SQL Injection melalui Eloquent ORM, pencegahan Cross-Site Scripting (XSS), token CSRF pada seluruh transaksi POST/PATCH/DELETE, serta validasi hak akses middleware `auth` dan `role`.
@@ -155,16 +166,16 @@ Hasil pengujian performa Google PageSpeed Insights pada perangkat seluler (mobil
 ```
 VenYou/
 ├── app/
-│   ├── Console/Commands/       # Scheduler perintah (mis. release pending booking)
+│   ├── Console/Commands/       # Perintah terjadwal (bookings:expire-pending, media:optimize, bersihkan chatbot)
 │   ├── Http/
 │   │   ├── Controllers/
 │   │   │   ├── Admin/          # Controller panel admin (Booking, Venue, Message, User, Report)
-│   │   │   ├── Auth/           # Controller autentikasi (Login, Register, Logout)
+│   │   │   ├── Auth/           # Controller autentikasi (Login, Register, Logout, Google OAuth)
 │   │   │   └── ...             # Controller publik (Catalog, Booking, Contact, FAQ)
 │   │   ├── Middleware/         # Filter otentikasi, otorisasi RBAC, & proteksi sesi
 │   │   └── Requests/           # Validasi formulir HTTP request
-│   ├── Models/                 # Eloquent ORM (Booking, Venue, Court, ContactMessage, Role, User)
-│   ├── Services/               # Logika bisnis terisolasi (BookingService, PaymentService)
+│   ├── Models/                 # Eloquent ORM (Booking, Venue, VenuePhoto, VenueReview, Court, Role, User)
+│   ├── Services/               # Logika bisnis terisolasi (Booking, VinsiaPay, Review, ImageCompression, VenueCatalog)
 │   └── Support/                # Helper pemformatan mata uang, tanggal, & utilitas
 ├── config/                     # Konfigurasi sistem (venyou.php, database, cache, auth)
 ├── database/
@@ -196,9 +207,9 @@ VenYou/
 
 ## Persyaratan Sistem
 
-- **PHP**: Versi **8.2** atau **8.3** (Disarankan 8.3)
+- **PHP**: Versi **8.3** atau lebih baru (dibutuhkan Laravel 13)
 - **Composer**: Versi **2.6+**
-- **Node.js**: Versi **18.x** atau **20.x LTS** & **NPM**
+- **Node.js**: Versi **20.x LTS** atau lebih baru & **NPM**
 - **Database**: **MySQL 8.0+** atau **MariaDB 10.4+**
 - **Ekstensi PHP Wajib**:
   - `pdo_mysql`, `openssl`, `mbstring`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `gd`, `fileinfo`
@@ -255,7 +266,21 @@ BOOKING_WINDOW_DAYS=7
 VENYOU_WHATSAPP_NUMBER=6285936577552
 VENYOU_WHATSAPP_DISPLAY="+62 859-3657-7552"
 VENYOU_WHATSAPP_URL="https://wa.me/6285936577552"
+
+# Pembayaran VINSIA Pay (sandbox untuk lokal/staging, production hanya di server produksi)
+VINSIA_PAY_ENV=sandbox
+VINSIA_PAY_CLIENT_KEY=
+VINSIA_PAY_SERVER_KEY=
+VINSIA_PAY_CLIENT_SECRET=
+VINSIA_PAY_WEBHOOK_URL=http://localhost:8000/payment/webhook
+
+# Login Google (opsional)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
 ```
+
+> Daftar lengkap variabel ada di `.env.example`. Jangan memakai kunci production di lingkungan lokal atau staging, dan jangan pernah commit file `.env`.
 
 ### 4. Generate Kunci Enkripsi & Migrasi Database
 
@@ -305,7 +330,7 @@ Setelah menjalankan `php artisan migrate --seed`, Anda dapat menggunakan akun ba
 Tombol **Masuk/Daftar dengan Google** muncul otomatis bila `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` terisi di `.env`.
 
 1. Buka Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* (Web application).
-2. Isi **Authorized redirect URI** persis `{APP_URL}/auth/google/callback` (satu URI per lingkungan: lokal, staging, production).
+2. Isi **Authorized redirect URI** persis `{APP_URL}/auth/google/callback` (satu URI per lingkungan: `http://localhost:8000`, `https://stagging.venyou.or.id`, dan `https://venyou.or.id`).
 3. Salin Client ID dan Client Secret ke `.env`, lalu `php artisan config:clear`.
 
 Aturan: hanya email Google yang terverifikasi yang diterima; akun baru otomatis berperan *customer*; akun lama dengan email sama ditautkan (kata sandi akun yang emailnya belum terverifikasi dibuang demi keamanan); akun nonaktif ditolak.
@@ -317,7 +342,7 @@ Aturan: hanya email Google yang terverifikasi yang diterima; akun baru otomatis 
 Aplikasi ini dilengkapi dengan suite pengujian otomatis komprehensif yang memvalidasi integritas logika bisnis, izin otorisasi, keamanan webhook, dan konsistensi status transaksi:
 
 ```bash
-# Menjalankan seluruh rangkaian tes otomatis (179 tests, 805 assertions)
+# Menjalankan seluruh rangkaian tes otomatis (263 tests, 1216 assertions)
 php artisan test
 
 # Menjalankan standarisasi gaya kode PHP (PSR-12 / Laravel Preset)
@@ -330,7 +355,9 @@ composer pint --dirty
 
 | Aset / Pustaka | Sumber / Keterangan |
 |---|---|
-| **Framework Utama** | [Laravel 12](https://laravel.com/) |
+| **Framework Utama** | [Laravel 13](https://laravel.com/) |
+| **Login Sosial** | [Laravel Socialite](https://laravel.com/docs/socialite) (Google OAuth 2.0) |
+| **Gateway Pembayaran** | [VINSIA Pay](https://pay.vinsia.web.id/) |
 | **CSS Framework** | [Tailwind CSS 4](https://tailwindcss.com/) |
 | **Bundler & Build Tool** | [Vite](https://vitejs.dev/) |
 | **Ikon Antarmuka** | [Lucide Icons](https://lucide.dev/) |
@@ -340,41 +367,41 @@ composer pint --dirty
 
 ## Tim Pengembang & Penulis
 
-Proyek ini dikembangkan oleh tim mahasiswa **S1 Teknik Informatika — Universitas Negeri Surabaya (UNESA)**:
+Proyek ini dikembangkan oleh tim mahasiswa **S1 Teknik Informatika — Universitas Negeri Surabaya (UNESA)**, Angkatan 2025. Seluruh anggota berperan sebagai **Fullstack Developer** (backend, frontend, dan basis data).
 
-| No | Nama Anggota | Peran / Kontribusi | Akun GitHub | Tautan Tambahan |
+| | Nama Anggota | Peran | Akun GitHub | Profil & Tautan |
 |:--:|---|---|---|---|
-| 1 | **Muhammad Vicky Firnansyah** | Fullstack & Lead Developer | [@VICKYFIRNANSYAH](https://github.com/VICKYFIRNANSYAH) | [firnansyah.web.id](https://www.firnansyah.web.id) |
-| 2 | **Ahmad Syaifulloh** | Developer | [@el-mas-dev](https://github.com/el-mas-dev) | — |
-| 3 | **Aldio** | Developer | — | — |
-| 4 | **Wahyu** | Developer | — | — |
+| <a href="https://github.com/VICKYFIRNANSYAH"><img src="https://github.com/VICKYFIRNANSYAH.png?size=72" width="56" alt="Foto profil GitHub Muhammad Vicky Firnansyah" /></a> | **Muhammad Vicky Firnansyah** | Fullstack Developer | [@VICKYFIRNANSYAH](https://github.com/VICKYFIRNANSYAH) | [Profil GitHub](https://github.com/VICKYFIRNANSYAH) · [firnansyah.web.id](https://www.firnansyah.web.id) |
+| <a href="https://github.com/el-mas-dev"><img src="https://github.com/el-mas-dev.png?size=72" width="56" alt="Foto profil GitHub Ahmad Syaifulloh" /></a> | **Ahmad Syaifulloh** | Fullstack Developer | [@el-mas-dev](https://github.com/el-mas-dev) | [Profil GitHub](https://github.com/el-mas-dev) · [el-mas.web.id](https://el-mas.web.id/) |
+| <a href="https://github.com/aldiokhasy"><img src="https://github.com/aldiokhasy.png?size=72" width="56" alt="Foto profil GitHub Aldio" /></a> | **Aldio** | Fullstack Developer | [@aldiokhasy](https://github.com/aldiokhasy) | [Profil GitHub](https://github.com/aldiokhasy) |
+| <a href="https://github.com/24wahyus-creator"><img src="https://github.com/24wahyus-creator.png?size=72" width="56" alt="Foto profil GitHub Wahyu" /></a> | **Wahyu** | Fullstack Developer | [@24wahyus-creator](https://github.com/24wahyus-creator) | [Profil GitHub](https://github.com/24wahyus-creator) |
 
 <br />
 
 ### Profil Rincian Anggota
 
 **Muhammad Vicky Firnansyah**
-- **Program Studi**: S1 Teknik Informatika — Angkatan 2025
-- **Institusi**: Universitas Negeri Surabaya (UNESA)
+- **Peran**: Fullstack Developer
+- **Program Studi**: S1 Teknik Informatika — Angkatan 2025, Universitas Negeri Surabaya (UNESA)
 - **GitHub**: [@VICKYFIRNANSYAH](https://github.com/VICKYFIRNANSYAH)
 - **Website / Portofolio**: [firnansyah.web.id](https://www.firnansyah.web.id)
 
 **Ahmad Syaifulloh**
-- **Program Studi**: S1 Teknik Informatika — Angkatan 2025
-- **Institusi**: Universitas Negeri Surabaya (UNESA)
+- **Peran**: Fullstack Developer
+- **Program Studi**: S1 Teknik Informatika — Angkatan 2025, Universitas Negeri Surabaya (UNESA)
 - **GitHub**: [@el-mas-dev](https://github.com/el-mas-dev)
-- **Website / Portofolio**: —
+- **Website / Portofolio**: [el-mas.web.id](https://el-mas.web.id/)
 
 **Aldio**
-- **Program Studi**: S1 Teknik Informatika — Angkatan 2025
-- **Institusi**: Universitas Negeri Surabaya (UNESA)
-- **GitHub**: —
+- **Peran**: Fullstack Developer
+- **Program Studi**: S1 Teknik Informatika — Angkatan 2025, Universitas Negeri Surabaya (UNESA)
+- **GitHub**: [@aldiokhasy](https://github.com/aldiokhasy)
 - **Website / Portofolio**: —
 
 **Wahyu**
-- **Program Studi**: S1 Teknik Informatika — Angkatan 2025
-- **Institusi**: Universitas Negeri Surabaya (UNESA)
-- **GitHub**: —
+- **Peran**: Fullstack Developer
+- **Program Studi**: S1 Teknik Informatika — Angkatan 2025, Universitas Negeri Surabaya (UNESA)
+- **GitHub**: [@24wahyus-creator](https://github.com/24wahyus-creator)
 - **Website / Portofolio**: —
 
 ---
