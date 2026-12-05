@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -121,5 +122,11 @@ class User extends Authenticatable
         return str_starts_with($this->avatar, 'http')
             ? $this->avatar
             : asset('storage/'.$this->avatar);
+    }
+
+    /** Kirim tautan atur ulang kata sandi dengan email berbahasa Indonesia (lewat antrean). */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 }
