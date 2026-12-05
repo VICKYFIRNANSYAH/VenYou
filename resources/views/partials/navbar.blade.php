@@ -20,7 +20,7 @@
         class="sticky top-0 z-30 border-b border-line/70 bg-surface/85 backdrop-blur-md transition-all @hasSection('hero') -mb-[4.5rem] @endif">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex h-[4.5rem] items-center justify-between">
-            <a href="{{ url('/') }}" class="flex items-center" aria-label="VenYou - Beranda">
+            <a href="{{ url('/') }}" class="mr-2 flex min-w-0 items-center" aria-label="VenYou - Beranda">
                 <x-brand-logo size="h-10 w-10" sub="Venue For You" />
             </a>
 
@@ -34,7 +34,7 @@
                 @endforeach
             </nav>
 
-            <div class="nav-actions flex items-center gap-2 text-sm">
+            <div class="nav-actions flex shrink-0 items-center gap-1 text-sm sm:gap-2">
                 <x-theme-toggle />
 
                 @auth
@@ -112,8 +112,9 @@
                         </div>
                     </details>
                 @else
-                    <a href="{{ Route::has('login') ? route('login') : '#' }}" class="btn btn-ghost">Masuk</a>
-                    <a href="{{ Route::has('register') ? route('register') : '#' }}" class="btn btn-primary rounded-full px-5">Daftar</a>
+                    {{-- Di HP hanya "Masuk" yang tampil supaya logo tidak tertutup; "Daftar" ada di drawer menu. --}}
+                    <a href="{{ Route::has('login') ? route('login') : '#' }}" class="btn btn-ghost !px-3 sm:!px-4">Masuk</a>
+                    <a href="{{ Route::has('register') ? route('register') : '#' }}" class="btn btn-primary hidden rounded-full px-5 sm:inline-flex">Daftar</a>
                 @endauth
 
                 {{-- Tombol Hamburger untuk Layar Mobile --}}

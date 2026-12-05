@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\Settings\ProfileController;
 use App\Http\Controllers\Admin\Settings\RoleController;
 use App\Http\Controllers\Admin\Settings\UserController;
 use App\Http\Controllers\Admin\VenueController;
+use App\Http\Controllers\Admin\VenuePhotoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -43,6 +44,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::put('/venue/{venue}', [VenueController::class, 'update'])->name('venues.update')->middleware('admin:venue-edit');
     Route::patch('/venue/{venue}/status', [VenueController::class, 'updateStatus'])->name('venues.status')->middleware('admin:venue-edit');
     Route::delete('/venue/{venue}', [VenueController::class, 'destroy'])->name('venues.destroy')->middleware('admin:venue-delete');
+
+    // Galeri foto venue (unggah banyak foto, kompres otomatis)
+    Route::post('/venue/{venue}/photos', [VenuePhotoController::class, 'store'])->name('venues.photos.store')->middleware(['throttle:20,1', 'admin:venue-edit']);
+    Route::put('/venue/{venue}/photos/{photo}', [VenuePhotoController::class, 'update'])->name('venues.photos.update')->middleware('admin:venue-edit');
+    Route::patch('/venue/{venue}/photos/{photo}/move', [VenuePhotoController::class, 'move'])->name('venues.photos.move')->middleware('admin:venue-edit');
+    Route::delete('/venue/{venue}/photos/{photo}', [VenuePhotoController::class, 'destroy'])->name('venues.photos.destroy')->middleware('admin:venue-edit');
 
     // Lapangan
     Route::post('/venue/{venue}/courts', [CourtController::class, 'store'])->name('venues.courts.store')->middleware('admin:venue-edit');
