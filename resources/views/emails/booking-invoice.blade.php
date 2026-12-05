@@ -10,21 +10,16 @@
     <tr>
         <td align="center">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;">
-                <tr>
-                    <td style="background:#0b1b3a;padding:22px 28px;">
-                        <span style="font-size:22px;font-weight:800;color:#ffffff;letter-spacing:-0.3px;">Ven<span style="color:#60a5fa;">You</span></span>
-                        <span style="float:right;font-size:12px;font-weight:700;color:#86efac;background:#14532d;border-radius:999px;padding:4px 10px;">LUNAS</span>
-                    </td>
-                </tr>
+                @include('emails._header', ['badge' => '✓ LUNAS'])
                 <tr>
                     <td style="padding:28px;">
                         <h1 style="margin:0 0 6px;font-size:20px;line-height:1.3;">Pembayaran berhasil, {{ $booking->customer_name }}!</h1>
                         <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#475569;">Terima kasih sudah memesan lewat VenYou. Berikut invoice dan detail E-Tiket kamu.</p>
 
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:20px;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eff6ff;border:1px solid #bfdbfe;border-left:4px solid #2563eb;border-radius:12px;margin-bottom:20px;">
                             <tr>
-                                <td style="padding:14px 18px;font-size:12px;color:#64748b;">KODE BOOKING</td>
-                                <td align="right" style="padding:14px 18px;font-size:18px;font-weight:800;letter-spacing:1px;">{{ $booking->code }}</td>
+                                <td style="padding:14px 18px;font-size:12px;color:#1d4ed8;font-weight:700;letter-spacing:1px;">KODE BOOKING</td>
+                                <td align="right" style="padding:14px 18px;font-size:18px;font-weight:800;letter-spacing:1px;color:#1e3a8a;">{{ $booking->code }}</td>
                             </tr>
                         </table>
 
@@ -81,8 +76,8 @@
                     </td>
                 </tr>
                 <tr>
-                    <td style="padding:16px 28px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;color:#94a3b8;text-align:center;">
-                        &copy; {{ now()->year }} VenYou — Venue For You · <a href="{{ config('app.url') }}" style="color:#94a3b8;">{{ parse_url(config('app.url'), PHP_URL_HOST) }}</a>
+                    <td style="padding:16px 28px;background:#eff6ff;border-top:1px solid #dbeafe;font-size:12px;color:#64748b;text-align:center;">
+                        &copy; {{ now()->year }} VenYou — Venue For You · <a href="{{ config('app.url') }}" style="color:#2563eb;">{{ parse_url(config('app.url'), PHP_URL_HOST) }}</a>
                     </td>
                 </tr>
             </table>
