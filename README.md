@@ -367,7 +367,7 @@ composer pint --dirty
 
 ## Tim Pengembang & Penulis
 
-Proyek ini dikembangkan oleh tim mahasiswa **S1 Teknik Informatika — Universitas Negeri Surabaya (UNESA)**, Angkatan 2025. Seluruh anggota berperan sebagai **Fullstack Developer** (backend, frontend, dan basis data).
+Proyek ini dikembangkan oleh tim mahasiswa **S1 Teknik Informatika — Universitas Negeri Surabaya (UNESA)**:
 
 | | Nama Anggota | Peran | Akun GitHub | Profil & Tautan |
 |:--:|---|---|---|---|
