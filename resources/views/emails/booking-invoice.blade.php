@@ -10,7 +10,7 @@
     <tr>
         <td align="center">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;">
-                @include('emails._header', ['badge' => '✓ LUNAS'])
+                @include('emails._header', ['badge' => 'LUNAS'])
                 <tr>
                     <td style="padding:28px;">
                         <h1 style="margin:0 0 6px;font-size:20px;line-height:1.3;">Pembayaran berhasil, {{ $booking->customer_name }}!</h1>
