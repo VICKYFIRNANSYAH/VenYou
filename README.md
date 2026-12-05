@@ -10,11 +10,19 @@
 ![Status](https://img.shields.io/badge/Status-Active%20%7C%20Production-success)
 
 <p align="center">
+  <a href="https://venyou.or.id" title="VenYou — Venue For You">
+    <img
+      src="./public/images/venyou-mark.png"
+      alt="Logo VenYou"
+      width="120"
+    />
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <a href="https://www.unesa.ac.id/" title="Universitas Negeri Surabaya">
     <img
       src="./docs/preview/logo_unesa.png"
       alt="Logo Universitas Negeri Surabaya (UNESA)"
-      width="130"
+      width="120"
     />
   </a>
 </p>
@@ -406,4 +414,5 @@ Proyek ini dikembangkan oleh tim mahasiswa **S1 Teknik Informatika — Universit
 
 ---
 
-> Dibuat untuk pemenuhan tugas Project Akhir mata kuliah **Pemrograman Berbasis Platform (PBP)** — Universitas Negeri Surabaya.
+> Dibuat untuk pemenuhan tugas Project Akhir mata kuliah **Pemrograman Berbasis Platform (PBP)**<br />
+> Universitas Negeri Surabaya.
