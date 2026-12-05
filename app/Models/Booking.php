@@ -2,13 +2,16 @@
 
 namespace App\Models;
 
+use App\Observers\BookingObserver;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
+#[ObservedBy(BookingObserver::class)]
 class Booking extends Model
 {
     public const STATUS_PENDING = 'pending';
@@ -26,7 +29,7 @@ class Booking extends Model
     protected $fillable = [
         'code', 'user_id', 'court_id', 'customer_name', 'customer_phone', 'customer_email',
         'booking_date', 'start_time', 'end_time', 'duration_hours', 'total_amount',
-        'status', 'expires_at', 'cancelled_at', 'notes',
+        'status', 'expires_at', 'cancelled_at', 'invoice_sent_at', 'notes',
     ];
 
     protected function casts(): array
@@ -35,6 +38,7 @@ class Booking extends Model
             'booking_date' => 'date',
             'expires_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'invoice_sent_at' => 'datetime',
         ];
     }
 
