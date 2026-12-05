@@ -35,8 +35,8 @@ Dibangun dengan arsitektur **Laravel 12**, antarmuka terkurasi **Tailwind CSS**,
 
 | Lingkungan | URL Akses | Keterangan |
 |---|---|---|
-| **Production** | [https://venyou.codea25.my.id](https://venyou.codea25.my.id) | Server produksi aktif (otomatis dideploy via push ke `main`) |
-| **Staging** | [https://stagging-venyou.codea25.my.id](https://stagging-venyou.codea25.my.id) | Server pengujian dan integrasi fitur baru |
+| **Production** | [https://venyou.or.id](https://venyou.or.id) | Server produksi aktif (otomatis dideploy via push ke `main`) |
+| **Staging** | [https://stagging.venyou.or.id](https://stagging.venyou.or.id) | Server pengujian dan integrasi fitur baru |
 
 ---
 
@@ -297,6 +297,18 @@ Setelah menjalankan `php artisan migrate --seed`, Anda dapat menggunakan akun ba
 |---|---|---|---|
 | **Super Admin** | `admin@venyou.id` | `password` | Akses penuh dashboard `/admin`, pengaturan role, kotak pesan, & laporan |
 | **Customer / User** | `customer@venyou.id` | `password` | Pemesanan venue publik, histori reservasi, & E-Tiket profil |
+
+---
+
+## Login dengan Google (OAuth 2.0)
+
+Tombol **Masuk/Daftar dengan Google** muncul otomatis bila `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` terisi di `.env`.
+
+1. Buka Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* (Web application).
+2. Isi **Authorized redirect URI** persis `{APP_URL}/auth/google/callback` (satu URI per lingkungan: lokal, staging, production).
+3. Salin Client ID dan Client Secret ke `.env`, lalu `php artisan config:clear`.
+
+Aturan: hanya email Google yang terverifikasi yang diterima; akun baru otomatis berperan *customer*; akun lama dengan email sama ditautkan (kata sandi akun yang emailnya belum terverifikasi dibuang demi keamanan); akun nonaktif ditolak.
 
 ---
 
