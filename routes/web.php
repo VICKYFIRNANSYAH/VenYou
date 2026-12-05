@@ -1,9 +1,11 @@
 <?php
 
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\ProfileController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ContactController;
@@ -42,6 +44,10 @@ Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:3
 Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->middleware('throttle:20,1')->name('auth.google');
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->middleware('throttle:20,1')->name('auth.google.callback');
 Route::post('/logout', [LoginController::class, 'destroy'])->name('logout');
+Route::get('/lupa-password', [ForgotPasswordController::class, 'create'])->name('password.request');
+Route::post('/lupa-password', [ForgotPasswordController::class, 'store'])->middleware('throttle:5,1')->name('password.email');
+Route::get('/reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
+Route::post('/reset-password', [ResetPasswordController::class, 'store'])->middleware('throttle:10,1')->name('password.update');
 
 // Katalog venue
 Route::get('/venues', [VenueCatalogController::class, 'index'])->name('venues.index');
