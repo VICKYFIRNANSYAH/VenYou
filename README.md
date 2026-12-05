@@ -300,6 +300,18 @@ Setelah menjalankan `php artisan migrate --seed`, Anda dapat menggunakan akun ba
 
 ---
 
+## Login dengan Google (OAuth 2.0)
+
+Tombol **Masuk/Daftar dengan Google** muncul otomatis bila `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` terisi di `.env`.
+
+1. Buka Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* (Web application).
+2. Isi **Authorized redirect URI** persis `{APP_URL}/auth/google/callback` (satu URI per lingkungan: lokal, staging, production).
+3. Salin Client ID dan Client Secret ke `.env`, lalu `php artisan config:clear`.
+
+Aturan: hanya email Google yang terverifikasi yang diterima; akun baru otomatis berperan *customer*; akun lama dengan email sama ditautkan (kata sandi akun yang emailnya belum terverifikasi dibuang demi keamanan); akun nonaktif ditolak.
+
+---
+
 ## Pengujian & Jaminan Kualitas (QA)
 
 Aplikasi ini dilengkapi dengan suite pengujian otomatis komprehensif yang memvalidasi integritas logika bisnis, izin otorisasi, keamanan webhook, dan konsistensi status transaksi:

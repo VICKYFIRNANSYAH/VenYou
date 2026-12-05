@@ -162,6 +162,8 @@
         </button>
     </form>
 
+    @include('auth._google', ['label' => 'Daftar dengan Google'])
+
     <div class="mt-6 text-center text-sm text-muted">
         Sudah punya akun?
         <a href="{{ route('login') }}" class="font-semibold text-brand hover:underline">
