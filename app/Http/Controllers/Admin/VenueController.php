@@ -57,6 +57,7 @@ class VenueController extends Controller
                     'rating' => $v->rating,
                     'reviews_count' => $v->reviews_count ?? 0,
                     'gmaps_url' => $v->gmaps_url,
+                    'photos' => $v->photos,
                 ];
             })->all();
         } else {
@@ -294,9 +295,7 @@ class VenueController extends Controller
 
             case 'delete':
                 foreach ($venues as $v) {
-                    if ($v->image && str_starts_with($v->image, 'venues/')) {
-                        $this->imageOptimizer->delete($v->image);
-                    }
+                    $this->deleteVenueMedia($v);
                     $v->delete();
                 }
 
@@ -306,12 +305,24 @@ class VenueController extends Controller
         return back();
     }
 
-    public function destroy(Venue $venue): RedirectResponse
+    /** Hapus foto cover dan seluruh foto galeri hasil unggahan dari disk (aset bawaan di folder public dibiarkan). */
+    private function deleteVenueMedia(Venue $venue): void
     {
-        $name = $venue->name;
         if ($venue->image && str_starts_with($venue->image, 'venues/')) {
             $this->imageOptimizer->delete($venue->image);
         }
+
+        foreach ($venue->photos as $photo) {
+            if ($photo->isUploaded()) {
+                $this->imageOptimizer->delete($photo->path);
+            }
+        }
+    }
+
+    public function destroy(Venue $venue): RedirectResponse
+    {
+        $name = $venue->name;
+        $this->deleteVenueMedia($venue);
         $venue->delete();
 
         return back()->with('success', "Venue {$name} berhasil dihapus.");
