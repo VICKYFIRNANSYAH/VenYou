@@ -35,8 +35,8 @@ Dibangun dengan arsitektur **Laravel 12**, antarmuka terkurasi **Tailwind CSS**,
 
 | Lingkungan | URL Akses | Keterangan |
 |---|---|---|
-| **Production** | [https://venyou.codea25.my.id](https://venyou.codea25.my.id) | Server produksi aktif (otomatis dideploy via push ke `main`) |
-| **Staging** | [https://stagging-venyou.codea25.my.id](https://stagging-venyou.codea25.my.id) | Server pengujian dan integrasi fitur baru |
+| **Production** | [https://venyou.or.id](https://venyou.or.id) | Server produksi aktif (otomatis dideploy via push ke `main`) |
+| **Staging** | [https://stagging.venyou.or.id](https://stagging.venyou.or.id) | Server pengujian dan integrasi fitur baru |
 
 ---
 
