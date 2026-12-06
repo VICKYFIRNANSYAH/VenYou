@@ -6,7 +6,7 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-06B6D4?logo=tailwindcss&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?logo=vite&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-263%20passed-success)
+![Tests](https://img.shields.io/badge/Tests-PHPUnit-success)
 ![Status](https://img.shields.io/badge/Status-Active%20%7C%20Production-success)
 
 <p align="center">
@@ -36,91 +36,123 @@
 
 **VenYou** adalah platform reservasi dan penyewaan venue olahraga (*futsal, badminton, basket, mini soccer*) modern, transparan, dan terpercaya. Platform ini dirancang untuk mengatasi permasalahan pencatatan jadwal manual di buku konvensional yang rentan terhadap jadwal ganda (*double booking*), keterlambatan rekonsiliasi pembayaran, serta proses verifikasi tiket yang memakan waktu.
 
-Dibangun dengan arsitektur **Laravel 13**, antarmuka terkurasi **Tailwind CSS**, dan alur pemrosesan pesanan berbasis *Service Pattern*, VenYou menghadirkan pengalaman sewa instan mulai dari pencarian jadwal waktu nyata (*real-time*), sistem penguncian slot otomatis anti-bentrok, penerbitan E-Tiket ber-QR code dinamis, hingga panel kontrol manajemen operasional staf/admin yang lengkap.
+Dibangun dengan arsitektur **Laravel 13**, antarmuka **Tailwind CSS 4**, dan alur pemrosesan pesanan berbasis *Service Pattern*, VenYou menghadirkan pengalaman sewa instan mulai dari pencarian jadwal waktu nyata (*real-time*), sistem penguncian slot otomatis anti-bentrok, penerbitan E-Tiket ber-QR code, email invoice otomatis, hingga panel kontrol operasional staf/admin yang lengkap.
 
 ---
 
-## Tautan Lingkungan & Akses Cepat
+## Daftar Isi
+
+- [Tautan Lingkungan](#tautan-lingkungan)
+- [Pratinjau Antarmuka](#pratinjau-antarmuka)
+- [Fitur Unggulan](#fitur-unggulan)
+- [Struktur Proyek](#struktur-proyek)
+- [Persyaratan Sistem](#persyaratan-sistem)
+- [Instalasi & Menjalankan Proyek](#instalasi--menjalankan-proyek)
+- [Akun Pengguna Bawaan](#akun-pengguna-bawaan)
+- [Login dengan Google](#login-dengan-google-oauth-20)
+- [Email (Lupa Password & Invoice)](#email-lupa-password--invoice)
+- [Pengujian & Kualitas Kode](#pengujian--kualitas-kode)
+- [Dokumentasi Lanjutan](#dokumentasi-lanjutan)
+- [Kontribusi & Keamanan](#kontribusi--keamanan)
+- [Kredit & Referensi](#kredit--referensi)
+- [Tim Pengembang](#tim-pengembang--penulis)
+
+---
+
+## Tautan Lingkungan
 
 | Lingkungan | URL Akses | Keterangan |
 |---|---|---|
 | **Production** | [https://venyou.or.id](https://venyou.or.id) | Server produksi aktif (otomatis dideploy via push ke `main`) |
-| **Staging** | [https://stagging.venyou.or.id](https://stagging.venyou.or.id) | Server pengujian dan integrasi fitur baru |
+| **Staging** | [https://stagging.venyou.or.id](https://stagging.venyou.or.id) | Server pengujian dan integrasi fitur baru (otomatis dideploy via push ke `staging`) |
 
 ---
 
 ## Pratinjau Antarmuka
 
-### 1. Beranda (Landing Page & Pencarian Cepat)
-Halaman muka publik yang menyajikan hero visual modern, form pencarian pintar (*olahraga, lokasi, tanggal, jam mulai, dan durasi*), statistik ringkas platform, kurasi venue terpopuler, serta panduan alur reservasi.
+Semua tangkapan layar diambil dari data contoh pada mode terang (*light mode*).
+
+### 1. Beranda & Pencarian Cepat
+Halaman muka publik dengan hero visual, form pencarian (*olahraga, lokasi, tanggal, jam mulai, dan durasi*), kurasi venue dengan rating tertinggi, serta panduan alur reservasi.
 
 <p align="center">
-  <img
-    src="./docs/preview/preview_beranda.png"
-    alt="VenYou — Halaman Beranda Utama"
-    width="840"
-    style="border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);"
-  />
+  <img src="./docs/preview/preview_beranda.webp" alt="VenYou — Halaman Beranda" width="840" />
 </p>
 
 ### 2. Katalog Venue & Filter Interaktif
-Katalog penjelajahan seluruh fasilitas olahraga dengan filter dinamis instan tanpa reload, kartu venue yang memuat tarif per jam, ulasan rating, fasilitas lapangan, badge ketersediaan, dan navigasi langsung ke jadwal.
+Penjelajahan seluruh fasilitas olahraga dengan filter dinamis, kartu venue berisi tarif per jam, rating, fasilitas, dan badge ketersediaan.
 
 <p align="center">
-  <img
-    src="./docs/preview/preview_katalog.png"
-    alt="VenYou — Katalog & Filter Venue Olahraga"
-    width="840"
-    style="border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);"
-  />
+  <img src="./docs/preview/preview_katalog.webp" alt="VenYou — Katalog dan Filter Venue" width="840" />
 </p>
 
-### 3. Alur Pemesanan & Matriks Jadwal Slot Lapangan
-Halaman detail venue yang menampilkan galeri foto, aturan tempat, peta lokasi, ulasan pengguna, serta matriks ketersediaan jam main per lapangan secara real-time lengkap dengan sistem penguncian slot otomatis (*slot holding* 30 menit).
+### 3. Jadwal Lapangan & Pemilihan Slot
+Matriks ketersediaan jam main per lapangan secara langsung. Pengguna memilih jam mulai dan jam selesai (maksimal 4 jam), total biaya terhitung otomatis.
 
 <p align="center">
-  <img
-    src="./docs/preview/preview_pemesanan.png"
-    alt="VenYou — Matriks Jadwal & Pemesanan Slot Lapangan"
-    width="840"
-    style="border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);"
-  />
+  <img src="./docs/preview/preview_jadwal.webp" alt="VenYou — Jadwal Lapangan dan Pemilihan Slot" width="840" />
 </p>
 
-### 4. Panel Administrasi & Pengelolaan Operasional
-Panel terproteksi RBAC untuk staf dan pengelola venue: memantau reservasi, verifikasi pembayaran, manajemen inventaris lapangan, rekapitulasi data pelanggan, dan kotak pesan masuk lengkap dengan seleksi massal (*bulk actions*).
+### 4. Data Pemesan & Pembayaran
+Langkah pengisian data pemesan dengan ringkasan pesanan. Slot ditahan 30 menit sambil menunggu pembayaran lewat VINSIA Pay.
 
 <p align="center">
-  <img
-    src="./docs/preview/preview_admin_table.png"
-    alt="VenYou — Panel Administrasi & Operasional"
-    width="840"
-    style="border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);"
-  />
+  <img src="./docs/preview/preview_checkout.webp" alt="VenYou — Data Pemesan dan Ringkasan Pesanan" width="840" />
 </p>
 
-### 5. Dialog Detail Interaktif (Portal-Style Modal)
-Tampilan dialog modal responsif bergaya portal dengan pemisahan 2 kolom kontak dan metadata, pembacaan pesan yang terstruktur, status audit, serta pintasan tindak lanjut cepat langsung ke nomor WhatsApp dan email pelanggan.
+### 5. E-Tiket Ber-QR Code
+Setelah pembayaran lunas, pesanan menerbitkan E-Tiket dengan kode booking dan QR Code untuk *check-in* di venue.
 
 <p align="center">
-  <img
-    src="./docs/preview/preview_admin_modal.png"
-    alt="VenYou — Dialog Detail Interaktif Portal Style"
-    width="580"
-    style="border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);"
-  />
+  <img src="./docs/preview/preview_etiket.webp" alt="VenYou — E-Tiket dengan QR Code" width="840" />
 </p>
 
-### 6. Audit Kinerja & Kecepatan Mobile (PageSpeed Insights 90+)
-Hasil pengujian performa Google PageSpeed Insights pada perangkat seluler (mobile) yang mencatat performa optimal 90+ berkat kompresi format WebP, caching browser jangka panjang, dan optimasi CSS non-blocking.
+### 6. Reservasi & Tiket (Admin)
+Panel terproteksi RBAC untuk memantau reservasi, status pembayaran dan kehadiran, filter, serta pemindaian QR.
 
 <p align="center">
-  <img
-    src="./docs/preview/preview_pagespeed.png"
-    alt="VenYou — Hasil Audit PageSpeed Insights Mobile 90+"
-    width="680"
-    style="border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);"
-  />
+  <img src="./docs/preview/preview_admin_reservasi.webp" alt="VenYou — Panel Admin Reservasi" width="840" />
+</p>
+
+### 7. Venue, Lapangan & Galeri Foto (Admin)
+Pengelolaan venue dan lapangan beserta tarif, jam operasional, dan fasilitas. Galeri foto mendukung unggah banyak file sekaligus, keterangan, pengaturan urutan, dan kompresi otomatis.
+
+<p align="center">
+  <img src="./docs/preview/preview_admin_venue.webp" alt="VenYou — Admin Venue dan Lapangan" width="840" />
+</p>
+
+<p align="center">
+  <img src="./docs/preview/preview_admin_galeri.webp" alt="VenYou — Galeri Foto Venue" width="840" />
+</p>
+
+### 8. Kotak Pesan (Admin)
+Pesan dari formulir kontak dengan penandaan baca otomatis dan pintasan balasan lewat WhatsApp atau email.
+
+<p align="center">
+  <img src="./docs/preview/preview_admin_pesan.webp" alt="VenYou — Detail Pesan Masuk" width="840" />
+</p>
+
+### 9. Accounting (Admin)
+Buku transaksi berisi pemasukan, pengeluaran, saldo bersih, dan pembayaran yang menunggu verifikasi, dengan ekspor ke spreadsheet.
+
+<p align="center">
+  <img src="./docs/preview/preview_admin_accounting.webp" alt="VenYou — Accounting" width="840" />
+</p>
+
+### 10. Email Transaksional
+Invoice & E-Tiket dikirim otomatis saat pembayaran terkonfirmasi, dan tautan atur ulang kata sandi dikirim pada alur lupa password.
+
+<p align="center">
+  <img src="./docs/preview/preview_email_invoice.webp" alt="VenYou — Email Invoice dan E-Tiket" width="380" />
+  &nbsp;&nbsp;
+  <img src="./docs/preview/preview_email_reset.webp" alt="VenYou — Email Atur Ulang Kata Sandi" width="380" />
+</p>
+
+### 11. Tampilan Seluler
+Antarmuka responsif untuk layar ponsel.
+
+<p align="center">
+  <img src="./docs/preview/preview_mobile_beranda.webp" alt="VenYou — Tampilan Seluler" width="260" />
 </p>
 
 ---
@@ -128,44 +160,54 @@ Hasil pengujian performa Google PageSpeed Insights pada perangkat seluler (mobil
 ## Fitur Unggulan
 
 ### 1. Katalog & Pencarian Multi-Kriteria
-- **Filter Cerdas**: Pengguna dapat mencari lapangan berdasarkan nama venue, kota/wilayah (Surabaya), tanggal main, cabang olahraga (*Futsal, Badminton, Basket*), dan durasi bermain (1 hingga 4 jam).
-- **Jadwal Real-Time**: Matriks ketersediaan slot jam main ditampilkan secara dinamis dengan penanda status kosong, dipesan, maupun sedang berlangsung.
+- **Filter Cerdas**: Cari berdasarkan nama venue, kota/wilayah, tanggal main, cabang olahraga (*Futsal, Badminton, Basket, Mini Soccer*), dan durasi bermain (1 hingga 4 jam).
+- **Jadwal Real-Time**: Matriks ketersediaan slot jam main dengan penanda kosong, penuh, dan lewat/tutup.
 
-### 2. Sistem Penguncian Slot Anti-Bentrok (Race-Condition Safe)
-- **Automatic Slot Holding**: Saat pengguna memilih jam dan masuk ke tahap reservasi, sistem secara otomatis mengunci slot tersebut selama 30 menit (`booking_hold_minutes`) guna mencegah pengguna lain mengambil jam yang sama secara bersamaan.
-- **Auto-Release Scheduler**: Perintah bawaan `php artisan bookings:expire-pending` yang dijalankan oleh cron scheduler setiap menit akan secara otomatis membatalkan pesanan yang melewati batas waktu pembayaran dan mengembalikan ketersediaan slot ke publik.
-- **Anti-Hoarding Protection**: Pembatasan maksimal transaksi tertunda (*pending*) per nomor WhatsApp/email untuk mencegah penimbunan slot sepihak.
+### 2. Penguncian Slot Anti-Bentrok
+- **Slot Holding**: Slot dikunci selama 30 menit (`BOOKING_HOLD_MINUTES`) sejak pesanan dibuat agar tidak diambil pengguna lain.
+- **Auto-Release**: Perintah `php artisan bookings:expire-pending` (dijalankan scheduler) membatalkan pesanan yang melewati batas waktu pembayaran dan mengembalikan slot.
+- **Anti-Hoarding**: Jumlah pesanan tertunda per nomor WhatsApp/email dibatasi.
+- **Aman terhadap Race Condition**: Pembuatan pesanan memakai penguncian baris database.
 
-### 3. Alur Pembayaran & E-Tiket Digital
-- **Pembayaran via VINSIA Pay**: Popup pembayaran (Snap) dengan QRIS, Virtual Account (BCA, BNI, BRI, Mandiri, Permata, CIMB), dan Indomaret. Tersedia lingkungan **sandbox** (staging) dan **production**.
+### 3. Pembayaran & E-Tiket
+- **VINSIA Pay**: Popup pembayaran (Snap) dengan QRIS, Virtual Account (BCA, BNI, BRI, Mandiri, Permata, CIMB), dan Indomaret. Tersedia lingkungan **sandbox** (staging) dan **production**.
 - **Penjaga Lingkungan Kredensial**: Kunci sandbox tidak bisa dipakai di production dan sebaliknya; ketidaksesuaian `APP_ENV` dengan `VINSIA_PAY_ENV` memblokir pemanggilan gateway dan webhook.
-- **Verifikasi Webhook Bersignature**: Webhook diverifikasi dengan HMAC-SHA256 (V2: `timestamp.body` dengan Client Secret) serta batas umur timestamp untuk mencegah manipulasi dan replay.
-- **E-Tiket Ber-QR Code Dinamis**: Setiap pesanan yang terkonfirmasi menerbitkan kode booking alfanumerik unik dan QR Code dinamis yang memuat payload terverifikasi untuk proses *check-in* di pintu masuk venue.
+- **Webhook Bersignature**: Diverifikasi dengan HMAC-SHA256 (V2: `timestamp.body` dengan Client Secret), batas umur timestamp untuk mencegah *replay*, pengecekan nominal, dan penolakan pengiriman ganda.
+- **E-Tiket Ber-QR Code**: Setiap pesanan lunas menerbitkan kode booking unik dan QR Code untuk *check-in*. Halaman tiket diakses lewat tautan bertanda tangan (*signed URL*).
 
-### 4. Scanner QR Code Terintegrasi
-- **Kamera Scanner Bawaan**: Panel staf/admin dilengkapi pemindai kamera QR interaktif berbasis HTML5 untuk memvalidasi tiket pemain secara langsung di lokasi.
-- **Pencegahan Tiket Ganda**: Sistem secara otomatis menandai tiket yang telah dipakai (*checked-in*) dan memblokir upaya scan ulang pada tiket yang sama.
+### 4. Scanner QR Code
+- **Kamera Scanner Bawaan**: Panel admin memiliki pemindai QR berbasis HTML5 untuk memvalidasi tiket di lokasi.
+- **Pencegahan Tiket Ganda**: Tiket yang sudah dipakai (*checked-in*) ditandai dan scan ulang diblokir.
 
-### 5. Akun, Login Google & Ulasan Venue
+### 5. Akun, Login Google & Ulasan
 - **Masuk/Daftar dengan Google (OAuth 2.0)**: Hanya email Google terverifikasi yang diterima; akun lama dengan email sama otomatis ditautkan.
-- **Rating & Ulasan**: Pelanggan dapat menilai venue (1-5 bintang) dan menulis ulasan **setelah booking selesai**, satu ulasan per booking. Rating venue dihitung ulang otomatis dan admin dapat memoderasi ulasan.
+- **Lupa Password**: Tautan atur ulang dikirim lewat email, berlaku terbatas dan sekali pakai; semua sesi lama dicabut setelah kata sandi diganti.
+- **Rating & Ulasan**: Pelanggan menilai venue (1–5 bintang) setelah booking selesai, satu ulasan per booking, dengan moderasi admin.
 
-### 6. Optimasi Media Otomatis
-- **Kompresi Saat Unggah**: Foto venue dan foto profil dikoreksi orientasinya (EXIF), dibersihkan metadatanya, dikecilkan, diubah ke **WebP**, dan dibuatkan thumbnail. Foto profil dipotong persegi 400px.
-- **Galeri Foto Multi-File**: Admin mengunggah beberapa foto sekaligus per venue (maks. 12 foto), lengkap dengan keterangan, pengaturan urutan, dan hapus. File dan thumbnail ikut terhapus saat foto atau venue dihapus.
-- **Perintah `media:optimize`**: Mengoptimasi file lama yang sudah terunggah (mode simulasi secara default, `--force` untuk menerapkan).
+### 6. Email Transaksional
+- **Invoice & E-Tiket** dikirim sekali per pesanan saat pembayaran terkonfirmasi (dari jalur webhook, sinkronisasi status, maupun admin).
+- **Antrean**: Seluruh email dikirim lewat *queue* sehingga tidak memperlambat respons.
+- **Penyedia SMTP** dapat diganti lewat `.env`; panduan ada di [`docs/MAIL.md`](docs/MAIL.md).
 
-### 7. Panel Administrasi Komprehensif (RBAC)
-- **Role & Permission Granular**: Pengaturan hak akses staf bertingkat (*Admin*, *Operator*, *Viewer*) menggunakan model permission granular (`booking-list`, `venue-edit`, `message-delete`, `report-export`, dll.).
-- **Manajemen Venue & Lapangan**: Pembuatan profil venue, pengelolaan beberapa lapangan (*courts*) dalam satu venue, penetapan tarif per jam, koordinat peta lokasi, dan galeri foto multi-file yang dikompres otomatis.
-- **Kotak Pesan Kontak**: Pengelolaan pesan kontak masuk dengan penyaringan status (*Semua*, *Belum Dibaca*, *Sudah Dibaca*), penandaan otomatis saat dibuka, dan fitur aksi massal (*bulk action*).
-- **Audit Trail (Activity Log)**: Pencatatan otomatis riwayat aktivitas administratif krusial (pembatalan booking, pembaruan venue, perubahan role) lengkap dengan pencatat waktu dan pengguna penanggung jawab.
-- **Laporan & Ekspor CSV**: Rekapitulasi transaksi dan pendapatan berkala yang dapat diekspor langsung ke spreadsheet, dilengkapi pembersihan karakter formula (*CSV injection protection*).
+### 7. Optimasi Media Otomatis
+- **Kompresi Saat Unggah**: Foto venue dan foto profil dikoreksi orientasinya (EXIF), dibersihkan metadatanya, dikecilkan, diubah ke **WebP**, dan dibuatkan thumbnail.
+- **Galeri Foto Multi-File**: Admin mengunggah beberapa foto sekaligus per venue (maks. 12 foto) dengan keterangan, urutan, dan hapus.
+- **Perintah `media:optimize`**: Mengoptimasi file lama (mode simulasi secara default, `--force` untuk menerapkan).
 
-### 8. Performa, Keamanan & Aksesibilitas Web
-- **Optimasi Mobile Core Web Vitals**: LCP (*Largest Contentful Paint*) di bawah 2.5 detik dengan *preload tag*, kompresi format WebP (penghematan aset > 90%), dan *browser caching* 1 tahun melalui konfigurasi `.htaccess`.
-- **Standar Aksesibilitas (WCAG AA)**: Seluruh kontrol formulir terikat dengan atribut label & aria yang valid, serta rasio kontras warna teks di atas 4.5:1.
-- **Keamanan Berlapis**: Proteksi bawaan terhadap SQL Injection melalui Eloquent ORM, pencegahan Cross-Site Scripting (XSS), token CSRF pada seluruh transaksi POST/PATCH/DELETE, serta validasi hak akses middleware `auth` dan `role`.
+### 8. Asisten Chatbot
+- **VenYou Asistance**: Asisten percakapan yang membantu mencari venue, jadwal, dan lokasi terdekat, serta mengarahkan ke pemesanan.
+
+### 9. Panel Administrasi (RBAC)
+- **Role & Permission Granular**: Hak akses bertingkat (*Admin*, *Operator*, *Viewer*) dengan permission seperti `booking-list`, `venue-edit`, `message-delete`, `report-export`.
+- **Manajemen Venue & Lapangan**: Profil venue, banyak lapangan per venue, tarif per jam, koordinat peta, dan galeri foto.
+- **Kotak Pesan**: Penyaringan status, penandaan otomatis saat dibuka, dan aksi massal.
+- **Audit Trail (Activity Log)**: Riwayat aktivitas administratif lengkap dengan waktu dan pengguna.
+- **Laporan & Ekspor**: Rekap transaksi dan pendapatan yang dapat diekspor (CSV/XLSX) dengan perlindungan *CSV injection*.
+
+### 10. Keamanan & Aksesibilitas
+- Proteksi SQL Injection lewat Eloquent, pencegahan XSS, token CSRF pada seluruh transaksi, serta middleware `auth` dan `role`.
+- Header keamanan (HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) dan pembatasan laju (*rate limit*) pada login serta lupa password.
+- Kontrol formulir memakai label dan atribut ARIA yang valid.
 
 ---
 
@@ -177,54 +219,49 @@ VenYou/
 │   ├── Console/Commands/       # Perintah terjadwal (bookings:expire-pending, media:optimize, bersihkan chatbot)
 │   ├── Http/
 │   │   ├── Controllers/
-│   │   │   ├── Admin/          # Controller panel admin (Booking, Venue, Message, User, Report)
-│   │   │   ├── Auth/           # Controller autentikasi (Login, Register, Logout, Google OAuth)
-│   │   │   └── ...             # Controller publik (Catalog, Booking, Contact, FAQ)
-│   │   ├── Middleware/         # Filter otentikasi, otorisasi RBAC, & proteksi sesi
-│   │   └── Requests/           # Validasi formulir HTTP request
-│   ├── Models/                 # Eloquent ORM (Booking, Venue, VenuePhoto, VenueReview, Court, Role, User)
-│   ├── Services/               # Logika bisnis terisolasi (Booking, VinsiaPay, Review, ImageCompression, VenueCatalog)
-│   └── Support/                # Helper pemformatan mata uang, tanggal, & utilitas
-├── config/                     # Konfigurasi sistem (venyou.php, database, cache, auth)
+│   │   │   ├── Admin/          # Controller panel admin
+│   │   │   ├── Auth/           # Login, register, logout, lupa/atur ulang password, Google OAuth
+│   │   │   └── ...             # Controller publik (katalog, booking, kontak, FAQ, pembayaran)
+│   │   ├── Middleware/         # Otentikasi, otorisasi RBAC, header keamanan
+│   │   └── Requests/           # Validasi formulir
+│   ├── Mail/                   # Mailable (BookingInvoiceMail)
+│   ├── Models/                 # Eloquent (Booking, Venue, VenuePhoto, VenueReview, Court, Payment, Role, User, ...)
+│   ├── Notifications/          # Notifikasi (ResetPasswordNotification)
+│   ├── Observers/              # Observer model (BookingObserver: kirim invoice sekali)
+│   ├── Services/               # Logika bisnis (Booking, VinsiaPay, Review, ImageCompression, VenueCatalog, Chatbot)
+│   └── Support/                # Helper format, pembaca pin Google Maps, data demo
+├── config/                     # Konfigurasi (venyou.php, admin_menu.php, auth, cache, mail)
 ├── database/
-│   ├── factories/              # Factory data dummy untuk testing
-│   ├── migrations/             # Skema tabel database MySQL
-│   └── seeders/                # Data awal venue, lapangan, dan konfigurasi role
-├── docs/                       # Dokumentasi arsitektur, pedoman kontribusi, & pratinjau visual
+│   ├── factories/              # Factory data uji
+│   ├── migrations/             # Skema tabel
+│   └── seeders/                # Peran, akun bawaan, dan data venue
+├── docs/                       # Dokumentasi (lihat bagian Dokumentasi Lanjutan)
 │   ├── menu/                   # Dokumentasi tiap menu (publik & admin)
-│   ├── preview/                # Tangkapan layar antarmuka untuk dokumentasi
-│   ├── DESIGN-SYSTEM.md        # Panduan token warna, tipografi, & komponen
-│   └── STRUCTURE.md            # Konvensi modul dan penambahan menu admin
-├── public/
-│   ├── images/                 # Aset grafis resmi (logo, hero slider WebP, foto venue)
-│   └── .htaccess               # Aturan rewrite server & caching aset statis
+│   └── preview/                # Tangkapan layar untuk README
+├── public/images/              # Logo dan aset grafis venue
 ├── resources/
-│   ├── css/                    # Tailwind CSS 4 & styling kustom
-│   ├── js/                     # Skrip interaktif (scanner QR, modul notifikasi toast, slider)
-│   └── views/                  # Template Blade (layout publik, panel admin, komponen)
-├── routes/
-│   ├── admin.php               # Rute panel administrasi terproteksi RBAC
-│   ├── auth.php                # Rute alur masuk & pendaftaran akun
-│   └── web.php                 # Rute utama katalog publik & reservasi
+│   ├── css/                    # Tailwind CSS 4 dan token desain
+│   ├── js/                     # Skrip interaktif (scanner QR, toast, slider, chatbot)
+│   └── views/                  # Template Blade (layout, halaman, email, komponen)
+├── routes/                     # web.php, admin.php, auth.php
 └── tests/
-    ├── Feature/                # Pengujian alur sistem (Admin, Booking, Security, Venue, Catalog)
-    └── Unit/                   # Pengujian logika unit terisolasi
+    ├── Feature/                # Pengujian alur sistem
+    └── Unit/                   # Pengujian unit
 ```
 
 ---
 
 ## Persyaratan Sistem
 
-- **PHP**: Versi **8.3** atau lebih baru (dibutuhkan Laravel 13)
-- **Composer**: Versi **2.6+**
-- **Node.js**: Versi **20.x LTS** atau lebih baru & **NPM**
-- **Database**: **MySQL 8.0+** atau **MariaDB 10.4+**
-- **Ekstensi PHP Wajib**:
-  - `pdo_mysql`, `openssl`, `mbstring`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `gd`, `fileinfo`
+- **PHP**: 8.3 atau lebih baru
+- **Composer**: 2.6+
+- **Node.js**: 20.x LTS atau lebih baru dan NPM
+- **Database**: MySQL 8.0+ atau MariaDB 10.4+
+- **Ekstensi PHP**: `pdo_mysql`, `openssl`, `mbstring`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `gd`, `fileinfo`
 
 ---
 
-## Panduan Instalasi & Menjalankan Proyek
+## Instalasi & Menjalankan Proyek
 
 ### 1. Kloning Repositori
 
@@ -233,30 +270,24 @@ git clone https://github.com/VICKYFIRNANSYAH/VenYou.git
 cd VenYou
 ```
 
-### 2. Pasang Dependensi Backend & Frontend
+### 2. Pasang Dependensi
 
 ```bash
-# Pasang paket PHP via Composer
 composer install
-
-# Pasang dependensi JavaScript & CSS
 npm install
 ```
 
-### 3. Konfigurasi Lingkungan (.env)
-
-Salin template konfigurasi `.env.example` ke file `.env` baru:
+### 3. Konfigurasi Lingkungan
 
 ```bash
 cp .env.example .env
 ```
 
-Buka file `.env` dan sesuaikan koneksi database MySQL lokal Anda:
+Sesuaikan nilai penting berikut di `.env`:
 
 ```env
 APP_NAME=VenYou
 APP_ENV=local
-APP_KEY=
 APP_DEBUG=true
 APP_URL=http://localhost:8000
 
@@ -267,15 +298,12 @@ DB_DATABASE=venyou
 DB_USERNAME=root
 DB_PASSWORD=
 
-# Konfigurasi Fitur VenYou
+# Fitur VenYou
 VENYOU_DEMO_DATA=false
 BOOKING_HOLD_MINUTES=30
 BOOKING_WINDOW_DAYS=7
-VENYOU_WHATSAPP_NUMBER=6285936577552
-VENYOU_WHATSAPP_DISPLAY="+62 859-3657-7552"
-VENYOU_WHATSAPP_URL="https://wa.me/6285936577552"
 
-# Pembayaran VINSIA Pay (sandbox untuk lokal/staging, production hanya di server produksi)
+# Pembayaran VINSIA Pay (sandbox untuk lokal/staging)
 VINSIA_PAY_ENV=sandbox
 VINSIA_PAY_CLIENT_KEY=
 VINSIA_PAY_SERVER_KEY=
@@ -286,76 +314,112 @@ VINSIA_PAY_WEBHOOK_URL=http://localhost:8000/payment/webhook
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 GOOGLE_REDIRECT_URI=http://localhost:8000/auth/google/callback
+
+# Email (lokal cukup "log"; lihat docs/MAIL.md untuk SMTP)
+MAIL_MAILER=log
 ```
 
-> Daftar lengkap variabel ada di `.env.example`. Jangan memakai kunci production di lingkungan lokal atau staging, dan jangan pernah commit file `.env`.
+> Daftar lengkap variabel ada di `.env.example`. Jangan memakai kunci production di lingkungan lokal atau staging, dan jangan pernah mengunggah file `.env`.
 
-### 4. Generate Kunci Enkripsi & Migrasi Database
+### 4. Kunci Aplikasi & Database
 
-Pastikan basis data dengan nama `venyou` telah dibuat di MySQL, lalu jalankan:
+Buat database `venyou` di MySQL, lalu:
 
 ```bash
-# Generate application key
 php artisan key:generate
-
-# Migrasi tabel dan isi data awal venue & role
 php artisan migrate --seed
 ```
 
-### 5. Kompilasi Aset Frontend
+### 5. Aset Frontend
 
 ```bash
-# Untuk mode pengembangan (hot reload):
-npm run dev
-
-# Atau kompilasi produksi siap pakai:
-npm run build
+npm run dev      # pengembangan (hot reload)
+npm run build    # produksi
 ```
 
-### 6. Jalankan Server Lokal
+### 6. Jalankan Aplikasi
 
 ```bash
 php artisan serve
 ```
 
-Aplikasi siap diakses melalui peramban di alamat: **`http://localhost:8000`**
+Email dan beberapa tugas lain berjalan lewat antrean, jadi jalankan pekerja di terminal terpisah:
+
+```bash
+php artisan queue:work
+```
+
+Aplikasi dapat dibuka di **`http://localhost:8000`**.
 
 ---
 
-## Akun Pengguna Bawaan (Default Credentials)
+## Akun Pengguna Bawaan
 
-Setelah menjalankan `php artisan migrate --seed`, Anda dapat menggunakan akun bawaan berikut untuk menguji sistem. Kata sandi dapat diubah lewat `SEED_DEFAULT_PASSWORD` di `.env`; seeder akun ini otomatis dilewati di `APP_ENV=production`:
+Setelah `php artisan migrate --seed`, akun berikut tersedia untuk pengujian. Kata sandi dapat diubah lewat `SEED_DEFAULT_PASSWORD` di `.env`; seeder akun ini dilewati otomatis saat `APP_ENV=production`.
 
-| Peran (Role) | Email | Kata Sandi | Akses Utama |
+| Peran | Email | Kata Sandi | Akses Utama |
 |---|---|---|---|
-| **Super Admin** | `admin@venyou.id` | `password` | Akses penuh dashboard `/admin`, pengaturan role, kotak pesan, & laporan |
-| **Customer / User** | `customer@venyou.id` | `password` | Pemesanan venue publik, histori reservasi, & E-Tiket profil |
+| **Super Admin** | `admin@venyou.id` | `password` | Dashboard `/admin`, pengaturan role, kotak pesan, laporan |
+| **Customer** | `customer@venyou.id` | `password` | Pemesanan venue, riwayat reservasi, E-Tiket |
 
 ---
 
 ## Login dengan Google (OAuth 2.0)
 
-Tombol **Masuk/Daftar dengan Google** muncul otomatis bila `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` terisi di `.env`.
+Tombol **Masuk/Daftar dengan Google** muncul otomatis bila `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` terisi.
 
 1. Buka Google Cloud Console → APIs & Services → Credentials → *Create OAuth client ID* (Web application).
-2. Isi **Authorized redirect URI** persis `{APP_URL}/auth/google/callback` (satu URI per lingkungan: `http://localhost:8000`, `https://stagging.venyou.or.id`, dan `https://venyou.or.id`).
-3. Salin Client ID dan Client Secret ke `.env`, lalu `php artisan config:clear`.
+2. Isi **Authorized redirect URI** persis `{APP_URL}/auth/google/callback` (satu per lingkungan: `http://localhost:8000`, `https://stagging.venyou.or.id`, `https://venyou.or.id`).
+3. Salin Client ID dan Client Secret ke `.env`, lalu jalankan `php artisan config:clear`.
 
-Aturan: hanya email Google yang terverifikasi yang diterima; akun baru otomatis berperan *customer*; akun lama dengan email sama ditautkan (kata sandi akun yang emailnya belum terverifikasi dibuang demi keamanan); akun nonaktif ditolak.
+Aturan: hanya email Google terverifikasi yang diterima; akun baru berperan *customer*; akun lama dengan email sama ditautkan; akun nonaktif ditolak.
 
 ---
 
-## Pengujian & Jaminan Kualitas (QA)
+## Email (Lupa Password & Invoice)
 
-Aplikasi ini dilengkapi dengan suite pengujian otomatis komprehensif yang memvalidasi integritas logika bisnis, izin otorisasi, keamanan webhook, dan konsistensi status transaksi:
+Dua email transaksional dikirim lewat antrean:
+
+| Email | Pemicu |
+|---|---|
+| Atur ulang kata sandi | Pengguna mengisi formulir *Lupa kata sandi* |
+| Invoice & E-Tiket | Pesanan terkonfirmasi (pembayaran lunas), dikirim sekali per pesanan |
+
+Untuk pengembangan lokal biarkan `MAIL_MAILER=log` agar isi email tertulis di `storage/logs`. Konfigurasi SMTP, DNS (SPF, DKIM, DMARC), dan cara uji kirim ada di [`docs/MAIL.md`](docs/MAIL.md).
+
+---
+
+## Pengujian & Kualitas Kode
 
 ```bash
-# Menjalankan seluruh rangkaian tes otomatis (263 tests, 1216 assertions)
-php artisan test
-
-# Menjalankan standarisasi gaya kode PHP (PSR-12 / Laravel Preset)
-composer pint --dirty
+php artisan test          # seluruh tes otomatis (PHPUnit)
+composer pint --dirty     # gaya kode (Laravel Pint)
+npm run build             # pastikan aset terkompilasi
 ```
+
+Setiap Pull Request ke `main` menjalankan CI (tes, Pint, build) serta pemindaian keamanan (audit dependensi dan deteksi rahasia).
+
+---
+
+## Dokumentasi Lanjutan
+
+| Dokumen | Isi |
+|---|---|
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Standar engineering, alur Git, dan Pull Request |
+| [`SECURITY.md`](SECURITY.md) | Kebijakan pelaporan celah keamanan |
+| [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | Tata perilaku kolaborasi |
+| [`CHANGELOG.md`](CHANGELOG.md) | Riwayat perubahan |
+| [`docs/STRUCTURE.md`](docs/STRUCTURE.md) | Peta folder dan cara menambah menu admin |
+| [`docs/DESIGN-SYSTEM.md`](docs/DESIGN-SYSTEM.md) | Token warna, tipografi, dan komponen |
+| [`docs/MAIL.md`](docs/MAIL.md) | Konfigurasi dan operasional email |
+| [`docs/DOMAIN-MIGRASI.md`](docs/DOMAIN-MIGRASI.md) | Catatan perpindahan domain |
+| [`docs/menu/`](docs/menu/README.md) | Dokumentasi setiap menu publik dan admin |
+
+---
+
+## Kontribusi & Keamanan
+
+Kontribusi disambut. Baca [`CONTRIBUTING.md`](CONTRIBUTING.md) sebelum membuka Pull Request. Untuk melaporkan celah keamanan, ikuti [`SECURITY.md`](SECURITY.md) dan jangan membuka isu publik.
 
 ---
 
@@ -366,10 +430,11 @@ composer pint --dirty
 | **Framework Utama** | [Laravel 13](https://laravel.com/) |
 | **Login Sosial** | [Laravel Socialite](https://laravel.com/docs/socialite) (Google OAuth 2.0) |
 | **Gateway Pembayaran** | [VINSIA Pay](https://pay.vinsia.web.id/) |
+| **Layanan Email** | [Resend](https://resend.com/) (SMTP) |
 | **CSS Framework** | [Tailwind CSS 4](https://tailwindcss.com/) |
-| **Bundler & Build Tool** | [Vite](https://vitejs.dev/) |
+| **Bundler** | [Vite](https://vitejs.dev/) |
 | **Ikon Antarmuka** | [Lucide Icons](https://lucide.dev/) |
-| **Logo UNESA** | [Universitas Negeri Surabaya](https://www.unesa.ac.id/) (Aset resmi lokal `docs/preview/logo_unesa.png`) |
+| **Logo UNESA** | [Universitas Negeri Surabaya](https://www.unesa.ac.id/) (aset lokal `docs/preview/logo_unesa.png`) |
 
 ---
 
