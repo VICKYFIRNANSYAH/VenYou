@@ -36,15 +36,18 @@ Alur dari memilih jam sampai pesanan lunas dan siap dipakai di venue.
 - Pembayaran yang masuk setelah batas waktu hanya mengonfirmasi pesanan bila slotnya masih kosong; selain itu ditandai perlu refund di Activity Log.
 - Tamu tidak perlu akun. Bila tautan status hilang, tamu cukup menyebut nama atau nomor HP ke petugas; petugas mencarinya lewat modal scan di menu Reservasi.
 - Pemesan yang sedang login otomatis mendapat pesanannya di riwayat Profil.
+- Saat pesanan menjadi `confirmed`, **email Invoice dan E-Tiket** dikirim otomatis ke email pemesan, sekali per pesanan (penanda `bookings.invoice_sent_at`), lewat antrean. Berlaku untuk jalur webhook, sinkronisasi status, maupun konfirmasi admin. Email memuat rincian pesanan dan tautan tiket bertanda tangan.
+- Pembayaran dengan `fraud_status` `deny` dianggap gagal dan `challenge` tidak dilunasi sampai ditinjau.
 
 ## File terkait
 - Controller: `app/Http/Controllers/BookingController.php`, `app/Http/Controllers/PaymentController.php`
 - Service: `app/Services/BookingService.php`, `app/Services/VinsiaPayService.php`
 - Request: `app/Http/Requests/CheckoutRequest.php`, `StoreBookingRequest.php`
+- Email: `app/Mail/BookingInvoiceMail.php`, `app/Observers/BookingObserver.php`, `resources/views/emails/booking-invoice.blade.php` (panduan: `docs/MAIL.md`)
 - Command: `app/Console/Commands/ExpirePendingBookingsCommand.php`
 - Konfigurasi: `config/venyou.php`, `config/vinsiapay.php`
 - View: `resources/views/booking/checkout.blade.php`, `booking/show.blade.php`
 - Script: `resources/js/modules/countdown.js`
 
 ## Pengujian
-- `tests/Feature/BookingFlowTest.php`, `PaymentTest.php`, `BookingPaymentCheckinEndToEndTest.php`, `SecurityHardeningTest.php`
+- `tests/Feature/BookingFlowTest.php`, `PaymentTest.php`, `BookingPaymentCheckinEndToEndTest.php`, `SecurityHardeningTest.php``SecurityHardeningTest.php`, `BookingInvoiceTest.php`
