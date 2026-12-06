@@ -104,6 +104,8 @@ class PaymentController extends Controller
         // Id kiriman unik: kiriman ganda (retry) cukup dijawab 200 tanpa diproses ulang.
         $deliveryId = (string) $request->header('X-Vinsia-Pay-Delivery', '');
         if ($deliveryId !== '' && ! Cache::add('vinsiapay:delivery:'.$deliveryId, true, now()->addDay())) {
+            Log::info('VINSIA PAY webhook duplikat diabaikan', ['delivery' => $deliveryId]);
+
             return response()->json(['status' => 'duplicate']);
         }
 
@@ -129,9 +131,7 @@ class PaymentController extends Controller
             return response()->json(['status' => 'ok']); // tetap 200 supaya tidak retry
         }
 
-        $status = strtolower($payload['transaction_status'] ?? '');
-        $isPaid = in_array($status, ['settlement', 'capture'], true);
-        $isFailed = in_array($status, ['expire', 'cancel', 'deny'], true);
+        [$isPaid, $isFailed] = $this->classifyStatus($payload);
 
         if ($isPaid) {
             $this->markPaymentPaid($payment, $payload);
@@ -158,10 +158,10 @@ class PaymentController extends Controller
         $remote = $this->vinsiaPay->getStatus($payment->order_id);
 
         if ($remote) {
-            $status = strtolower($remote['transaction_status'] ?? '');
-            if (in_array($status, ['settlement', 'capture'], true)) {
+            [$isPaid, $isFailed] = $this->classifyStatus($remote);
+            if ($isPaid) {
                 $this->markPaymentPaid($payment, $remote);
-            } elseif (in_array($status, ['expire', 'cancel', 'deny'], true)) {
+            } elseif ($isFailed && $payment->status !== Payment::STATUS_PAID) {
                 $payment->update(['status' => Payment::STATUS_FAILED, 'payload' => $remote]);
             }
         }
@@ -171,6 +171,28 @@ class PaymentController extends Controller
             'booking_status' => $booking->fresh()->status,
             'remote' => $remote,
         ]);
+    }
+
+    /**
+     * Tentukan hasil bayar dari status gateway.
+     * Lunas hanya bila settlement/capture dan fraud_status bukan deny/challenge; fraud deny dianggap gagal.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array{0: bool, 1: bool} [lunas, gagal]
+     */
+    private function classifyStatus(array $data): array
+    {
+        $status = strtolower((string) ($data['transaction_status'] ?? ''));
+        $fraud = strtolower((string) ($data['fraud_status'] ?? ''));
+
+        if ($fraud === 'deny') {
+            return [false, true];
+        }
+
+        $isPaid = in_array($status, ['settlement', 'capture'], true) && $fraud !== 'challenge';
+        $isFailed = in_array($status, ['expire', 'cancel', 'deny'], true);
+
+        return [$isPaid, $isFailed];
     }
 
     /** Refund dari gateway: tandai pembayaran, batalkan pesanan, dan catat agar admin tahu. */
