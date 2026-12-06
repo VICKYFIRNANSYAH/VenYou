@@ -5,7 +5,7 @@
 
 ## 1. Aturan emas
 
-0. **Versi acuan:** Laravel 12 + Tailwind CSS 4 (sama dengan materi Tugas 6). Jangan menurunkan/menaikkan versi mayor tanpa kesepakatan tim.
+0. **Versi acuan:** Laravel 13 + Tailwind CSS 4. Jangan menurunkan/menaikkan versi mayor tanpa kesepakatan tim.
 1. **Jangan tulis warna hex / `blue-500` / `bg-white` langsung di view.** Pakai token (bagian 2). Token otomatis berganti saat mode gelap.
 2. **Jangan membuat `<html>`/`<head>` baru.** Pakai `@extends('layouts.app' | 'layouts.admin' | 'layouts.guest')`. Font, tema, dan favicon hanya diatur di `partials/head.blade.php`.
 3. **Jangan menambah `<link>` font atau CDN.** Font di-host sendiri lewat npm (`@fontsource-variable/*`).
