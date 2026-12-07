@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#1D63ED">
 <link rel="icon" type="image/png" href="{{ asset('images/venyou-mark.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('images/venyou-mark.png') }}">
+<link rel="canonical" href="{{ rtrim(config('venyou.canonical_url'), '/').'/'.ltrim(request()->path(), '/') }}">
 
 @stack('preload')
 

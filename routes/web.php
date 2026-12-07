@@ -11,6 +11,7 @@ use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\VenueCatalogController;
 use App\Models\Venue;
 use Illuminate\Support\Facades\Route;
@@ -65,6 +66,10 @@ Route::redirect('/syarat-dan-ketentuan', '/syarat-ketentuan', 301);
 
 // FAQ
 Route::view('/faq', 'faq')->name('faq.index');
+
+// SEO: robots.txt dan sitemap.xml dinamis (menggantikan public/robots.txt statis)
+Route::get('/robots.txt', [SeoController::class, 'robots']);
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap']);
 
 // Profil pengguna, riwayat booking, & asisten chatbot (terpadu khusus user login)
 Route::middleware('auth')->group(function () {
