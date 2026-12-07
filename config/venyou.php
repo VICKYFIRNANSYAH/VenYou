@@ -26,6 +26,9 @@ return [
     /** Alamat balasan (Reply-To) email invoice; kosongkan bila belum ada kotak masuk dukungan. */
     'support_email' => env('VENYOU_SUPPORT_EMAIL'),
 
+    // Alamat resmi situs production; dipakai untuk canonical, robots.txt, dan sitemap.
+    'canonical_url' => env('VENYOU_CANONICAL_URL', 'https://venyou.or.id'),
+
     'demo_data' => env('APP_ENV') === 'production' ? false : (bool) env('VENYOU_DEMO_DATA', false),
 
     /*
