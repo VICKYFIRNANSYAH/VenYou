@@ -553,7 +553,7 @@
                                             <x-icon name="crosshair" class="h-3.5 w-3.5" />
                                             <span>GPS Saya</span>
                                         </button>
-                                        <a id="gmaps-preview-btn-edit-{{ $v['id'] }}" href="https://www.google.com/maps?q={{ $v['latitude'] ?? -7.2575 }},{{ $v['longitude'] ?? 112.7521 }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline">
+                                        <a id="gmaps-preview-btn-edit-{{ $v['id'] }}" href="https://www.google.com/maps?q={{ $v['latitude'] ?? -7.2575 }},{{ $v['longitude'] ?? 112.7521 }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline">
                                             <x-icon name="external" class="h-3.5 w-3.5" />
                                             <span>Buka Google Maps</span>
                                         </a>
@@ -933,7 +933,7 @@
                                     <x-icon name="crosshair" class="h-3.5 w-3.5" />
                                     <span>GPS Saya</span>
                                 </button>
-                                <a id="gmaps-preview-btn-new" href="https://www.google.com/maps?q=-7.2575000,112.7521000" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline">
+                                <a id="gmaps-preview-btn-new" href="https://www.google.com/maps?q=-7.2575000,112.7521000" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline">
                                     <x-icon name="external" class="h-3.5 w-3.5" />
                                     <span>Buka Google Maps</span>
                                 </a>

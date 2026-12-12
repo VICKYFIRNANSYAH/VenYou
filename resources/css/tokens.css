@@ -8,46 +8,47 @@
         color-scheme: light;
 
         /* Permukaan & teks */
-        --c-canvas: 247 249 252;
+        --c-canvas: 247 245 242;
         --c-surface: 255 255 255;
         --c-raised: 255 255 255;
-        --c-line: 229 234 242;
-        --c-ink: 15 23 42;
-        --c-muted: 100 116 139;
-        --c-subtle: 148 163 184;
+        --c-line: 229 224 218;
+        --c-ink: 28 25 23;
+        --c-muted: 120 113 108;
+        --c-subtle: 168 162 158;
 
-        /* Aksen biru */
-        --c-brand: 29 99 237;
-        --c-brand-hover: 21 82 204;
-        --c-brand-soft: 238 244 255;
+        /* Aksen oranye; brand-text = oranye lebih tua untuk tautan teks (kontras AA) */
+        --c-brand: 234 88 12;
+        --c-brand-text: 194 65 12;
+        --c-brand-hover: 194 65 12;
+        --c-brand-soft: 255 237 213;
         --c-brand-ink: 255 255 255;
-        --c-accent: 56 189 248; /* biru langit pada logo — untuk gradien & highlight */
+        --c-accent: 251 146 60;
 
         /* Semantik */
-        --c-success: 4 120 87;
+        --c-success: 15 118 110;
         --c-warning: 180 83 9;
         --c-danger: 220 38 38;
-        --c-info: 29 99 237;
+        --c-info: 68 64 60;
 
         /* Status booking */
-        --c-status-confirmed: 29 99 237;
-        --c-status-checked: 245 158 11;
-        --c-status-completed: 16 185 129;
-        --c-status-noshow: 239 68 68;
-        --c-status-cancelled: 100 116 139;
+        --c-status-confirmed: 28 25 23;
+        --c-status-checked: 180 83 9;
+        --c-status-completed: 15 118 110;
+        --c-status-noshow: 220 38 38;
+        --c-status-cancelled: 120 113 108;
 
         /* Palet grafik */
-        --c-chart-1: 29 99 237;
-        --c-chart-2: 13 148 136;
-        --c-chart-3: 245 158 11;
-        --c-chart-4: 124 58 237;
-        --c-chart-5: 225 29 72;
-        --c-chart-6: 100 116 139;
+        --c-chart-1: 234 88 12;
+        --c-chart-2: 28 25 23;
+        --c-chart-3: 15 118 110;
+        --c-chart-4: 168 162 158;
+        --c-chart-5: 190 18 60;
+        --c-chart-6: 202 138 4;
 
         /* Bayangan */
-        --sh-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 30px -14px rgb(15 23 42 / 0.1);
-        --sh-float: 0 20px 45px -15px rgb(29 99 237 / 0.18);
-        --sh-pop: 0 14px 34px -10px rgb(15 23 42 / 0.2);
+        --sh-soft: 0 1px 2px rgb(28 25 23 / 0.04), 0 10px 30px -14px rgb(28 25 23 / 0.1);
+        --sh-float: 0 20px 45px -15px rgb(234 88 12 / 0.2);
+        --sh-pop: 0 14px 34px -10px rgb(28 25 23 / 0.2);
 
         /* Ukuran tetap layout admin */
         --sidebar-w: 16.5rem;
@@ -58,37 +59,38 @@
     [data-theme='dark'] {
         color-scheme: dark;
 
-        --c-canvas: 11 17 32;
-        --c-surface: 17 26 46;
-        --c-raised: 23 34 59;
-        --c-line: 38 51 77;
-        --c-ink: 230 236 248;
-        --c-muted: 147 160 184;
-        --c-subtle: 100 116 139;
+        --c-canvas: 15 13 12;
+        --c-surface: 26 23 21;
+        --c-raised: 34 30 27;
+        --c-line: 42 37 34;
+        --c-ink: 245 242 238;
+        --c-muted: 168 162 158;
+        --c-subtle: 120 113 108;
 
-        --c-brand: 79 139 248;
-        --c-brand-hover: 110 160 250;
-        --c-brand-soft: 20 36 74;
-        --c-brand-ink: 6 18 43;
-        --c-accent: 94 202 250;
+        --c-brand: 251 146 60;
+        --c-brand-text: 251 146 60;
+        --c-brand-hover: 253 186 116;
+        --c-brand-soft: 58 31 16;
+        --c-brand-ink: 28 25 23;
+        --c-accent: 254 215 170;
 
-        --c-success: 52 211 153;
+        --c-success: 45 212 191;
         --c-warning: 251 191 36;
         --c-danger: 248 113 113;
-        --c-info: 96 150 250;
+        --c-info: 214 211 209;
 
-        --c-status-confirmed: 96 150 250;
+        --c-status-confirmed: 245 242 238;
         --c-status-checked: 251 191 36;
-        --c-status-completed: 52 211 153;
+        --c-status-completed: 45 212 191;
         --c-status-noshow: 248 113 113;
-        --c-status-cancelled: 148 163 184;
+        --c-status-cancelled: 168 162 158;
 
-        --c-chart-1: 96 150 250;
-        --c-chart-2: 45 212 191;
-        --c-chart-3: 251 191 36;
-        --c-chart-4: 167 139 250;
+        --c-chart-1: 251 146 60;
+        --c-chart-2: 245 242 238;
+        --c-chart-3: 45 212 191;
+        --c-chart-4: 120 113 108;
         --c-chart-5: 251 113 133;
-        --c-chart-6: 148 163 184;
+        --c-chart-6: 250 204 21;
 
         --sh-soft: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.65);
         --sh-float: 0 20px 45px -15px rgb(0 0 0 / 0.7);
@@ -184,5 +186,12 @@
             transition-duration: 0.01ms !important;
             scroll-behavior: auto !important;
         }
+    }
+}
+
+/* Tautan/teks beraksen memakai oranye yang lebih tua agar terbaca di latar terang */
+@layer utilities {
+    .text-brand {
+        color: rgb(var(--c-brand-text));
     }
 }
