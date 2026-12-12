@@ -17,7 +17,7 @@
 @endphp
 
 <header @hasSection('hero') data-hero-nav @endif
-        class="sticky top-0 z-30 border-b border-line/70 bg-surface/85 backdrop-blur-md transition-all @hasSection('hero') -mb-[4.5rem] @endif">
+        class="sticky top-0 z-30 border-b border-line/70 bg-surface/95 transition-all @hasSection('hero') -mb-[4.5rem] @endif">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex h-[4.5rem] items-center justify-between">
             <a href="{{ url('/') }}" class="mr-2 flex min-w-0 items-center" aria-label="VenYou - Beranda">

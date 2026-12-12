@@ -3,7 +3,9 @@
 @section('title', 'VenYou - Temukan & Booking Lapangan Terbaik')
 
 @push('preload')
-    <link rel="preload" as="image" href="{{ asset('images/hero-soccer-sunny.webp') }}" type="image/webp" fetchpriority="high">
+    {{-- Hanya satu gambar hero yang diunduh pertama kali: versi kecil di ponsel, versi penuh di layar lebar. --}}
+    <link rel="preload" as="image" href="{{ asset('images/hero-soccer-sunny-768.webp') }}" type="image/webp" media="(max-width: 768px)" fetchpriority="high">
+    <link rel="preload" as="image" href="{{ asset('images/hero-soccer-sunny.webp') }}" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
 @endpush
 
 {{-- Hero Section --}}
@@ -14,39 +16,47 @@
             @php
                 $slides = [
                     [
-                        'webp' => asset('images/hero-soccer-sunny.webp'),
-                        'image' => asset('images/hero-soccer-sunny.jpg'),
+                        'base' => 'hero-soccer-sunny',
                         'alt' => 'Lapangan Mini Soccer Berumput Asri di Bawah Sinar Matahari Pagi',
                     ],
                     [
-                        'webp' => asset('images/hero-court-sunny.webp'),
-                        'image' => asset('images/hero-court-sunny.jpg'),
+                        'base' => 'hero-court-sunny',
                         'alt' => 'Lapangan Olahraga Outdoor Modern Bernuansa Biru dan Terakota Hangat',
                     ],
                     [
-                        'webp' => asset('images/hero-badminton-sunny.webp'),
-                        'image' => asset('images/hero-badminton-sunny.jpg'),
+                        'base' => 'hero-badminton-sunny',
                         'alt' => 'Paviliun Lapangan Olahraga Indoor Tenang dengan Pencahayaan Alami',
                     ],
                 ];
             @endphp
 
-            @foreach ($slides as $idx => $s)
-                <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}"
-                     data-slide-index="{{ $idx }}">
-                    <picture class="block h-full w-full">
-                        <source srcset="{{ $s['webp'] }}" type="image/webp">
-                        <img src="{{ $s['image'] }}"
-                             alt="{{ $s['alt'] }}"
-                             width="1376"
-                             height="768"
-                             class="h-full w-full object-cover object-center"
-                             loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
-                             fetchpriority="{{ $idx === 0 ? 'high' : 'auto' }}"
-                             decoding="async">
-                    </picture>
-                </div>
-            @endforeach
+            @php
+                $s = $slides[0];
+                $extra = collect($slides)->slice(1)->values()->map(fn ($x) => [
+                    'small' => asset('images/'.$x['base'].'-768.webp'),
+                    'large' => asset('images/'.$x['base'].'.webp'),
+                    'fallback' => asset('images/'.$x['base'].'.jpg'),
+                    'alt' => $x['alt'],
+                ]);
+            @endphp
+
+            <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-100" data-slide-index="0">
+                <picture class="block h-full w-full">
+                    <source srcset="{{ asset('images/'.$s['base'].'-768.webp') }}" media="(max-width: 768px)" type="image/webp">
+                    <source srcset="{{ asset('images/'.$s['base'].'.webp') }}" type="image/webp">
+                    <img src="{{ asset('images/'.$s['base'].'.jpg') }}"
+                         alt="{{ $s['alt'] }}"
+                         width="1376"
+                         height="768"
+                         class="h-full w-full object-cover object-center"
+                         loading="eager"
+                         fetchpriority="high"
+                         decoding="async">
+                </picture>
+            </div>
+
+            {{-- Slide ke-2 dan ke-3 dibuat oleh skrip di bawah setelah halaman selesai tampil (data ada di atribut ini). --}}
+            <template id="hero-extra-slides" data-slides='@json($extra)'></template>
 
             {{-- Gradient Overlays --}}
             <div class="absolute inset-0 bg-linear-to-r from-canvas via-canvas/92 to-transparent sm:to-transparent lg:via-canvas/85 lg:to-transparent"></div>
@@ -54,8 +64,6 @@
                  style="background: linear-gradient(to top, rgb(var(--c-canvas)) 0%, rgb(var(--c-canvas)) 22%, rgb(var(--c-canvas) / 0.9) 48%, rgb(var(--c-canvas) / 0.4) 75%, transparent 100%);"></div>
             <div class="absolute inset-0 bg-linear-to-b from-canvas/60 via-transparent to-transparent sm:hidden pointer-events-none"></div>
 
-            <div class="absolute right-0 bottom-0 h-72 w-72 rounded-full bg-brand/10 blur-3xl pointer-events-none"></div>
-            <div class="absolute left-0 top-20 h-60 w-60 rounded-full bg-brand/5 blur-2xl pointer-events-none"></div>
         </div>
 
         {{-- Konten Utama Hero --}}
@@ -81,7 +89,7 @@
 
                     @guest
                         <a href="{{ Route::has('register') ? route('register') : '#' }}"
-                           class="inline-flex items-center gap-1.5 rounded-full bg-surface/85 backdrop-blur-md px-5 py-2.5 text-sm font-semibold text-ink hover:text-brand border border-line/80 shadow-xs transition-colors">
+                           class="inline-flex items-center gap-1.5 rounded-full bg-surface/95 px-5 py-2.5 text-sm font-semibold text-ink hover:text-brand border border-line/80 shadow-xs transition-colors">
                             <span>Daftar Akun</span>
                             <span>&rarr;</span>
                         </a>
@@ -174,8 +182,7 @@
     {{-- Skrip Otomasi Hero Slider --}}
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const slides = document.querySelectorAll('.hero-slide');
-            if (slides.length <= 1) return;
+            let slides = document.querySelectorAll('.hero-slide');
 
             let currentSlide = 0;
             let slideInterval = null;
@@ -198,8 +205,10 @@
                 showSlide(next);
             }
 
+            let ready = false;
+
             function startTimer() {
-                if (!slideInterval) {
+                if (ready && !slideInterval) {
                     slideInterval = setInterval(nextSlide, 5000);
                 }
             }
@@ -211,13 +220,39 @@
                 }
             }
 
+            // Slide ke-2 dan ke-3 baru dibuat dan diunduh setelah halaman selesai tampil agar tidak menunda tampilan awal.
+            function loadRemainingSlides() {
+                const holder = document.getElementById('hero-extra-slides');
+                if (!holder) return;
+                const first = document.querySelector('.hero-slide');
+                let anchor = first;
+                JSON.parse(holder.dataset.slides || '[]').forEach((s, i) => {
+                    const el = document.createElement('div');
+                    el.className = 'hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-0 pointer-events-none';
+                    el.dataset.slideIndex = String(i + 1);
+                    el.innerHTML = '<picture class="block h-full w-full"><source srcset="' + s.small + '" media="(max-width: 768px)" type="image/webp"><source srcset="' + s.large + '" type="image/webp"><img src="' + s.fallback + '" alt="" width="1376" height="768" class="h-full w-full object-cover object-center" decoding="async"></picture>';
+                    el.querySelector('img').alt = s.alt;
+                    anchor.after(el);
+                    anchor = el;
+                });
+                holder.remove();
+                slides = document.querySelectorAll('.hero-slide');
+                ready = slides.length > 1;
+                startTimer();
+            }
+
             const container = document.getElementById('hero-slider-container');
             if (container) {
                 container.addEventListener('mouseenter', stopTimer);
                 container.addEventListener('mouseleave', startTimer);
             }
 
-            startTimer();
+            const defer = () => setTimeout(loadRemainingSlides, 2500);
+            if (document.readyState === 'complete') {
+                defer();
+            } else {
+                window.addEventListener('load', defer, { once: true });
+            }
         });
     </script>
 @endsection
@@ -228,14 +263,13 @@
         {{-- Kartu Promo & Statistik --}}
         <div class="lg:col-span-4 flex flex-col gap-5 reveal-on-scroll">
             <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#1D63ED] via-[#1552CC] to-[#0E43B3] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
-                <picture class="absolute inset-y-0 right-0 h-full w-1/2 opacity-35 mix-blend-luminosity">
-                    <source srcset="{{ asset('images/venue-futsal.webp') }}" type="image/webp">
-                    <img src="{{ asset('images/venue-futsal.jpg') }}"
-                         alt="Lapangan Futsal"
-                         loading="lazy"
-                         decoding="async"
-                         class="h-full w-full object-cover">
-                </picture>
+                <img src="{{ asset('images/venue-futsal-card.webp') }}"
+                     alt="Lapangan Futsal"
+                     width="640"
+                     height="480"
+                     loading="lazy"
+                     decoding="async"
+                     class="absolute inset-y-0 right-0 h-full w-1/2 object-cover opacity-30 grayscale">
                 <div class="absolute inset-0 bg-linear-to-r from-[#1D63ED] via-[#1D63ED]/90 to-transparent"></div>
 
                 <div class="relative z-10 max-w-[14rem]">
@@ -297,7 +331,7 @@
                             'sport' => 'futsal',
                             'rating' => 4.9,
                             'price_start' => 120000,
-                            'image_url' => asset('images/venue-futsal.webp'),
+                            'image_url' => asset('images/venue-futsal-card.webp'),
                             'slug' => 'arena-futsal-pro-surabaya',
                         ],
                         (object) [
@@ -306,7 +340,7 @@
                             'sport' => 'badminton',
                             'rating' => 4.9,
                             'price_start' => 70000,
-                            'image_url' => asset('images/venue-badminton.webp'),
+                            'image_url' => asset('images/venue-badminton-card.webp'),
                             'slug' => 'smash-badminton-center-surabaya',
                         ],
                         (object) [
@@ -315,7 +349,7 @@
                             'sport' => 'basket',
                             'rating' => 4.9,
                             'price_start' => 150000,
-                            'image_url' => asset('images/venue-basket.webp'),
+                            'image_url' => asset('images/venue-basket-card.webp'),
                             'slug' => 'hoops-basketball-arena-surabaya',
                         ],
                     ]);
@@ -327,7 +361,7 @@
                         $targetUrl = Route::has('venues.show') && !empty($venue->slug)
                             ? route('venues.show', $venue->slug)
                             : (Route::has('venues.index') ? route('venues.index') : '#');
-                        $venueImage = $venue->image_url ?? asset($venue->image ?? 'images/venue-futsal.webp');
+                        $venueImage = $venue->thumb_url ?? $venue->image_url ?? asset($venue->image ?? 'images/venue-futsal-card.webp');
                         $sportName = $venue->sport_label ?? ucfirst($venue->sport ?? 'Olahraga');
                         $priceLabel = isset($venue->price_start) ? Format::rupiahCompact($venue->price_start) : 'Rp 100rb';
                     @endphp
@@ -336,6 +370,8 @@
                        style="transition-delay: {{ $loop->index * 120 }}ms;">
                         <img src="{{ $venueImage }}"
                              alt="{{ $venue->name }}"
+                             width="640"
+                             height="480"
                              loading="lazy"
                              decoding="async"
                              class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
@@ -363,7 +399,7 @@
     </section>
 
     {{-- Langkah Pemesanan --}}
-    <section id="cara-booking" class="mt-20 pt-6">
+    <section id="cara-booking" class="defer-render mt-20 pt-6">
         <div class="text-center max-w-2xl mx-auto space-y-2 reveal-on-scroll">
             <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-ink tracking-tight">
                 3 Langkah Praktis Booking Lapangan
@@ -413,7 +449,7 @@
     </section>
 
     {{-- Teaser FAQ / Pusat Bantuan --}}
-    <section class="mt-20 reveal-on-scroll">
+    <section class="defer-render mt-20 reveal-on-scroll">
         <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8 shadow-soft flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="space-y-1.5 text-center md:text-left">
                 <h2 class="text-xl sm:text-2xl font-bold font-display text-ink tracking-tight">
@@ -431,7 +467,7 @@
         </div>
     </section>
     {{-- Registrasi Kemitraan Venue --}}
-    <section id="gabung-mitra" class="mt-20 reveal-on-scroll reveal-scale">
+    <section id="gabung-mitra" class="defer-render mt-20 reveal-on-scroll reveal-scale">
         <div class="rounded-3xl bg-brand-950 border border-white/10 p-8 sm:p-12 text-white shadow-float relative overflow-hidden">
             <div class="relative z-10 w-full space-y-4">
                 <h2 class="text-2xl sm:text-3xl font-display font-black leading-tight">
