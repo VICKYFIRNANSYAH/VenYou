@@ -7,7 +7,6 @@
         transition:
             opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
             transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-        will-change: opacity, transform;
     }
 
     .reveal-on-scroll.reveal-left {
@@ -32,15 +31,12 @@
 header[data-hero-nav] {
     transition:
         background-color 0.25s ease,
-        border-color 0.25s ease,
-        backdrop-filter 0.25s ease;
+        border-color 0.25s ease;
 }
 
 header[data-hero-nav]:not(.is-scrolled) {
     background-color: transparent;
     border-color: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
 }
 
 header[data-hero-nav].is-scrolled {
@@ -57,8 +53,6 @@ header[data-hero-nav]:not(.is-scrolled) nav[aria-label='Menu utama'] {
         0 10px 25px -4px rgb(var(--c-ink) / 0.14),
         0 4px 10px -2px rgb(var(--c-ink) / 0.08),
         inset 0 1px 0 0 rgb(255 255 255 / 0.9);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
     border-radius: 9999px;
     padding: 0.25rem 0.35rem;
     transition: all 0.25s ease;
@@ -71,8 +65,6 @@ header[data-hero-nav]:not(.is-scrolled) .nav-actions {
         0 10px 25px -4px rgb(var(--c-ink) / 0.14),
         0 4px 10px -2px rgb(var(--c-ink) / 0.08),
         inset 0 1px 0 0 rgb(255 255 255 / 0.9);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
     border-radius: 9999px;
     padding: 0.25rem 0.35rem 0.25rem 0.75rem;
     transition: all 0.25s ease;
@@ -93,5 +85,13 @@ header[data-hero-nav]:not(.is-scrolled) .nav-actions {
 @media (max-width: 639px) {
     header[data-hero-nav]:not(.is-scrolled) .nav-actions {
         padding: 0.2rem 0.3rem 0.2rem 0.5rem;
+    }
+}
+
+/* Bagian di bawah hero: tata letak dan gambarnya baru dihitung saat mendekati layar, sehingga tampilan awal lebih ringan. */
+@layer utilities {
+    .defer-render {
+        content-visibility: auto;
+        contain-intrinsic-size: auto 480px;
     }
 }
