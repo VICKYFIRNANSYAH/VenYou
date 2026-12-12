@@ -37,7 +37,7 @@
         </div>
 
         <div class="card p-4 flex items-center gap-3.5 border-line">
-            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-500/10 text-blue-600">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand">
                 <x-icon name="user" class="h-5 w-5" />
             </div>
             <div>
