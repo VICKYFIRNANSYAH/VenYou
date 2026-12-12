@@ -96,6 +96,15 @@ class Venue extends Model
             }
         }
 
+        // Gambar bawaan (public/images/venue-*) punya varian kartu 640x480 yang jauh lebih ringan.
+        if ($this->image && str_starts_with($this->image, 'images/')) {
+            $card = preg_replace('/\.(jpe?g|png|webp)$/i', '-card.webp', $this->image);
+
+            if ($card !== $this->image && file_exists(public_path($card))) {
+                return asset($card);
+            }
+        }
+
         return $this->image_url;
     }
 

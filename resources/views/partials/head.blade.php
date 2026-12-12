@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#1D63ED">
 <link rel="icon" type="image/png" href="{{ asset('images/venyou-mark.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('images/venyou-mark.png') }}">
+<link rel="canonical" href="{{ rtrim(config('venyou.canonical_url'), '/').'/'.ltrim(request()->path(), '/') }}">
 
 @stack('preload')
 
@@ -28,6 +29,11 @@
 </script>
 
 @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
+    {{-- Font utama (huruf latin) dimuat lebih awal agar teks tidak berganti font dan menghitung ulang tata letak. --}}
+    @if (! file_exists(public_path('hot')))
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ Vite::asset('node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') }}">
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ Vite::asset('node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2') }}">
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 @endif
 
