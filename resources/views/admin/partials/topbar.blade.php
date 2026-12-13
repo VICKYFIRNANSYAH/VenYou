@@ -19,7 +19,7 @@
     <form role="search" class="relative hidden max-w-md flex-1 sm:block" onsubmit="return false">
         <x-icon name="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-subtle" />
         <input id="global-search" type="search" placeholder="Cari reservasi, customer, venue..."
-               class="input !rounded-full !bg-canvas !py-2 !pl-9 !pr-10" aria-label="Pencarian">
+               class="input !rounded !bg-canvas !py-2 !pl-9 !pr-10" aria-label="Pencarian">
         <span class="kbd pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">/</span>
     </form>
 
@@ -31,7 +31,7 @@
             <summary class="btn btn-ghost btn-icon relative list-none" aria-label="Notifikasi ({{ $unreadCount }} perlu tindakan)">
                 <x-icon name="bell" class="h-[18px] w-[18px]" />
                 @if ($unreadCount > 0)
-                    <span class="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[9px] font-bold text-white ring-2 ring-surface animate-pulse">
+                    <span class="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center rounded bg-danger px-1 text-[9px] font-bold text-white ring-2 ring-surface animate-pulse">
                         {{ $unreadCount > 9 ? '9+' : $unreadCount }}
                     </span>
                 @endif
@@ -96,11 +96,11 @@
 
         {{-- Menu akun --}}
         <details class="relative" data-dropdown>
-            <summary class="flex cursor-pointer list-none items-center gap-2.5 rounded-full py-1 pl-1 pr-2 transition-colors duration-fast hover:bg-canvas">
+            <summary class="flex cursor-pointer list-none items-center gap-2.5 rounded py-1 pl-1 pr-2 transition-colors duration-fast hover:bg-canvas">
                 @if ($user?->avatarUrl())
-                    <img src="{{ $user->avatarUrl() }}" alt="{{ $userName }}" class="h-8 w-8 rounded-full object-cover ring-1 ring-line">
+                    <img src="{{ $user->avatarUrl() }}" alt="{{ $userName }}" class="h-8 w-8 rounded object-cover ring-1 ring-line">
                 @else
-                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink">{{ $initials ?: 'A' }}</span>
+                    <span class="flex h-8 w-8 items-center justify-center rounded bg-brand text-xs font-bold text-brand-ink">{{ $initials ?: 'A' }}</span>
                 @endif
                 <span class="hidden text-left leading-tight sm:block">
                     <span class="block text-[13px] font-semibold text-ink">{{ $userName }}</span>

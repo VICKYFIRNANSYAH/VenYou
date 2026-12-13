@@ -182,12 +182,12 @@
                                         @endphp
                                         <div class="flex items-center gap-2 text-xs">
                                             @if ($isAllowed)
-                                                <span class="flex h-4 w-4 items-center justify-center rounded-full bg-success/15 text-success">
+                                                <span class="flex h-4 w-4 items-center justify-center rounded bg-success/15 text-success">
                                                     <x-icon name="check-circle" class="h-3 w-3" />
                                                 </span>
                                                 <span class="font-mono text-ink text-[11px]">{{ $permKey }}</span>
                                             @else
-                                                <span class="flex h-4 w-4 items-center justify-center rounded-full bg-neutral-200 dark:bg-neutral-800 text-subtle">
+                                                <span class="flex h-4 w-4 items-center justify-center rounded bg-neutral-200 dark:bg-neutral-800 text-subtle">
                                                     &times;
                                                 </span>
                                                 <span class="text-muted line-through font-mono text-[11px]">{{ $permKey }}</span>

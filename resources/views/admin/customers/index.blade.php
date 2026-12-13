@@ -41,7 +41,7 @@
                             <tr data-status="{{ $c['status'] }}">
                                 <td>
                                     <div class="flex items-center gap-3">
-                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">{{ collect(explode(' ', $c['name']))->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('') }}</span>
+                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-brand/10 text-xs font-bold text-brand">{{ collect(explode(' ', $c['name']))->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('') }}</span>
                                         <span class="whitespace-nowrap font-semibold text-ink">{{ $c['name'] }}</span>
                                     </div>
                                 </td>
