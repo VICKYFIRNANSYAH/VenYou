@@ -35,7 +35,7 @@
                 <div>
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-catalog-board-line pb-3.5">
                         <h2 class="font-display text-lg font-bold tracking-tight text-catalog-board-ink">Jam kosong hari ini</h2>
-                        <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-catalog-gold">
+                        <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-catalog-accent">
                             {{ strtoupper(Format::dateShort($f['date'])) }} &bull; JAM {{ $f['start_hour'] }}
                         </span>
                     </div>
@@ -55,7 +55,7 @@
                                     @foreach ($todaySlots as $slot)
                                         <tr class="transition-colors hover:bg-white/5">
                                             <td class="py-2.5 pr-3">
-                                                <a href="{{ $slot['url'] }}" class="font-semibold text-catalog-board-ink hover:text-catalog-gold">
+                                                <a href="{{ $slot['url'] }}" class="font-semibold text-catalog-board-ink hover:text-catalog-accent">
                                                     {{ $slot['court_name'] }}
                                                 </a>
                                                 <span class="block text-[11px] text-catalog-board-muted">{{ $slot['venue_name'] }}</span>
@@ -64,7 +64,7 @@
                                             <td class="whitespace-nowrap py-2.5 px-3 font-mono text-xs text-catalog-board-ink tabular">{{ $slot['time_label'] }}</td>
                                             <td class="whitespace-nowrap py-2.5 pl-3 text-right">
                                                 @if ($slot['is_free'])
-                                                    <a href="{{ $slot['url'] }}" class="inline-block rounded-sm bg-catalog-gold px-2.5 py-1 font-mono text-[10px] font-extrabold uppercase tracking-wider text-catalog-gold-ink transition hover:brightness-95">
+                                                    <a href="{{ $slot['url'] }}" class="inline-block rounded-sm bg-brand px-2.5 py-1 font-mono text-[10px] font-extrabold uppercase tracking-wider text-brand-ink transition hover:bg-brand-hover">
                                                         {{ $slot['status_label'] }}
                                                     </a>
                                                 @else
@@ -87,7 +87,7 @@
                 </div>
 
                 <div class="mt-4 flex items-center justify-between border-t border-catalog-board-line pt-3.5 text-xs">
-                    <a href="#daftar-venue" class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-catalog-gold hover:underline">
+                    <a href="#daftar-venue" class="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-catalog-accent hover:underline">
                         Lihat daftar venue &darr;
                     </a>
                     <span class="text-[11px] text-catalog-board-muted">{{ count($todaySlots) }} slot ditampilkan</span>
@@ -159,7 +159,7 @@
 
                     <div class="pt-5">
                         <button type="submit" form="catalog-form"
-                                class="btn w-full rounded bg-catalog-gold py-2.5 text-sm font-extrabold text-catalog-gold-ink shadow-xs hover:brightness-95">
+                                class="btn btn-primary w-full rounded py-2.5 text-sm font-extrabold shadow-xs">
                             <x-icon name="search" class="h-4 w-4" /> Cek jam kosong
                         </button>
                     </div>
@@ -346,7 +346,7 @@
                                         </td>
                                         <td class="whitespace-nowrap text-right">
                                             <a href="{{ $showUrl }}"
-                                               class="inline-flex items-center justify-center rounded border border-ink/30 bg-surface px-3.5 py-2 text-xs font-bold text-ink transition-colors hover:border-catalog-board hover:bg-catalog-board hover:text-catalog-board-ink">
+                                               class="inline-flex items-center justify-center rounded border border-ink/30 bg-surface px-3.5 py-2 text-xs font-bold text-ink transition-colors hover:border-brand hover:bg-brand hover:text-brand-ink">
                                                 Lihat jadwal
                                             </a>
                                         </td>
@@ -381,7 +381,7 @@
         <div class="relative h-40 w-full overflow-hidden bg-catalog-board">
             <img data-preview-img src="" alt="" class="h-full w-full object-cover">
             <div class="absolute inset-0 bg-linear-to-t from-black/65 via-transparent to-black/15"></div>
-            <span data-preview-sport class="absolute left-2.5 top-2.5 rounded bg-catalog-gold px-2 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider text-catalog-gold-ink"></span>
+            <span data-preview-sport class="absolute left-2.5 top-2.5 rounded bg-brand px-2 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider text-brand-ink"></span>
             <span data-preview-rating class="absolute right-2.5 top-2.5 rounded bg-surface/95 px-2 py-0.5 text-[11px] font-bold text-ink"></span>
         </div>
         <div class="space-y-2 p-3.5">
