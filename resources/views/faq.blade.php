@@ -22,10 +22,10 @@
                        placeholder="Cari pertanyaan (misal: refund, bayar, hujan, e-tiket)..."
                        autocomplete="off"
                        aria-label="Cari pertanyaan FAQ"
-                       class="w-full rounded-full border border-line bg-surface py-2.5 pl-11 pr-10 text-xs sm:text-sm text-ink placeholder:text-subtle shadow-xs transition-all duration-200 focus:border-brand focus:outline-hidden focus:ring-2 focus:ring-brand/30">
+                       class="w-full rounded border border-line bg-surface py-2.5 pl-11 pr-10 text-xs sm:text-sm text-ink placeholder:text-subtle shadow-xs transition-all duration-200 focus:border-brand focus:outline-hidden focus:ring-2 focus:ring-brand/30">
                 <button type="button"
                         id="faq-search-clear"
-                        class="hidden absolute right-3 h-6 w-6 items-center justify-center rounded-full text-muted hover:bg-canvas hover:text-ink text-sm transition-colors"
+                        class="hidden absolute right-3 h-6 w-6 items-center justify-center rounded text-muted hover:bg-canvas hover:text-ink text-sm transition-colors"
                         aria-label="Hapus kata kunci pencarian">
                     &times;
                 </button>
@@ -38,19 +38,19 @@
     <div class="mt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 reveal-on-scroll">
         {{-- Kategori Pills --}}
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs" id="faq-category-filters" role="tablist" aria-label="Filter Kategori FAQ">
-            <button type="button" data-cat="all" class="faq-filter-btn shrink-0 rounded-full px-3.5 py-1.5 font-bold transition-all bg-brand text-brand-ink shadow-xs">
+            <button type="button" data-cat="all" class="faq-filter-btn shrink-0 rounded px-3.5 py-1.5 font-bold transition-all bg-brand text-brand-ink shadow-xs">
                 Semua Topik
             </button>
-            <button type="button" data-cat="booking" class="faq-filter-btn shrink-0 rounded-full border border-line bg-surface px-3.5 py-1.5 font-semibold text-muted hover:border-brand/40 hover:text-ink transition-all">
+            <button type="button" data-cat="booking" class="faq-filter-btn shrink-0 rounded border border-line bg-surface px-3.5 py-1.5 font-semibold text-muted hover:border-brand/40 hover:text-ink transition-all">
                 Pemesanan &amp; Slot
             </button>
-            <button type="button" data-cat="payment" class="faq-filter-btn shrink-0 rounded-full border border-line bg-surface px-3.5 py-1.5 font-semibold text-muted hover:border-brand/40 hover:text-ink transition-all">
+            <button type="button" data-cat="payment" class="faq-filter-btn shrink-0 rounded border border-line bg-surface px-3.5 py-1.5 font-semibold text-muted hover:border-brand/40 hover:text-ink transition-all">
                 Pembayaran &amp; Tiket
             </button>
-            <button type="button" data-cat="rules" class="faq-filter-btn shrink-0 rounded-full border border-line bg-surface px-3.5 py-1.5 font-semibold text-muted hover:border-brand/40 hover:text-ink transition-all">
+            <button type="button" data-cat="rules" class="faq-filter-btn shrink-0 rounded border border-line bg-surface px-3.5 py-1.5 font-semibold text-muted hover:border-brand/40 hover:text-ink transition-all">
                 Aturan &amp; Reschedule
             </button>
-            <button type="button" data-cat="partner" class="faq-filter-btn shrink-0 rounded-full border border-line bg-surface px-3.5 py-1.5 font-semibold text-muted hover:border-brand/40 hover:text-ink transition-all">
+            <button type="button" data-cat="partner" class="faq-filter-btn shrink-0 rounded border border-line bg-surface px-3.5 py-1.5 font-semibold text-muted hover:border-brand/40 hover:text-ink transition-all">
                 Kemitraan
             </button>
         </div>
@@ -68,14 +68,14 @@
 
     {{-- State Kosong Jika Pencarian Tidak Ditemukan --}}
     <div id="faq-empty-state" class="hidden mt-10 rounded-2xl border border-line bg-surface p-8 text-center space-y-3 shadow-soft">
-        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-brand-soft text-brand mx-auto">
+        <div class="flex h-12 w-12 items-center justify-center rounded bg-brand-soft text-brand mx-auto">
             <x-icon name="search" class="h-6 w-6" />
         </div>
         <h3 class="text-base font-bold text-ink">Pertanyaan Tidak Ditemukan</h3>
         <p class="text-xs sm:text-sm text-muted max-w-md mx-auto">
             Tidak ada pertanyaan atau jawaban yang cocok dengan kata kunci pencarian Anda. Coba gunakan kata kunci umum lain atau tanyakan langsung pada tim kami.
         </p>
-        <button type="button" id="faq-empty-reset" class="btn btn-secondary text-xs rounded-full px-5 py-2">
+        <button type="button" id="faq-empty-reset" class="btn btn-secondary text-xs rounded px-5 py-2">
             Reset Pencarian
         </button>
     </div>
@@ -449,9 +449,9 @@
             filterBtns.forEach(btn => {
                 const cat = btn.getAttribute('data-cat');
                 if (cat === activeCategory) {
-                    btn.className = 'faq-filter-btn shrink-0 rounded-full px-3.5 py-1.5 font-bold transition-all bg-brand text-brand-ink shadow-xs';
+                    btn.className = 'faq-filter-btn shrink-0 rounded px-3.5 py-1.5 font-bold transition-all bg-brand text-brand-ink shadow-xs';
                 } else {
-                    btn.className = 'faq-filter-btn shrink-0 rounded-full border border-line bg-surface px-3.5 py-1.5 font-semibold text-muted hover:border-brand/40 hover:text-ink transition-all';
+                    btn.className = 'faq-filter-btn shrink-0 rounded border border-line bg-surface px-3.5 py-1.5 font-semibold text-muted hover:border-brand/40 hover:text-ink transition-all';
                 }
             });
         }

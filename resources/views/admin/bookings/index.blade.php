@@ -136,7 +136,7 @@
                class="px-3.5 py-2 -mb-px inline-flex items-center gap-2 transition-all duration-fast border-b-2 {{ $isActive ? 'border-brand text-brand font-bold bg-brand/5 rounded-t-md' : 'border-transparent text-muted hover:text-ink hover:border-line' }}">
                 <span>{{ $tab['label'] }}</span>
                 @if (($tab['count'] ?? 0) > 0)
-                    <span class="rounded-full px-1.5 py-0.2 text-[10px] {{ $isActive ? 'bg-brand text-white font-bold' : 'bg-canvas text-muted border border-line' }}">{{ $tab['count'] }}</span>
+                    <span class="rounded px-1.5 py-0.2 text-[10px] {{ $isActive ? 'bg-brand text-white font-bold' : 'bg-canvas text-muted border border-line' }}">{{ $tab['count'] }}</span>
                 @endif
             </a>
         @endforeach
@@ -912,7 +912,7 @@
                     card.className = 'rounded-xl border border-line bg-surface p-3 space-y-1.5 shadow-xs hover:border-brand/40 transition-colors text-left';
 
                     const todayBadge = item.is_today 
-                        ? '<span class="badge bg-emerald-500/15 text-emerald-600 font-bold text-[10px] px-2 py-0.5 rounded-full">HARI INI</span>' 
+                        ? '<span class="badge bg-emerald-500/15 text-emerald-600 font-bold text-[10px] px-2 py-0.5 rounded">HARI INI</span>' 
                         : '';
 
                     card.innerHTML = `

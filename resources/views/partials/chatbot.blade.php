@@ -36,7 +36,7 @@
                 <span
                     id="chatbot-status-badge"
                     title="Status koneksi asisten"
-                    class="mr-1 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white"
+                    class="mr-1 inline-flex items-center gap-1.5 rounded bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white"
                 >
                     <span
                         id="chatbot-status-dot"
@@ -103,7 +103,7 @@
                     <button
                         type="button"
                         data-chat-area="{{ $areaOption }}"
-                        class="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                        class="rounded border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
                     >
                         {{ $areaOption }}
                     </button>
@@ -122,21 +122,21 @@
             <button
                 type="button"
                 data-chat-prompt="Rekomendasikan lapangan futsal terbaik hari ini"
-                class="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                class="rounded border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
             >
                 Rekomendasi Futsal
             </button>
             <button
                 type="button"
                 id="chatbot-nearest-chip"
-                class="inline-flex items-center gap-1 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                class="inline-flex items-center gap-1 rounded border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
             >
                 <x-icon name="pin" class="h-3 w-3 text-brand" /> Venue Terdekat
             </button>
             <button
                 type="button"
                 data-chat-prompt="Cek riwayat pesanan terakhir saya"
-                class="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                class="rounded border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
             >
                 Pesanan Saya
             </button>
@@ -169,13 +169,13 @@
         id="chatbot-launcher"
         aria-expanded="false"
         aria-controls="chatbot-panel"
-        class="group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-brand px-4.5 py-3 text-sm font-semibold text-brand-ink shadow-float ring-1 ring-white/25 transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.04] hover:bg-brand-hover hover:shadow-pop hover:ring-4 hover:ring-brand/25 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-brand/30"
+        class="group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded bg-brand px-4.5 py-3 text-sm font-semibold text-brand-ink shadow-float ring-1 ring-white/25 transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.04] hover:bg-brand-hover hover:shadow-pop hover:ring-4 hover:ring-brand/25 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-brand/30"
     >
         <span
             aria-hidden="true"
             class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"
         ></span>
-        <span class="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+        <span class="relative flex h-6 w-6 items-center justify-center rounded bg-white/15 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
             <x-icon name="message-circle" class="h-4 w-4" />
         </span>
         <span class="relative hidden tracking-tight sm:inline">Asisten Venue</span>
