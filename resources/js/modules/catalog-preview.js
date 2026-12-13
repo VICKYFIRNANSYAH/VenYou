@@ -81,7 +81,7 @@ const initCatalogHoverPreview = () => {
         if (statusEl) {
             statusEl.textContent = status;
             statusEl.className = isFree
-                ? 'inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold bg-catalog-gold text-catalog-gold-ink'
+                ? 'inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold bg-success/15 text-success'
                 : 'inline-flex items-center rounded px-2 py-0.5 text-[11px] font-bold bg-danger/15 text-danger';
         }
     };

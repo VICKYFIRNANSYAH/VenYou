@@ -50,13 +50,14 @@
         --sh-float: 0 20px 45px -15px rgb(234 88 12 / 0.2);
         --sh-pop: 0 14px 34px -10px rgb(28 25 23 / 0.2);
 
-        /* Papan editorial katalog & aksen kuning-arang */
+        /* Papan editorial katalog & aksen oranye-arang (selaras beranda) */
         --c-catalog-board: 28 25 23;
         --c-catalog-board-ink: 247 245 242;
         --c-catalog-board-muted: 168 162 158;
         --c-catalog-board-line: 54 49 45;
-        --c-catalog-gold: 234 179 8;
-        --c-catalog-gold-ink: 28 25 23;
+        --c-catalog-accent: 251 146 60;
+        --c-catalog-cta: 234 88 12;
+        --c-catalog-cta-ink: 255 255 255;
 
         /* Ukuran tetap layout admin */
         --sidebar-w: 16.5rem;
@@ -108,8 +109,9 @@
         --c-catalog-board-ink: 245 242 238;
         --c-catalog-board-muted: 168 162 158;
         --c-catalog-board-line: 48 43 39;
-        --c-catalog-gold: 250 204 21;
-        --c-catalog-gold-ink: 24 21 19;
+        --c-catalog-accent: 251 146 60;
+        --c-catalog-cta: 251 146 60;
+        --c-catalog-cta-ink: 28 25 23;
     }
 
     /* Tailwind 4: warna border bawaan = currentColor; kembalikan ke token garis */

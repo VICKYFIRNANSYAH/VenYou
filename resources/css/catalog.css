@@ -5,7 +5,7 @@
         height: 10px;
         background: repeating-linear-gradient(
             -45deg,
-            rgb(var(--c-catalog-gold)) 0 10px,
+            rgb(var(--c-brand)) 0 10px,
             rgb(var(--c-catalog-board)) 10px 20px
         );
     }
@@ -15,7 +15,7 @@
     }
 
     .catalog-table thead th {
-        @apply whitespace-nowrap bg-catalog-board px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-catalog-gold;
+        @apply whitespace-nowrap bg-catalog-board px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-catalog-accent;
     }
 
     .catalog-table tbody tr {
