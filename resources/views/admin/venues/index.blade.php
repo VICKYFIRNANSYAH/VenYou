@@ -210,6 +210,11 @@
                                                 <span class="inline-block rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand">
                                                     {{ $v['sport_label'] ?? ucfirst($v['sport'] ?? '') }}
                                                 </span>
+                                                <span class="inline-flex items-center gap-0.5 text-[11px] font-semibold text-ink">
+                                                    <x-icon name="star" class="h-3 w-3 text-warning" />
+                                                    <span>{{ number_format((float) ($v['rating'] ?? 0), 1) }}</span>
+                                                    <span class="text-muted font-normal">({{ $v['reviews_count'] ?? 0 }})</span>
+                                                </span>
                                                 @if (!empty($v['slug']))
                                                     <a href="{{ route('venues.show', $v['slug']) }}" target="_blank" class="text-[11px] text-muted hover:text-brand inline-flex items-center gap-0.5" title="Lihat di publik">
                                                         <span>Katalog</span>
@@ -370,7 +375,7 @@
                         </div>
 
                         {{-- Ringkasan Operasional --}}
-                        <div class="grid gap-3 sm:grid-cols-3">
+                        <div class="grid gap-3 sm:grid-cols-4">
                             <div class="rounded-xl border border-line bg-canvas/40 p-3">
                                 <span class="text-[11px] text-muted block">Jam Operasional</span>
                                 <span class="text-xs font-bold text-ink mt-0.5 block">{{ $v['open_hours_label'] ?? '08:00 - 22:00' }}</span>
@@ -378,6 +383,14 @@
                             <div class="rounded-xl border border-line bg-canvas/40 p-3">
                                 <span class="text-[11px] text-muted block">Jumlah Lapangan</span>
                                 <span class="text-xs font-bold text-ink mt-0.5 block">{{ count($v['courts_list'] ?? []) }} Lapangan</span>
+                            </div>
+                            <div class="rounded-xl border border-line bg-canvas/40 p-3">
+                                <span class="text-[11px] text-muted block">Rating Venue</span>
+                                <div class="flex items-center gap-1 mt-0.5">
+                                    <x-icon name="star" class="h-3.5 w-3.5 text-warning shrink-0" />
+                                    <span class="text-xs font-bold text-ink">{{ number_format((float) ($v['rating'] ?? 0), 1) }}</span>
+                                    <span class="text-[11px] text-muted">({{ $v['reviews_count'] ?? 0 }} ulasan)</span>
+                                </div>
                             </div>
                             <div class="rounded-xl border border-line bg-canvas/40 p-3">
                                 <span class="text-[11px] text-muted block">Status Operasional</span>
@@ -461,6 +474,71 @@
                                     </tbody>
                                 </table>
                             </div>
+                        </div>
+                    </div>
+
+                        {{-- Ulasan Customer --}}
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-muted">
+                                    Ulasan Customer ({{ count($v['reviews_list'] ?? []) }})
+                                </h4>
+                                <div class="inline-flex items-center gap-1 text-xs font-bold text-ink">
+                                    <x-icon name="star" class="h-3.5 w-3.5 text-warning" />
+                                    <span>{{ number_format((float) ($v['rating'] ?? 0), 1) }} / 5.0</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                @forelse ($v['reviews_list'] ?? [] as $rev)
+                                    <div class="rounded-xl border border-line bg-canvas/40 p-3 {{ !($rev['is_visible'] ?? true) ? 'opacity-60' : '' }}">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-xs font-bold text-ink">{{ $rev['reviewer_name'] ?? 'Customer' }}</span>
+                                                    <span class="inline-flex items-center gap-0.5 text-xs font-semibold text-warning">
+                                                        @for ($star = 1; $star <= 5; $star++)
+                                                            <x-icon name="star" class="h-3 w-3 {{ $star <= ($rev['rating'] ?? 0) ? 'text-warning' : 'text-line' }}" />
+                                                        @endfor
+                                                    </span>
+                                                    @if (!($rev['is_visible'] ?? true))
+                                                        <span class="badge badge-neutral text-[10px]">Disembunyikan</span>
+                                                    @endif
+                                                </div>
+                                                @if (!empty($rev['created_at']))
+                                                    <span class="text-[10px] text-muted">{{ $rev['created_at'] }}</span>
+                                                @endif
+                                            </div>
+
+                                            @if (!empty($rev['id']))
+                                                <div class="flex items-center gap-1 shrink-0">
+                                                    <form method="POST" action="{{ route('admin.reviews.visibility', $rev['id']) }}">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" class="btn btn-ghost btn-icon !h-7 !w-7 text-muted hover:text-brand" title="{{ ($rev['is_visible'] ?? true) ? 'Sembunyikan ulasan' : 'Tampilkan ulasan' }}">
+                                                            <x-icon name="{{ ($rev['is_visible'] ?? true) ? 'eye-off' : 'eye' }}" class="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('admin.reviews.destroy', $rev['id']) }}" data-confirm="Hapus ulasan dari {{ $rev['reviewer_name'] ?? 'customer' }}?" data-confirm-title="Hapus Ulasan">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-ghost btn-icon !h-7 !w-7 text-muted hover:text-danger" title="Hapus ulasan">
+                                                            <x-icon name="trash" class="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            @endif
+                                        </div>
+
+                                        @if (!empty($rev['comment']))
+                                            <p class="mt-1.5 text-xs text-ink leading-relaxed">{{ $rev['comment'] }}</p>
+                                        @endif
+                                    </div>
+                                @empty
+                                    <div class="rounded-xl border border-line bg-canvas/40 p-4 text-center text-xs text-muted">
+                                        Belum ada ulasan customer untuk venue ini.
+                                    </div>
+                             @endforelse
                         </div>
                     </div>
 
