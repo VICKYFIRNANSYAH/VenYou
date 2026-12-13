@@ -16,29 +16,29 @@
 
 Semua warna adalah CSS variable (`--c-*`, format channel RGB) yang dipetakan ke Tailwind lewat blok `@theme` di `resources/css/theme.css` (nilainya di `tokens.css`) (Tailwind 4 tidak memakai `tailwind.config.js`). Modifier opacity tetap bisa dipakai: `bg-brand/10`.
 
-### Aksen (mengikuti logo VenYou)
+### Aksen (oranye + arang)
 
 | Token Tailwind | Terang | Gelap | Pemakaian |
 |---|---|---|---|
-| `bg-brand` `text-brand` `border-brand` | `#1D63ED` | `#4F8BF8` | Aksi utama, tautan, elemen aktif |
-| `hover:bg-brand-hover` | `#1552CC` | `#6EA0FA` | Hover tombol utama |
-| `bg-brand-soft` | `#EEF4FF` | `#14244A` | Latar lembut aksen (item menu aktif, banner info) |
-| `text-brand-ink` | `#FFFFFF` | `#06122B` | Teks **di atas** `bg-brand` (kontras sudah AA) |
-| `bg-brand-accent` | `#38BDF8` | `#5ECAFA` | Biru langit pada logo: untuk gradien/highlight, bukan teks |
-| `bg-brand-gradient` / `text-brand-gradient` | royal → langit | | Hero, aksen dekoratif (hemat, maksimal 1 per layar) |
+| `bg-brand` `text-brand` `border-brand` | `#EA580C` | `#FB923C` | Aksi utama, tautan, elemen aktif. `text-brand` memakai `#C2410C` di mode terang |
+| `hover:bg-brand-hover` | `#C2410C` | `#FDBA74` | Hover tombol utama |
+| `bg-brand-soft` | `#FFEDD5` | `#3A1F10` | Latar lembut aksen (item menu aktif, banner info) |
+| `text-brand-ink` | `#FFFFFF` | `#1C1917` | Teks **di atas** `bg-brand` (terang: kontras 3,6:1, cukup untuk teks tombol tebal/besar) |
+| `bg-brand-accent` | `#FB923C` | `#FDBA74` | Oranye muda: untuk gradien/highlight, bukan teks |
+| `bg-brand-gradient` / `text-brand-gradient` | oranye tua → muda | | Hero, aksen dekoratif (hemat, maksimal 1 per layar) |
 | `brand-50 … brand-950` | skala tetap | | Ilustrasi/grafik, tidak berubah saat gelap |
 
 ### Permukaan & teks
 
 | Token | Terang | Gelap | Pemakaian |
 |---|---|---|---|
-| `bg-canvas` | `#F7F9FC` | `#0B1120` | Latar halaman |
-| `bg-surface` | `#FFFFFF` | `#111A2E` | Kartu, sidebar, topbar |
-| `bg-raised` | `#FFFFFF` | `#17223B` | Dropdown, elemen yang "terangkat" |
-| `border-line` | `#E5EAF2` | `#26334D` | Garis pemisah & border |
-| `text-ink` | `#0F172A` | `#E6ECF8` | Teks utama |
-| `text-muted` | `#64748B` | `#93A0B8` | Teks sekunder |
-| `text-subtle` | `#94A3B8` | `#64748B` | Placeholder, keterangan paling halus |
+| `bg-canvas` | `#F7F5F2` | `#0F0D0C` | Latar halaman |
+| `bg-surface` | `#FFFFFF` | `#1A1715` | Kartu, sidebar, topbar |
+| `bg-raised` | `#FFFFFF` | `#221E1B` | Dropdown, elemen yang "terangkat" |
+| `border-line` | `#E5E0DA` | `#2A2522` | Garis pemisah & border |
+| `text-ink` | `#1C1917` | `#F5F2EE` | Teks utama |
+| `text-muted` | `#78716C` | `#A8A29E` | Teks sekunder |
+| `text-subtle` | `#A8A29E` | `#78716C` | Placeholder, keterangan paling halus |
 
 ### Semantik & status
 

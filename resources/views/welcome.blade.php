@@ -262,7 +262,7 @@
     <section id="katalog" class="mt-8 grid gap-6 lg:grid-cols-12">
         {{-- Kartu Promo & Statistik --}}
         <div class="lg:col-span-4 flex flex-col gap-5 reveal-on-scroll">
-            <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#1D63ED] via-[#1552CC] to-[#0E43B3] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
+            <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#ea580c] via-[#c2410c] to-[#9a3412] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
                 <img src="{{ asset('images/venue-futsal-card.webp') }}"
                      alt="Lapangan Futsal"
                      width="640"
@@ -270,7 +270,7 @@
                      loading="lazy"
                      decoding="async"
                      class="absolute inset-y-0 right-0 h-full w-1/2 object-cover opacity-30 grayscale">
-                <div class="absolute inset-0 bg-linear-to-r from-[#1D63ED] via-[#1D63ED]/90 to-transparent"></div>
+                <div class="absolute inset-0 bg-linear-to-r from-[#ea580c] via-[#ea580c]/90 to-transparent"></div>
 
                 <div class="relative z-10 max-w-[14rem]">
                     <h2 class="text-xl font-bold leading-snug">
