@@ -1,0 +1,53 @@
+/* Gaya editorial/industrial khusus halaman katalog venue */
+
+@layer components {
+    .catalog-hazard-stripe {
+        height: 10px;
+        background: repeating-linear-gradient(
+            -45deg,
+            rgb(var(--c-catalog-gold)) 0 10px,
+            rgb(var(--c-catalog-board)) 10px 20px
+        );
+    }
+
+    .catalog-table {
+        @apply w-full border-collapse text-left text-sm;
+    }
+
+    .catalog-table thead th {
+        @apply whitespace-nowrap bg-catalog-board px-4 py-3 text-[11px] font-bold uppercase tracking-widest text-catalog-gold;
+    }
+
+    .catalog-table tbody tr {
+        @apply border-b border-line bg-surface transition-colors duration-fast last:border-b-0;
+    }
+
+    .catalog-table tbody tr:hover,
+    .catalog-table tbody tr[data-preview-active='true'] {
+        @apply bg-canvas/85;
+    }
+
+    .catalog-table tbody td {
+        @apply px-4 py-4 align-middle;
+    }
+
+    /* Kartu floating preview gambar saat hover baris venue */
+    .catalog-hover-preview {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 60;
+        width: 18.5rem;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(-9999px, -9999px, 0) scale(0.96);
+        transition:
+            opacity 160ms var(--ease-smooth),
+            transform 160ms var(--ease-smooth);
+        will-change: transform, opacity;
+    }
+
+    .catalog-hover-preview.is-visible {
+        opacity: 1;
+    }
+}

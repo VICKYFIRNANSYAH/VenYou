@@ -192,6 +192,22 @@ class VenueCatalogTest extends TestCase
         $this->get('/venues/..%2F..%2Fetc%2Fpasswd')->assertNotFound();
     }
 
+    public function test_catalog_renders_editorial_table_surfaces_slots_and_hover_preview_data(): void
+    {
+        $tomorrow = now()->addDay()->toDateString();
+
+        $this->get(route('venues.index', ['date' => $tomorrow, 'start_hour' => '19:00']))
+            ->assertOk()
+            ->assertSee('Jam kosong hari ini')
+            ->assertSee('Cari lapangan')
+            ->assertSee('Daftar venue')
+            ->assertSee('Interlock Vinyl 8mm')
+            ->assertSee('id="catalog-hover-preview"', false)
+            ->assertSee('data-catalog-row', false)
+            ->assertSee('data-preview-image=', false)
+            ->assertSee('KOSONG');
+    }
+
     private function makeBooking(Court $court, string $date, int $startHour, int $duration): Booking
     {
         return Booking::create([
