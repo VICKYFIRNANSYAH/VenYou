@@ -82,7 +82,7 @@
             <a href="{{ route('admin.messages.index', array_merge(request()->except('page'), ['tab' => $key])) }}"
                class="relative pb-2.5 px-3 whitespace-nowrap transition-colors {{ ($currentTab ?? 'all') === $key ? 'text-brand border-b-2 border-brand font-bold' : 'text-muted hover:text-ink' }}">
                 <span>{{ $tab['label'] }}</span>
-                <span class="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] tabular {{ ($currentTab ?? 'all') === $key ? 'bg-brand/15 text-brand font-bold' : 'bg-canvas text-muted border border-line' }}">
+                <span class="ml-1.5 px-1.5 py-0.2 rounded text-[10px] tabular {{ ($currentTab ?? 'all') === $key ? 'bg-brand/15 text-brand font-bold' : 'bg-canvas text-muted border border-line' }}">
                     {{ $tab['count'] }}
                 </span>
             </a>
@@ -127,7 +127,7 @@
                                 </td>
                                 <td>
                                     <div class="flex items-center gap-3">
-                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">
+                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-brand/10 text-xs font-bold text-brand">
                                             {{ $avatarInitials }}
                                         </span>
                                         <div>
