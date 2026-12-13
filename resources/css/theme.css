@@ -69,7 +69,13 @@
     --color-brand-900: #5c240e;
     --color-brand-950: #431407;
 
-    --radius-card: 0.875rem;
+    /* Gaya kotak: semua sudut dibuat tegas (maks. 6px), tidak ada bentuk pil/oval */
+    --radius-md: 0.25rem;
+    --radius-lg: 0.25rem;
+    --radius-xl: 0.25rem;
+    --radius-2xl: 0.375rem;
+    --radius-3xl: 0.375rem;
+    --radius-card: 0.375rem;
 
     /* Satu gaya gerak: halus, singkat */
     --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);

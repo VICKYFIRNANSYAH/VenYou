@@ -207,7 +207,7 @@
                                         <div>
                                             <p class="font-bold text-ink whitespace-nowrap">{{ $v['name'] }}</p>
                                             <div class="flex items-center gap-1.5 mt-0.5">
-                                                <span class="inline-block rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand">
+                                                <span class="inline-block rounded bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand">
                                                     {{ $v['sport_label'] ?? ucfirst($v['sport'] ?? '') }}
                                                 </span>
                                                 <span class="inline-flex items-center gap-0.5 text-[11px] font-semibold text-ink">
@@ -269,13 +269,13 @@
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="is_active" value="{{ ($v['is_active'] ?? false) ? '0' : '1' }}">
-                                            <button type="submit" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-transform active:scale-95 {{ ($v['is_active'] ?? false) ? 'bg-success/15 text-success hover:bg-success/25' : 'bg-warning/15 text-warning hover:bg-warning/25' }}" title="Klik untuk mengubah status">
+                                            <button type="submit" class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold transition-transform active:scale-95 {{ ($v['is_active'] ?? false) ? 'bg-success/15 text-success hover:bg-success/25' : 'bg-warning/15 text-warning hover:bg-warning/25' }}" title="Klik untuk mengubah status">
                                                 <span class="h-1.5 w-1.5 rounded-full {{ ($v['is_active'] ?? false) ? 'bg-success' : 'bg-warning' }}"></span>
                                                 <span>{{ ($v['is_active'] ?? false) ? 'Aktif' : 'Pemeliharaan' }}</span>
                                             </button>
                                         </form>
                                     @else
-                                        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-success/15 text-success">
+                                        <span class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold bg-success/15 text-success">
                                             <span class="h-1.5 w-1.5 rounded-full bg-success"></span>
                                             <span>Aktif</span>
                                         </span>
