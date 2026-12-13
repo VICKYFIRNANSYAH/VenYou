@@ -19,8 +19,8 @@
              class="absolute inset-0 h-full w-full object-cover transition-transform duration-slow ease-smooth hover:scale-105">
         <div class="absolute inset-0 bg-linear-to-t from-brand-950/55 via-transparent to-brand-950/10"></div>
 
-        <span class="absolute left-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-bold text-brand-ink shadow-xs">{{ $venue->sport_label }}</span>
-        <span class="absolute right-3 top-3 rounded-full bg-surface/95 px-2.5 py-1 text-xs font-bold text-ink shadow-xs backdrop-blur">
+        <span class="absolute left-3 top-3 rounded bg-brand px-3 py-1 text-xs font-bold text-brand-ink shadow-xs">{{ $venue->sport_label }}</span>
+        <span class="absolute right-3 top-3 rounded bg-surface/95 px-2.5 py-1 text-xs font-bold text-ink shadow-xs backdrop-blur">
             <span class="text-status-checked">&#9733;</span> {{ number_format($venue->rating, 1) }}
             <span class="font-normal text-muted">({{ $venue->reviews_count }})</span>
         </span>

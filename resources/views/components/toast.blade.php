@@ -17,7 +17,7 @@
 <div data-toast data-toast-type="{{ array_key_exists($type, $variants) ? $type : 'info' }}"
      role="{{ $type === 'error' ? 'alert' : 'status' }}"
      class="toast relative flex w-full items-start gap-3 overflow-hidden rounded-xl border border-line bg-surface py-3.5 pl-3.5 pr-10 shadow-float">
-    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full {{ $variant['tone'] }}">
+    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded {{ $variant['tone'] }}">
         <x-icon :name="$variant['icon']" class="h-4 w-4" />
     </span>
 

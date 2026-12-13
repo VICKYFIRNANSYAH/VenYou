@@ -23,7 +23,7 @@
                 <p class="mt-1 text-sm text-muted">Pilih tanggal dan jam main, lihat lapangan yang benar-benar kosong, lalu booking secara instan.</p>
             </div>
 
-            <div class="rounded-2xl border border-line bg-surface p-2 shadow-soft sm:rounded-full sm:p-2.5">
+            <div class="rounded-2xl border border-line bg-surface p-2 shadow-soft sm:rounded sm:p-2.5">
                 <div class="flex flex-col items-stretch divide-y divide-line/70 sm:flex-row sm:items-center sm:divide-x sm:divide-y-0">
                     <div class="flex flex-1 items-center gap-3 px-4 py-2 sm:py-1">
                         <x-icon name="search" class="h-4 w-4 shrink-0 text-brand" />
@@ -78,7 +78,7 @@
                     </div>
 
                     <div class="shrink-0 p-1.5 sm:py-0 sm:pl-2 sm:pr-1">
-                        <button type="submit" form="catalog-form" class="btn btn-primary w-full rounded-xl px-6 sm:w-auto sm:rounded-full">
+                        <button type="submit" form="catalog-form" class="btn btn-primary w-full rounded-xl px-6 sm:w-auto sm:rounded">
                             <x-icon name="search" class="h-4 w-4" /> Cari
                         </button>
                     </div>
@@ -91,7 +91,7 @@
                     @php $on = $f['sport'] === $cat['key']; @endphp
                     <a href="{{ route('venues.index', array_merge($chipQuery, ['sport' => $cat['key']])) }}"
                        @if ($on) aria-current="true" @endif
-                       class="shrink-0 rounded-full border px-4 py-1.5 font-semibold transition-colors {{ $on ? 'border-brand bg-brand text-brand-ink shadow-xs' : 'border-line bg-surface text-ink hover:border-brand/50 hover:text-brand' }}">
+                       class="shrink-0 rounded border px-4 py-1.5 font-semibold transition-colors {{ $on ? 'border-brand bg-brand text-brand-ink shadow-xs' : 'border-line bg-surface text-ink hover:border-brand/50 hover:text-brand' }}">
                         {{ $cat['label'] }}
                     </a>
                 @endforeach

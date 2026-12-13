@@ -13,11 +13,11 @@
     <div class="mx-auto max-w-5xl space-y-6">
         {{-- Langkah --}}
         <ol class="flex items-center gap-3 text-xs font-semibold" aria-label="Langkah pemesanan">
-            <li class="flex items-center gap-2 text-muted"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-success/15 text-success"><x-icon name="check-circle" class="h-3.5 w-3.5" /></span> Pilih jadwal</li>
+            <li class="flex items-center gap-2 text-muted"><span class="flex h-6 w-6 items-center justify-center rounded bg-success/15 text-success"><x-icon name="check-circle" class="h-3.5 w-3.5" /></span> Pilih jadwal</li>
             <li class="h-px w-8 bg-line"></li>
-            <li class="flex items-center gap-2 text-ink"><span class="flex h-6 w-6 items-center justify-center rounded-full bg-brand text-brand-ink">2</span> Data pemesan</li>
+            <li class="flex items-center gap-2 text-ink"><span class="flex h-6 w-6 items-center justify-center rounded bg-brand text-brand-ink">2</span> Data pemesan</li>
             <li class="h-px w-8 bg-line"></li>
-            <li class="flex items-center gap-2 text-muted"><span class="flex h-6 w-6 items-center justify-center rounded-full border border-line">3</span> Pembayaran</li>
+            <li class="flex items-center gap-2 text-muted"><span class="flex h-6 w-6 items-center justify-center rounded border border-line">3</span> Pembayaran</li>
         </ol>
 
         <div>

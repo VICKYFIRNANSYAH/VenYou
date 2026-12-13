@@ -13,9 +13,9 @@
         <div class="flex items-center gap-4">
             <div class="relative">
                 @if ($user->avatarUrl())
-                    <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-16 w-16 rounded-full object-cover ring-2 ring-line">
+                    <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-16 w-16 rounded object-cover ring-2 ring-line">
                 @else
-                    <div class="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-ink ring-2 ring-line">
+                    <div class="flex h-16 w-16 items-center justify-center rounded bg-brand text-xl font-bold text-brand-ink ring-2 ring-line">
                         {{ $initials }}
                     </div>
                 @endif
@@ -56,7 +56,7 @@
             <x-icon name="history" class="h-4 w-4" />
             <span>Riwayat Booking</span>
             @if ($stats['totalBookings'] > 0)
-                <span class="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">
+                <span class="rounded bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">
                     {{ $stats['totalBookings'] }}
                 </span>
             @endif
@@ -253,13 +253,13 @@
                 <div class="flex items-center gap-4">
                     <div class="relative">
                         @if ($user->avatarUrl())
-                            <img id="avatar-preview-img" src="{{ $user->avatarUrl() }}" alt="Avatar" class="h-20 w-20 rounded-full object-cover ring-2 ring-line">
-                            <div id="avatar-fallback-initial" class="hidden flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
+                            <img id="avatar-preview-img" src="{{ $user->avatarUrl() }}" alt="Avatar" class="h-20 w-20 rounded object-cover ring-2 ring-line">
+                            <div id="avatar-fallback-initial" class="hidden flex h-20 w-20 items-center justify-center rounded bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
                                 {{ $initials }}
                             </div>
                         @else
-                            <img id="avatar-preview-img" src="" alt="Avatar" class="hidden h-20 w-20 rounded-full object-cover ring-2 ring-line">
-                            <div id="avatar-fallback-initial" class="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
+                            <img id="avatar-preview-img" src="" alt="Avatar" class="hidden h-20 w-20 rounded object-cover ring-2 ring-line">
+                            <div id="avatar-fallback-initial" class="flex h-20 w-20 items-center justify-center rounded bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
                                 {{ $initials }}
                             </div>
                         @endif
