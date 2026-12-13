@@ -47,6 +47,14 @@
     --shadow-soft: var(--sh-soft);
     --shadow-float: var(--sh-float);
     --shadow-pop: var(--sh-pop);
+
+    /* Papan editorial katalog */
+    --color-catalog-board: rgb(var(--c-catalog-board));
+    --color-catalog-board-ink: rgb(var(--c-catalog-board-ink));
+    --color-catalog-board-muted: rgb(var(--c-catalog-board-muted));
+    --color-catalog-board-line: rgb(var(--c-catalog-board-line));
+    --color-catalog-gold: rgb(var(--c-catalog-gold));
+    --color-catalog-gold-ink: rgb(var(--c-catalog-gold-ink));
 }
 
 @theme {
