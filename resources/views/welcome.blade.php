@@ -5,111 +5,107 @@
 
 {{-- Hero Section: gambar garis lapangan + judul besar + satu tombol, tanpa foto --}}
 @section('hero')
-    <section class="relative flex min-h-[calc(100svh-4rem-1px)] flex-col gap-4 py-6 lg:gap-6 lg:py-10" id="hero">
+    <section class="relative flex flex-col py-4 sm:py-6" id="hero">
         <div class="flex w-full flex-1 px-4 sm:px-6 lg:px-12">
-            <div class="relative flex w-full flex-col justify-between gap-10 overflow-hidden border border-ink/20 p-6 sm:p-10 lg:p-14">
+            <div class="relative flex w-full flex-col justify-between gap-6 overflow-hidden rounded-3xl border border-ink/20 p-4 sm:p-8 lg:min-h-[min(calc(100svh-7rem),34rem)] lg:p-10">
                 {{-- Garis lapangan (dekorasi, disembunyikan dari pembaca layar) --}}
-                <div class="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+                <div class="pointer-events-none absolute inset-0 opacity-60 md:opacity-100" aria-hidden="true">
                     <div class="absolute inset-y-0 left-1/2 w-px bg-ink/20"></div>
-                    <div class="absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/20 lg:h-60 lg:w-60"></div>
-                    <div class="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand"></div>
-                    <div class="absolute left-0 top-1/2 h-2/5 w-10 -translate-y-1/2 border-y border-r border-ink/20"></div>
-                    <div class="absolute right-0 top-1/2 h-2/5 w-28 -translate-y-1/2 rounded-l-full border border-r-0 border-ink/20 lg:w-36"></div>
+                    <div class="absolute left-1/2 top-1/2 h-32 w-32 md:h-48 md:w-48 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/20 lg:h-60 lg:w-60"></div>
+                    <div class="absolute left-0 top-1/2 h-2/5 w-4 md:w-10 -translate-y-1/2 border-y border-r border-ink/20"></div>
+                    <div class="absolute right-0 top-1/2 h-2/5 w-12 md:w-28 -translate-y-1/2 rounded-l-full border border-r-0 border-ink/20 lg:w-36"></div>
                 </div>
 
-                <h1 class="relative font-display text-5xl font-black leading-[0.98] tracking-tight text-ink sm:text-6xl lg:text-7xl xl:text-8xl">
-                    Main jam<br>berapa?<br>Lapangannya<br>
-                    <span class="mt-2 inline-block bg-brand px-3 pb-1 text-brand-ink">sudah siap.</span>
+                <h1 class="relative my-auto font-display text-[clamp(2.25rem,min(5.8vw,13svh),6.5rem)] font-bold leading-[1.1] tracking-[-0.02em] text-ink">
+                    <span class="block">Main jam berapa?</span>
+                    <span class="block text-balance">Lapangannya <span class="mt-1 inline-block whitespace-nowrap rounded bg-brand px-[0.2em] pb-[0.08em] text-brand-ink shadow-[6px_6px_0_0_rgb(var(--c-ink)/0.85)]">sudah siap.</span></span>
                 </h1>
 
-                <div class="relative flex md:justify-end">
-                    <a href="{{ Route::has('venues.index') ? route('venues.index') : '#katalog' }}"
-                       class="inline-flex h-14 items-center gap-2 rounded bg-brand px-7 text-base font-bold text-brand-ink shadow-[6px_6px_0_0_rgb(var(--c-ink)/0.85)] transition-all duration-fast hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_0_rgb(var(--c-ink)/0.85)]">
-                        Mulai booking <span aria-hidden="true">&rarr;</span>
-                    </a>
-                </div>
+                {{-- Pencarian langsung tersedia di layar pertama --}}
+                <form action="{{ Route::has('venues.index') ? route('venues.index') : '#' }}" method="GET"
+                      class="relative z-10 rounded-card border border-line bg-surface p-3 shadow-float sm:px-4 sm:py-3">
+                    <div class="grid grid-cols-2 gap-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.7fr)_auto] xl:gap-4 xl:items-center">
+                        <div class="col-span-2 flex items-center gap-3 xl:col-span-1 xl:border-r xl:border-line xl:pr-4">
+                            <span class="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                                </svg>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <label for="hero-q" class="block text-[11px] font-semibold text-muted">Lokasi / Nama Venue</label>
+                                <input type="text" id="hero-q" name="q" placeholder="Cari venue atau kota..." aria-label="Lokasi atau nama venue"
+                                       class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink placeholder:text-muted/70 focus:outline-none focus:ring-0">
+                            </div>
+                            <button type="button" data-locate title="Cari dari lokasi saya"
+                                    class="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-brand hover:underline disabled:opacity-50">
+                                <x-icon name="pin" class="h-4 w-4" /> Terdekat
+                            </button>
+                        </div>
+        
+                        <div class="flex items-center gap-3 xl:border-r xl:border-line xl:pr-4">
+                            <span class="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                                </svg>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <label for="hero-date" class="block text-[11px] font-semibold text-muted">Tanggal Main</label>
+                                <input type="date" id="hero-date" name="date" aria-label="Pilih tanggal main" value="{{ now()->toDateString() }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(max(1, (int) config('venyou.booking_window_days', 7)) - 1)->toDateString() }}"
+                                       class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
+                            </div>
+                        </div>
+        
+                        <div class="flex items-center gap-3 xl:border-r xl:border-line xl:pr-4">
+                            <span class="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
+                                </svg>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <label for="hero-sport" class="block text-[11px] font-semibold text-muted">Cabang Olahraga</label>
+                                <select id="hero-sport" name="sport" aria-label="Pilih cabang olahraga"
+                                        class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
+                                    <option value="">Semua Olahraga</option>
+                                    @foreach (\App\Models\Venue::SPORTS as $value => $label)
+                                        <option value="{{ $value }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+        
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+                                </svg>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <label for="hero-duration" class="block text-[11px] font-semibold text-muted">Durasi</label>
+                                <select id="hero-duration" name="duration"
+                                        class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
+                                    @foreach ([1, 2, 3, 4] as $d)
+                                        <option value="{{ $d }}">{{ $d }} jam</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+        
+                        <div class="col-span-2 flex justify-end xl:col-span-1">
+                            <button type="submit" aria-label="Cari Venue"
+                                    class="flex h-10 w-full items-center justify-center gap-2 rounded text-sm font-bold shadow-[4px_4px_0_0_rgb(var(--c-ink)/0.85)] xl:w-auto xl:px-6 bg-brand text-brand-ink hover:bg-brand-hover transition-colors ">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+                                </svg>
+                                <span>Cari</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
 
-        {{-- Floating Search Bar --}}
-        <div class="relative z-20 mt-0 w-full px-4 sm:px-6 lg:px-12">
-        <form action="{{ Route::has('venues.index') ? route('venues.index') : '#' }}" method="GET"
-              class="relative rounded border border-line bg-surface p-3 shadow-float sm:px-5 sm:py-3.5">
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4 lg:items-center">
-                <div class="flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                        </svg>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <label for="hero-q" class="block text-[11px] font-semibold text-muted">Lokasi / Nama Venue</label>
-                        <input type="text" id="hero-q" name="q" placeholder="Cari venue atau kota..." aria-label="Lokasi atau nama venue"
-                               class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink placeholder:text-muted/70 focus:outline-none focus:ring-0">
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-                        </svg>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <label for="hero-date" class="block text-[11px] font-semibold text-muted">Tanggal Main</label>
-                        <input type="date" id="hero-date" name="date" aria-label="Pilih tanggal main" value="{{ now()->toDateString() }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(max(1, (int) config('venyou.booking_window_days', 7)) - 1)->toDateString() }}"
-                               class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
-                        </svg>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <label for="hero-sport" class="block text-[11px] font-semibold text-muted">Cabang Olahraga</label>
-                        <select id="hero-sport" name="sport" aria-label="Pilih cabang olahraga"
-                                class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
-                            <option value="">Semua Olahraga</option>
-                            @foreach (\App\Models\Venue::SPORTS as $value => $label)
-                                <option value="{{ $value }}">{{ $label }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-3">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="9" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
-                        </svg>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <label for="hero-duration" class="block text-[11px] font-semibold text-muted">Durasi</label>
-                        <select id="hero-duration" name="duration"
-                                class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
-                            @foreach ([1, 2, 3, 4] as $d)
-                                <option value="{{ $d }}">{{ $d }} jam</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <div class="flex justify-end">
-                    <button type="submit" aria-label="Cari Venue"
-                            class="flex h-11 w-full lg:w-11 items-center justify-center rounded bg-brand text-brand-ink hover:bg-brand-hover transition-colors shadow-soft">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </form>
-        </div>
     </section>
 
 @endsection
@@ -334,7 +330,7 @@
                     Tinggalkan pencatatan manual di buku tulis yang rawan dobel booking. Hubungkan venuemu ke sistem reservasi otomatis VenYou dan jangkau ribuan pemain aktif di kotamu.
                 </p>
                 <div class="pt-3 flex flex-wrap items-center gap-4">
-                    <a href="{{ config('venyou.whatsapp_url', 'https://wa.me/6285936577552') }}" target="_blank"
+                    <a href="{{ config('venyou.whatsapp_url') }}" target="_blank"
                        class="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-xs sm:text-sm font-bold text-white shadow-soft hover:bg-brand-hover transition-colors">
                         <span>Konsultasi Kemitraan via WhatsApp</span>
                         <span>&rarr;</span>

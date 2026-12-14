@@ -24,6 +24,6 @@
     [$label, $bg, $text, $border] = $map[$value] ?? [ucfirst((string) $value), '#e9ecef', '#495057', '#ced4da'];
 @endphp
 
-<span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: {{ $bg }}; color: {{ $text }}; border: 1px solid {{ $border }}; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: 0.02em;">
+<span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: {{ $bg }}; color: {{ $text }}; border: 1px solid {{ $border }}; border-radius: var(--radius-md); padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: 0.02em;">
     {{ $label }}
 </span>
