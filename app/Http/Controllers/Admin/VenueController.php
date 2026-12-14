@@ -26,7 +26,7 @@ class VenueController extends Controller
         $paginator = null;
 
         if (Venue::exists()) {
-            $paginator = Venue::with(['allCourts', 'photos', 'reviews' => fn ($q) => $q->with('user')->latest(),])->orderBy('name')->paginate(12)->withQueryString();
+            $paginator = Venue::with(['allCourts', 'photos', 'reviews' => fn ($q) => $q->with('user')->latest()])->orderBy('name')->paginate(12)->withQueryString();
             $venues = collect($paginator->items())->map(function (Venue $v) {
                 return [
                     'id' => $v->id,

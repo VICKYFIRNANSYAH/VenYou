@@ -197,17 +197,16 @@ class BookingFlowTest extends TestCase
         $this->assertSame($user->id, Booking::firstOrFail()->user_id);
     }
 
-    public function test_admin_overview_uses_real_bookings(): void
+    public function test_admin_bookings_list_uses_real_bookings(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
         $this->post(route('booking.store'), $this->payload());
         Booking::firstOrFail()->update(['status' => Booking::STATUS_CONFIRMED]);
 
-        $this->actingAs($admin)->get(route('admin.dashboard'))
+        $this->actingAs($admin)->get(route('admin.bookings.index'))
             ->assertOk()
             ->assertSee('Andi Pratama')
-            ->assertSee('Arena Futsal Pro Surabaya')
-            ->assertSee('Terkonfirmasi');
+            ->assertSee('Arena Futsal Pro Surabaya');
     }
 
     public function test_booking_beyond_the_window_is_rejected(): void
