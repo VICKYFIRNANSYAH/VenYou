@@ -27,67 +27,6 @@
     }
 }
 
-/* Navbar transparan di atas hero full-bleed; menjadi solid setelah halaman di-scroll (modules/landing.js) */
-header[data-hero-nav] {
-    transition:
-        background-color 0.25s ease,
-        border-color 0.25s ease;
-}
-
-header[data-hero-nav]:not(.is-scrolled) {
-    background-color: transparent;
-    border-color: transparent;
-}
-
-header[data-hero-nav].is-scrolled {
-    background-color: rgb(var(--c-surface) / 0.94);
-    border-color: rgb(var(--c-line) / 0.9);
-    box-shadow: 0 6px 20px -8px rgb(var(--c-ink) / 0.1);
-}
-
-/* Foto tetap utuh sampai tepi atas; kelompok navigasi & aksi berbentuk pil melayang dengan kontras tinggi */
-header[data-hero-nav]:not(.is-scrolled) nav[aria-label='Menu utama'] {
-    background-color: rgb(var(--c-surface) / 0.95);
-    border: 1px solid rgb(var(--c-ink) / 0.14);
-    box-shadow:
-        0 10px 25px -4px rgb(var(--c-ink) / 0.14),
-        0 4px 10px -2px rgb(var(--c-ink) / 0.08),
-        inset 0 1px 0 0 rgb(255 255 255 / 0.9);
-    border-radius: 9999px;
-    padding: 0.25rem 0.35rem;
-    transition: all 0.25s ease;
-}
-
-header[data-hero-nav]:not(.is-scrolled) .nav-actions {
-    background-color: rgb(var(--c-surface) / 0.95);
-    border: 1px solid rgb(var(--c-ink) / 0.14);
-    box-shadow:
-        0 10px 25px -4px rgb(var(--c-ink) / 0.14),
-        0 4px 10px -2px rgb(var(--c-ink) / 0.08),
-        inset 0 1px 0 0 rgb(255 255 255 / 0.9);
-    border-radius: 9999px;
-    padding: 0.25rem 0.35rem 0.25rem 0.75rem;
-    transition: all 0.25s ease;
-}
-
-/* Mode gelap: border terang & bayangan pekat */
-[data-theme='dark'] header[data-hero-nav]:not(.is-scrolled) nav[aria-label='Menu utama'],
-[data-theme='dark'] header[data-hero-nav]:not(.is-scrolled) .nav-actions {
-    background-color: rgb(var(--c-surface) / 0.9);
-    border: 1px solid rgb(255 255 255 / 0.18);
-    box-shadow:
-        0 12px 30px -4px rgb(0 0 0 / 0.6),
-        0 4px 10px -2px rgb(0 0 0 / 0.4),
-        inset 0 1px 0 0 rgb(255 255 255 / 0.1);
-}
-
-/* HP: pil aksi navbar lebih ramping supaya logo VenYou di kiri tidak tertutup. */
-@media (max-width: 639px) {
-    header[data-hero-nav]:not(.is-scrolled) .nav-actions {
-        padding: 0.2rem 0.3rem 0.2rem 0.5rem;
-    }
-}
-
 /* Bagian di bawah hero: tata letak dan gambarnya baru dihitung saat mendekati layar, sehingga tampilan awal lebih ringan. */
 @layer utilities {
     .defer-render {

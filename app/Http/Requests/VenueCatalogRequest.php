@@ -25,7 +25,9 @@ class VenueCatalogRequest extends FormRequest
             'city' => ['nullable', 'string', 'max:60'],
             'max_price' => ['nullable', 'integer', 'min:0', 'max:5000000'],
             'facility' => ['nullable', 'string', 'max:30'],
-            'sort' => ['nullable', 'in:recommended,rating,price_asc,price_desc'],
+            'sort' => ['nullable', 'in:recommended,rating,price_asc,price_desc,nearest'],
+            'lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'numeric', 'between:-180,180'],
             'date' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today', 'before_or_equal:'.now()->addDays(max(1, (int) config('venyou.booking_window_days', 7)) - 1)->toDateString()],
             'time_session' => ['nullable', 'in:all,morning,afternoon,night'],
             'duration' => ['nullable', 'integer', 'between:1,4'],
@@ -49,13 +51,19 @@ class VenueCatalogRequest extends FormRequest
     {
         $valid = $this->validator->valid();
 
+        // Lokasi hanya dipakai bila lintang dan bujur sama-sama valid.
+        $hasLocation = isset($valid['lat'], $valid['lng']);
+        $sort = $valid['sort'] ?? 'recommended';
+
         return [
+            'lat' => $hasLocation ? (float) $valid['lat'] : null,
+            'lng' => $hasLocation ? (float) $valid['lng'] : null,
             'q' => $valid['q'] ?? null,
             'sport' => $valid['sport'] ?? 'all',
             'city' => $valid['city'] ?? 'all',
             'max_price' => $valid['max_price'] ?? null,
             'facility' => $valid['facility'] ?? null,
-            'sort' => $valid['sort'] ?? 'recommended',
+            'sort' => $sort === 'nearest' && ! $hasLocation ? 'recommended' : $sort,
             'date' => $valid['date'] ?? now()->toDateString(),
             'time_session' => $valid['time_session'] ?? 'all',
             'duration' => (int) ($valid['duration'] ?? 1),
