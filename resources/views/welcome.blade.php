@@ -10,7 +10,7 @@
 
 {{-- Hero Section --}}
 @section('hero')
-    <section class="relative overflow-hidden pt-10 lg:pt-14 pb-12 lg:pb-16" id="hero-slider-container">
+    <section class="relative overflow-hidden pt-10 lg:pt-14 pb-4 lg:pb-6" id="hero-slider-container">
         {{-- Background Image Slider --}}
         <div class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
             @php
@@ -75,7 +75,7 @@
                 </h1>
 
                 <p class="text-muted text-base sm:text-lg leading-relaxed max-w-xl">
-                    Temukan venue futsal, badminton, hingga basket terdekat, cek jadwal kosong secara langsung, dan booking secara instan.
+                    Temukan venue futsal, badminton, basket, dan mini soccer terdekat, cek jadwal kosong secara langsung, lalu booking saat itu juga.
                 </p>
 
                 <div class="pt-2 flex flex-wrap items-center gap-4">
@@ -141,9 +141,9 @@
                         <select id="hero-sport" name="sport" aria-label="Pilih cabang olahraga"
                                 class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
                             <option value="">Semua Olahraga</option>
-                            <option value="futsal">Futsal</option>
-                            <option value="badminton">Badminton</option>
-                            <option value="basket">Basket</option>
+                            @foreach (\App\Models\Venue::SPORTS as $value => $label)
+                                <option value="{{ $value }}">{{ $label }}</option>
+                            @endforeach
                         </select>
                     </div>
                 </div>
@@ -259,10 +259,21 @@
 
 @section('content')
     {{-- Katalog & Ringkasan Metrik --}}
-    <section id="katalog" class="mt-8 grid gap-6 lg:grid-cols-12">
+    <section id="katalog" class="grid gap-x-6 gap-y-4 lg:grid-cols-12">
+        <div class="flex items-end justify-between gap-4 lg:col-span-12 reveal-on-scroll">
+            <div>
+                <h2 class="text-lg font-bold text-ink">Rating Tertinggi</h2>
+                <p class="text-xs text-muted">Venue dengan rating terbaik di futsal, badminton, dan basket</p>
+            </div>
+            <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
+               class="shrink-0 text-xs font-semibold text-brand hover:text-brand-hover">
+                Lihat semua &gt;
+            </a>
+        </div>
+
         {{-- Kartu Promo & Statistik --}}
-        <div class="lg:col-span-4 flex flex-col gap-5 reveal-on-scroll">
-            <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#ea580c] via-[#c2410c] to-[#9a3412] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
+        <div class="order-last lg:order-none lg:col-span-4 flex flex-col gap-4 reveal-on-scroll">
+            <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#ea580c] via-[#c2410c] to-[#9a3412] p-6 text-white shadow-soft flex flex-1 flex-col justify-between min-h-[195px]">
                 <img src="{{ asset('images/venue-futsal-card.webp') }}"
                      alt="Lapangan Futsal"
                      width="640"
@@ -292,15 +303,15 @@
 
             <div class="grid grid-cols-3 gap-3 rounded-2xl bg-surface p-4 border border-line shadow-soft text-center">
                 <div>
-                    <p class="text-lg font-bold text-ink">50+</p>
+                    <p class="text-lg font-bold text-ink">{{ $stats['venues'] }}</p>
                     <p class="text-[11px] text-muted">Venue</p>
                 </div>
                 <div class="border-x border-line">
-                    <p class="text-lg font-bold text-ink">120+</p>
+                    <p class="text-lg font-bold text-ink">{{ $stats['courts'] }}</p>
                     <p class="text-[11px] text-muted">Lapangan</p>
                 </div>
                 <div>
-                    <p class="text-lg font-bold text-ink">4.9</p>
+                    <p class="text-lg font-bold text-ink">{{ $stats['rating'] ? number_format($stats['rating'], 1) : '-' }}</p>
                     <p class="text-[11px] text-muted">Rating</p>
                 </div>
             </div>
@@ -308,17 +319,6 @@
 
         {{-- Rekomendasi Venue Unggulan --}}
         <div class="lg:col-span-8">
-            <div class="flex items-center justify-between mb-4 reveal-on-scroll">
-                <div>
-                    <h2 class="text-lg font-bold text-ink">Rating Tertinggi</h2>
-                    <p class="text-xs text-muted">3 venue terbaik di setiap cabang olahraga</p>
-                </div>
-                <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
-                   class="text-xs font-semibold text-brand hover:text-brand-hover">
-                    Lihat semua &gt;
-                </a>
-            </div>
-
             @php
                 use App\Support\Format;
 
@@ -355,7 +355,7 @@
                     ]);
             @endphp
 
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid h-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($displayVenues as $venue)
                     @php
                         $targetUrl = Route::has('venues.show') && !empty($venue->slug)
@@ -366,7 +366,7 @@
                         $priceLabel = isset($venue->price_start) ? Format::rupiahCompact($venue->price_start) : 'Rp 100rb';
                     @endphp
                     <a href="{{ $targetUrl }}"
-                       class="group relative h-60 overflow-hidden rounded-2xl shadow-soft flex flex-col justify-between p-4 text-white bg-slate-800 transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float reveal-on-scroll"
+                       class="group relative min-h-60 overflow-hidden rounded-2xl shadow-soft flex flex-col justify-between p-4 text-white bg-slate-800 transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float reveal-on-scroll"
                        style="transition-delay: {{ $loop->index * 120 }}ms;">
                         <img src="{{ $venueImage }}"
                              alt="{{ $venue->name }}"
@@ -405,7 +405,7 @@
                 3 Langkah Praktis Booking Lapangan
             </h2>
             <p class="text-sm text-muted">
-                Semua dilakukan langsung di layar ponsel Anda tanpa menunggu balasan chat pengelola.
+                Semua dilakukan langsung di layar ponselmu tanpa menunggu balasan chat pengelola.
             </p>
         </div>
 
@@ -418,7 +418,7 @@
                 </div>
                 <h3 class="font-display font-bold text-base text-ink">Pilih Venue &amp; Jam Kosong</h3>
                 <p class="text-xs text-muted leading-relaxed">
-                    Lihat foto asli fasilitas lapangan, ulasan pemain, dan pilih jam main yang statusnya masih hijau (kosong).
+                    Lihat foto asli fasilitas lapangan, ulasan pemain, dan pilih jam main yang masih kosong.
                 </p>
             </div>
 
@@ -442,7 +442,7 @@
                 </div>
                 <h3 class="font-display font-bold text-base text-ink">Tunjukkan E-Tiket di Lokasi</h3>
                 <p class="text-xs text-muted leading-relaxed">
-                    Saat tiba di venue, cukup tunjukkan kode booking atau scan QR tiket di layar ponsel ke pengelola. Lapangan siap digunakan!
+                    Saat tiba di venue, cukup tunjukkan kode booking atau scan QR tiket di ponselmu ke pengelola. Lapangan siap digunakan!
                 </p>
             </div>
         </div>
@@ -474,7 +474,7 @@
                     Punya Lapangan Olahraga? Gabung Jadi Mitra VenYou
                 </h2>
                 <p class="text-sm text-white/80 leading-relaxed max-w-4xl">
-                    Tinggalkan pencatatan manual di buku tulis yang rawan dobel booking. Hubungkan venue Anda ke sistem reservasi otomatis VenYou dan jangkau ribuan pemain aktif di kotamu.
+                    Tinggalkan pencatatan manual di buku tulis yang rawan dobel booking. Hubungkan venuemu ke sistem reservasi otomatis VenYou dan jangkau ribuan pemain aktif di kotamu.
                 </p>
                 <div class="pt-3 flex flex-wrap items-center gap-4">
                     <a href="{{ config('venyou.whatsapp_url', 'https://wa.me/6285936577552') }}" target="_blank"
