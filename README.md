@@ -475,7 +475,7 @@ Proyek ini dikembangkan oleh tim mahasiswa **S1 Teknik Informatika — Universit
 - **Peran**: Fullstack Developer
 - **Program Studi**: S1 Teknik Informatika — Angkatan 2025, Universitas Negeri Surabaya (UNESA)
 - **GitHub**: [@24wahyus-creator](https://github.com/24wahyus-creator)
-- **Website / Portofolio**: —
+- **Website / Portofolio**: [www.linkedin.com/in/wahyusetya/](https://www.linkedin.com/in/wahyusetya/)
 
 ---
 
