@@ -11,13 +11,16 @@ use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\VenueCatalogController;
+use App\Models\Court;
 use App\Models\Venue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 Route::get('/', function () {
     $topVenues = collect();
+    $stats = ['venues' => 0, 'courts' => 0, 'rating' => null];
 
     if (Schema::hasTable('venues')) {
         $sports = ['futsal', 'badminton', 'basket'];
@@ -31,9 +34,16 @@ Route::get('/', function () {
                 ->orderByDesc('reviews_count')
                 ->first();
         })->filter()->values();
+
+        // Angka di kartu statistik diambil dari data nyata, bukan ditulis manual.
+        $stats = [
+            'venues' => Venue::query()->where('is_active', true)->count(),
+            'courts' => Court::query()->where('is_active', true)->whereHas('venue', fn ($q) => $q->where('is_active', true))->count(),
+            'rating' => Venue::query()->where('is_active', true)->where('rating', '>', 0)->avg('rating'),
+        ];
     }
 
-    return view('welcome', compact('topVenues'));
+    return view('welcome', compact('topVenues', 'stats'));
 });
 
 // Auth
@@ -65,6 +75,10 @@ Route::redirect('/syarat-dan-ketentuan', '/syarat-ketentuan', 301);
 
 // FAQ
 Route::view('/faq', 'faq')->name('faq.index');
+
+// SEO: robots.txt dan sitemap.xml dinamis (menggantikan public/robots.txt statis)
+Route::get('/robots.txt', [SeoController::class, 'robots']);
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap']);
 
 // Profil pengguna, riwayat booking, & asisten chatbot (terpadu khusus user login)
 Route::middleware('auth')->group(function () {

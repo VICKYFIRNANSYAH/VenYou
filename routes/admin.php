@@ -5,7 +5,6 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CourtController;
 use App\Http\Controllers\Admin\CustomerController;
-use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ReportController;
@@ -28,7 +27,7 @@ use Illuminate\Support\Facades\Route;
 // Proteksi panel admin: hanya user terautentikasi dengan peran admin
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     // Utama
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::redirect('/', '/admin/reservasi')->name('dashboard');
     Route::redirect('/overview', '/admin', 301);
 
     // Operasional
@@ -62,7 +61,6 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::redirect('/pembayaran', '/admin/accounting/pembayaran', 301);
 
     // Ulasan venue (moderasi)
-    Route::get('/ulasan', [ReviewController::class, 'index'])->name('reviews.index')->middleware('admin:review-list');
     Route::patch('/ulasan/{review}/visibility', [ReviewController::class, 'toggleVisibility'])->name('reviews.visibility')->middleware('admin:review-moderate');
     Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy')->middleware('admin:review-moderate');
 
