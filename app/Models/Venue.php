@@ -17,7 +17,7 @@ class Venue extends Model
     ];
 
     protected $fillable = [
-        'slug', 'name', 'sport', 'city', 'area', 'address', 'latitude', 'longitude', 'description', 'image', 'badge',
+        'slug', 'name', 'sport', 'city', 'area', 'address', 'latitude', 'longitude', 'description', 'image',
         'open_hour', 'close_hour', 'rating', 'reviews_count', 'facilities', 'rules', 'is_active',
     ];
 
