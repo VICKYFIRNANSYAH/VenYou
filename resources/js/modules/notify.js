@@ -124,7 +124,7 @@
             'toast pointer-events-auto relative flex w-full items-start gap-3 overflow-hidden rounded-xl border border-line bg-surface py-3.5 pl-3.5 pr-10 shadow-float animate-fade-down';
 
         toast.innerHTML = `
-            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${config.tone}">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded ${config.tone}">
                 <svg class="h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     ${config.svg}
                 </svg>

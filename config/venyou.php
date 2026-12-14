@@ -26,6 +26,9 @@ return [
     /** Alamat balasan (Reply-To) email invoice; kosongkan bila belum ada kotak masuk dukungan. */
     'support_email' => env('VENYOU_SUPPORT_EMAIL'),
 
+    // Alamat resmi situs production; dipakai untuk canonical, robots.txt, dan sitemap.
+    'canonical_url' => env('VENYOU_CANONICAL_URL', 'https://venyou.or.id'),
+
     'demo_data' => env('APP_ENV') === 'production' ? false : (bool) env('VENYOU_DEMO_DATA', false),
 
     /*
@@ -61,7 +64,5 @@ return [
     | Nomor WhatsApp customer care dan konsultasi kemitraan venue resmi.
     |
     */
-    'whatsapp_number' => env('VENYOU_WHATSAPP_NUMBER', '6285936577552'),
-    'whatsapp_display' => env('VENYOU_WHATSAPP_DISPLAY', '+62 859-3657-7552'),
-    'whatsapp_url' => env('VENYOU_WHATSAPP_URL', 'https://wa.me/6285936577552'),
+    'whatsapp_url' => 'https://wa.me/'.env('VENYOU_WHATSAPP_NUMBER', '6285936577552'),
 ];

@@ -64,9 +64,9 @@
                                 <td>
                                     <div class="flex items-center gap-3">
                                         @if (!empty($u['avatar']))
-                                            <img src="{{ str_starts_with($u['avatar'], 'http') ? $u['avatar'] : asset('storage/' . $u['avatar']) }}" alt="{{ $u['name'] }}" class="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-line">
+                                            <img src="{{ str_starts_with($u['avatar'], 'http') ? $u['avatar'] : asset('storage/' . $u['avatar']) }}" alt="{{ $u['name'] }}" class="h-8 w-8 shrink-0 rounded object-cover ring-1 ring-line">
                                         @else
-                                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">
+                                            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-brand/10 text-xs font-bold text-brand">
                                                 {{ mb_strtoupper(mb_substr($u['name'], 0, 1)) }}
                                             </span>
                                         @endif
@@ -166,7 +166,7 @@
                         </div>
                         <div class="mt-5 space-y-4">
                             <div class="flex items-center gap-4">
-                                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-bold text-brand-ink">
+                                <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded bg-brand text-lg font-bold text-brand-ink">
                                     {{ mb_strtoupper(mb_substr($u['name'], 0, 1)) }}
                                 </span>
                                 <div>
