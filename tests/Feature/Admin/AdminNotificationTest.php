@@ -75,9 +75,8 @@ class AdminNotificationTest extends TestCase
         $this->assertSame('Menunggu Pembayaran', $data['items']->first()['title']);
         $this->assertStringContainsString('Budi Santoso', $data['items']->first()['subtitle']);
 
-        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $response = $this->actingAs($this->admin)->get(route('admin.bookings.index'));
         $response->assertOk();
-        $response->assertSee('Menunggu Pembayaran');
         $response->assertSee('Budi Santoso');
     }
 
@@ -96,7 +95,7 @@ class AdminNotificationTest extends TestCase
 
         $this->assertTrue($data['items']->contains(fn ($it) => str_contains($it['title'], 'Mengirim pesan bantuan') || str_contains($it['detail'], 'Siti Rahma')));
 
-        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+        $response = $this->actingAs($this->admin)->get(route('admin.messages.index'));
         $response->assertOk();
         $response->assertSee('Siti Rahma');
     }

@@ -30,13 +30,12 @@ class AdminAuthTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function test_admin_can_access_admin_dashboard(): void
+    public function test_admin_dashboard_redirects_to_bookings(): void
     {
         $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
 
-        $response = $this->actingAs($admin)->get(route('admin.dashboard'));
-
-        $response->assertOk();
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertRedirect('/admin/reservasi');
+        $this->actingAs($admin)->get(route('admin.bookings.index'))->assertOk();
     }
 
     public function test_admin_venues_shows_real_database_venues_with_catalog_link(): void
