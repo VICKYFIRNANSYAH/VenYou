@@ -31,13 +31,13 @@
                 <div class="flex items-center gap-5 pb-6 border-b border-line">
                     <div class="relative shrink-0">
                         @if ($avatarUrl)
-                            <img id="avatar-preview-img" src="{{ $avatarUrl }}" alt="{{ $name }}" class="h-20 w-20 rounded-full object-cover ring-2 ring-line shadow-sm">
-                            <span id="avatar-fallback-initial" class="hidden flex h-20 w-20 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-ink ring-2 ring-line shadow-sm">
+                            <img id="avatar-preview-img" src="{{ $avatarUrl }}" alt="{{ $name }}" class="h-20 w-20 rounded object-cover ring-2 ring-line shadow-sm">
+                            <span id="avatar-fallback-initial" class="hidden flex h-20 w-20 items-center justify-center rounded bg-brand text-xl font-bold text-brand-ink ring-2 ring-line shadow-sm">
                                 {{ $initials ?: 'A' }}
                             </span>
                         @else
-                            <img id="avatar-preview-img" src="" alt="{{ $name }}" class="hidden h-20 w-20 rounded-full object-cover ring-2 ring-line shadow-sm">
-                            <span id="avatar-fallback-initial" class="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-ink ring-2 ring-line shadow-sm">
+                            <img id="avatar-preview-img" src="" alt="{{ $name }}" class="hidden h-20 w-20 rounded object-cover ring-2 ring-line shadow-sm">
+                            <span id="avatar-fallback-initial" class="flex h-20 w-20 items-center justify-center rounded bg-brand text-xl font-bold text-brand-ink ring-2 ring-line shadow-sm">
                                 {{ $initials ?: 'A' }}
                             </span>
                         @endif
