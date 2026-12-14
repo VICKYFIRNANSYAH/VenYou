@@ -103,9 +103,8 @@ function initChatbot() {
     updateStatusBadge(isConfigured);
 
     const togglePanel = async (open) => {
-        const shouldOpen = open ?? panel.classList.contains('hidden');
-        panel.classList.toggle('hidden', !shouldOpen);
-        panel.classList.toggle('flex', shouldOpen);
+        const shouldOpen = open ?? !panel.hasAttribute('data-open');
+        panel.toggleAttribute('data-open', shouldOpen);
         launcher.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
 
         if (shouldOpen && !loaded) {
@@ -539,6 +538,12 @@ function initChatbot() {
 
     launcher.addEventListener('click', () => togglePanel());
     closeBtn.addEventListener('click', () => togglePanel(false));
+    root.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && panel.hasAttribute('data-open')) {
+            togglePanel(false);
+            launcher.focus();
+        }
+    });
 
     form.addEventListener('submit', (e) => {
         e.preventDefault();

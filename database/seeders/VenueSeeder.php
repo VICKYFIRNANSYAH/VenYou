@@ -99,7 +99,7 @@ class VenueSeeder extends Seeder
                 'address' => 'Jl. Mayjen Sungkono No. 88, Dukuh Pakis, Kota Surabaya, Jawa Timur',
                 'latitude' => -7.2912450, 'longitude' => 112.7115800,
                 'description' => 'Venue futsal standar nasional dengan lantai interlock berperedam getaran dan pencahayaan LED turnamen. Lokasi strategis di pusat kota dengan fasilitas lengkap dan ruang ganti ber-AC.',
-                'image' => 'images/venue-futsal.jpg', 'badge' => 'Populer', 'open_hour' => 7, 'close_hour' => 23,
+                'image' => 'images/venue-futsal.jpg', 'open_hour' => 7, 'close_hour' => 23,
                 'rating' => 4.9, 'reviews_count' => 148,
                 'facilities' => ['Parkir Luas', 'Loker Pribadi', 'Kantin', 'Toilet Bersih', 'WiFi Cepat', 'Musholla'],
                 'courts' => [
@@ -113,7 +113,7 @@ class VenueSeeder extends Seeder
                 'address' => 'Jl. Brigjend Katamso No. 42, Waru, Kabupaten Sidoarjo, Jawa Timur',
                 'latitude' => -7.3568100, 'longitude' => 112.7429500,
                 'description' => 'GOR Badminton dengan 6 lapangan karpet Taraflex kelas dunia. Bebas hembusan angin, pencahayaan vertikal tanpa silau, dan tribun penonton nyaman untuk latihan maupun sparring.',
-                'image' => 'images/venue-badminton.jpg', 'badge' => 'Pilihan Komunitas', 'open_hour' => 6, 'close_hour' => 23,
+                'image' => 'images/venue-badminton.jpg', 'open_hour' => 6, 'close_hour' => 23,
                 'rating' => 4.8, 'reviews_count' => 96,
                 'facilities' => ['Karpet Standar BWF', 'Parkir Motor/Mobil', 'Kantin Minuman', 'Tribun Penonton', 'Musholla'],
                 'courts' => [
@@ -127,7 +127,7 @@ class VenueSeeder extends Seeder
                 'address' => 'Jl. Dr. Ir. H. Soekarno (MERR) No. 112, Rungkut, Kota Surabaya, Jawa Timur',
                 'latitude' => -7.3210400, 'longitude' => 112.7812600,
                 'description' => 'Arena bola basket indoor berstandar FIBA pertama di kawasan MERR dengan lantai maple wood impor, ring pegas hidrolik, dan pendingin ruangan full AC demi kenyamanan pertandingan.',
-                'image' => 'images/venue-basket.jpg', 'badge' => 'Indoor Full AC', 'open_hour' => 8, 'close_hour' => 22,
+                'image' => 'images/venue-basket.jpg', 'open_hour' => 8, 'close_hour' => 22,
                 'rating' => 4.9, 'reviews_count' => 112,
                 'facilities' => ['Full AC Indoor', 'Papan Ring Hidrolik FIBA', 'Scoreboard Digital', 'Loker & Shower Air Panas', 'Parkir Mobil Luas'],
                 'courts' => [
@@ -140,7 +140,7 @@ class VenueSeeder extends Seeder
                 'address' => 'Jl. Pantai Kenjeran Indah No. 5, Kenjeran, Kota Surabaya, Jawa Timur',
                 'latitude' => -7.2465200, 'longitude' => 112.7963400,
                 'description' => 'Lapangan mini soccer 7 vs 7 dengan rumput sintetis kualitas terbaik, drainase anti becek, dan lampu stadion terang benderang untuk sensasi main malam hari yang berkesan.',
-                'image' => 'images/venue-minisoccer.jpg', 'badge' => 'Rumput Sintetis FIFA', 'open_hour' => 6, 'close_hour' => 24,
+                'image' => 'images/venue-minisoccer.jpg', 'open_hour' => 6, 'close_hour' => 24,
                 'rating' => 4.7, 'reviews_count' => 84,
                 'facilities' => ['Rumput Standar FIFA', 'Lampu Sorot Malam', 'Kafe & Resto Outdoor', 'Ruang Ganti Tim', 'Parkir Bus & Mobil'],
                 'courts' => [
@@ -153,7 +153,7 @@ class VenueSeeder extends Seeder
                 'address' => 'Jl. Soekarno Hatta No. 25, Lowokwaru, Kota Malang, Jawa Timur',
                 'latitude' => -7.9438500, 'longitude' => 112.6152900,
                 'description' => 'Pusat futsal favorit komunitas dan mahasiswa di kawasan Suhat Malang. Tarif terjangkau, lantai interlock mulus, dan kantin lengkap.',
-                'image' => 'images/venue-futsal.jpg', 'badge' => 'Dekat Kampus', 'open_hour' => 8, 'close_hour' => 23,
+                'image' => 'images/venue-futsal.jpg', 'open_hour' => 8, 'close_hour' => 23,
                 'rating' => 4.8, 'reviews_count' => 67,
                 'facilities' => ['Parkir Luas', 'Kantin Mahasiswa', 'Loker', 'Shower'],
                 'courts' => [
@@ -166,7 +166,7 @@ class VenueSeeder extends Seeder
                 'address' => 'Jl. Raya Jemursari No. 55, Wonocolo, Kota Surabaya, Jawa Timur',
                 'latitude' => -7.3227900, 'longitude' => 112.7484200,
                 'description' => 'Pusat latihan bulu tangkis modern dengan 8 lapangan karpet hijau standar PBSI. Dilengkapi pro shop untuk senar raket dan bola kok.',
-                'image' => 'images/venue-badminton.jpg', 'badge' => 'Terpopuler', 'open_hour' => 7, 'close_hour' => 23,
+                'image' => 'images/venue-badminton.jpg', 'open_hour' => 7, 'close_hour' => 23,
                 'rating' => 4.9, 'reviews_count' => 135,
                 'facilities' => ['Karpet BWF', 'Parkir Mobil Luas', 'Toko Shuttlecock & Raket', 'Kantin', 'WiFi'],
                 'courts' => [

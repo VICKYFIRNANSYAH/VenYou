@@ -1,5 +1,5 @@
 <footer class="bg-surface border-t border-line mt-16 pt-12 pb-8 text-sm text-muted">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="px-4 sm:px-6 lg:px-12">
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-line">
             {{-- Brand & Deskripsi --}}
             <div class="lg:col-span-2 space-y-4">
@@ -29,7 +29,7 @@
                     <li><a href="{{ Route::has('faq.index') ? route('faq.index') : url('/faq') }}" class="hover:text-brand transition-colors">Pusat Bantuan / FAQ</a></li>
                     <li><a href="{{ route('terms') }}" class="hover:text-brand transition-colors">Syarat &amp; Ketentuan</a></li>
                     <li><a href="#" class="hover:text-brand transition-colors">Kebijakan Privasi</a></li>
-                    <li><a href="{{ config('venyou.whatsapp_url', 'https://wa.me/6285936577552') }}" target="_blank" class="hover:text-brand transition-colors font-semibold text-emerald-700 dark:text-emerald-400">WhatsApp ({{ config('venyou.whatsapp_display', '+62 859-3657-7552') }})</a></li>
+                    <li><a href="{{ config('venyou.whatsapp_url') }}" target="_blank" class="hover:text-brand transition-colors font-semibold text-emerald-700 dark:text-emerald-400">WhatsApp</a></li>
                 </ul>
             </div>
         </div>

@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\Venue;
-use App\Support\Format;
+use App\Support\Geo;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -58,10 +58,15 @@ class VenueCatalogService
                 ->contains(fn ($f) => str_contains(mb_strtolower((string) $f), $needle)));
         }
 
+        if (isset($filters['lat'], $filters['lng'])) {
+            $venues->each(fn (Venue $v) => $v->setAttribute('distance_km', $v->latitude !== null && $v->longitude !== null
+                ? Geo::distanceKm($filters['lat'], $filters['lng'], (float) $v->latitude, (float) $v->longitude)
+                : null));
+        }
+
         // Ketersediaan nyata untuk tanggal, jam mulai, dan durasi yang dipilih
         $venues->each(function (Venue $venue) use ($date, $startHour, $duration) {
             $venue->setAttribute('availability', $this->bookings->venueAvailability($venue, $date, $startHour, $duration));
-            $venue->setAttribute('surface_summary', $this->summarizeSurfaces($venue));
         });
 
         if (! empty($filters['time_session']) && $filters['time_session'] !== 'all') {
@@ -82,6 +87,7 @@ class VenueCatalogService
             'price_asc' => $venues->sortBy('price_start'),
             'price_desc' => $venues->sortByDesc('price_start'),
             'rating' => $venues->sortByDesc('rating'),
+            'nearest' => $venues->sortBy(fn (Venue $v) => $v->distance_km ?? PHP_FLOAT_MAX),
             default => $venues->sortByDesc('reviews_count'),
         };
 
@@ -117,94 +123,5 @@ class VenueCatalogService
     public function getAvailableDurations(): array
     {
         return [1, 2, 3, 4];
-    }
-
-    /**
-     * Daftar ringkas slot lapangan (kosong/terisi) untuk panel "Jam kosong hari ini" di katalog.
-     * Menggunakan satu query batch untuk jam terpakai agar bebas N+1.
-     *
-     * @param  Collection<int, Venue>  $venues
-     * @param  array<string, mixed>  $filters
-     * @return array<int, array{court_name: string, venue_name: string, sport_label: string, time_label: string, is_free: bool, status_label: string, url: string}>
-     */
-    public function getTodayCourtSlots(Collection $venues, array $filters, int $limit = 7): array
-    {
-        if ($venues->isEmpty()) {
-            return [];
-        }
-
-        $date = CarbonImmutable::parse($filters['date']);
-        $startHour = (int) substr((string) $filters['start_hour'], 0, 2);
-        $duration = (int) $filters['duration'];
-        $onlyAvailable = ! empty($filters['available']);
-
-        $courtIds = $venues->flatMap(fn (Venue $v) => $v->courts->pluck('id'))->all();
-        $occupied = $this->bookings->occupiedHours($courtIds, $date);
-
-        $slots = [];
-        $firstHour = $date->isToday() ? max($startHour, now()->hour + 1) : $startHour;
-        $candidateHours = collect(range(min($firstHour, 22), 22))
-            ->filter(fn (int $h) => $h >= 0 && $h <= 23)
-            ->values();
-
-        foreach ($candidateHours as $hour) {
-            foreach ($venues as $venue) {
-                foreach ($venue->courts as $court) {
-                    $state = $this->bookings->slotState($venue, $date, $hour, $duration, $occupied[$court->id] ?? []);
-
-                    if (! in_array($state, [BookingService::STATE_AVAILABLE, BookingService::STATE_BOOKED], true)) {
-                        continue;
-                    }
-
-                    $isFree = $state === BookingService::STATE_AVAILABLE;
-                    if ($onlyAvailable && ! $isFree) {
-                        continue;
-                    }
-
-                    $slots[] = [
-                        'court_name' => $court->name,
-                        'venue_name' => $venue->name,
-                        'sport_label' => $venue->sport_label,
-                        'time_label' => sprintf('%02d:00–%02d:00', $hour, $hour + $duration),
-                        'is_free' => $isFree,
-                        'status_label' => $isFree ? 'KOSONG' : 'TERISI',
-                        'url' => route('venues.show', [
-                            'venue' => $venue->slug,
-                            'date' => $date->toDateString(),
-                            'start_hour' => Format::hour($hour),
-                            'duration' => $duration,
-                        ]).'#jadwal',
-                    ];
-
-                    if (count($slots) >= $limit) {
-                        return $slots;
-                    }
-                }
-            }
-        }
-
-        return $slots;
-    }
-
-    /** Ringkasan permukaan lapangan aktif milik venue untuk kolom tabel katalog. */
-    private function summarizeSurfaces(Venue $venue): string
-    {
-        $surfaces = $venue->courts
-            ->pluck('surface')
-            ->filter()
-            ->map(fn (string $s) => trim((string) preg_replace('/\s*\([^)]*\)/', '', $s)))
-            ->filter()
-            ->unique()
-            ->values();
-
-        if ($surfaces->isEmpty()) {
-            return 'Standar Arena';
-        }
-
-        $primary = (string) $surfaces->first();
-
-        return $surfaces->count() > 1
-            ? $primary.' (+'.($surfaces->count() - 1).')'
-            : $primary;
     }
 }
