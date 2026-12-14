@@ -4,7 +4,7 @@
 ![PHP](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.0-06B6D4?logo=tailwindcss&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?logo=tailwindcss&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6.0-646CFF?logo=vite&logoColor=white)
 ![Tests](https://img.shields.io/badge/Tests-PHPUnit-success)
 ![Status](https://img.shields.io/badge/Status-Active%20%7C%20Production-success)
@@ -45,6 +45,7 @@ Dibangun dengan arsitektur **Laravel 13**, antarmuka **Tailwind CSS 4**, dan alu
 - [Tautan Lingkungan](#tautan-lingkungan)
 - [Pratinjau Antarmuka](#pratinjau-antarmuka)
 - [Fitur Unggulan](#fitur-unggulan)
+- [Performa](#performa-pagespeed-insights)
 - [Struktur Proyek](#struktur-proyek)
 - [Persyaratan Sistem](#persyaratan-sistem)
 - [Instalasi & Menjalankan Proyek](#instalasi--menjalankan-proyek)
@@ -73,14 +74,14 @@ Dibangun dengan arsitektur **Laravel 13**, antarmuka **Tailwind CSS 4**, dan alu
 Semua tangkapan layar diambil dari data contoh pada mode terang (*light mode*).
 
 ### 1. Beranda & Pencarian Cepat
-Halaman muka publik dengan hero visual, form pencarian (*olahraga, lokasi, tanggal, jam mulai, dan durasi*), kurasi venue dengan rating tertinggi, serta panduan alur reservasi.
+Halaman muka publik dengan judul ringkas, form pencarian (*lokasi, tanggal, cabang olahraga, dan durasi*) beserta tombol lokasi terdekat, kurasi venue dengan rating tertinggi, serta panduan alur reservasi.
 
 <p align="center">
   <img src="./docs/preview/preview_beranda.webp" alt="VenYou — Halaman Beranda" width="840" />
 </p>
 
 ### 2. Katalog Venue & Filter Interaktif
-Penjelajahan seluruh fasilitas olahraga dengan filter dinamis, kartu venue berisi tarif per jam, rating, fasilitas, dan badge ketersediaan.
+Penjelajahan seluruh fasilitas olahraga dengan filter dinamis, kartu venue berisi tarif per jam, rating, fasilitas, dan jarak dari lokasi pengguna.
 
 <p align="center">
   <img src="./docs/preview/preview_katalog.webp" alt="VenYou — Katalog dan Filter Venue" width="840" />
@@ -161,6 +162,7 @@ Antarmuka responsif untuk layar ponsel.
 
 ### 1. Katalog & Pencarian Multi-Kriteria
 - **Filter Cerdas**: Cari berdasarkan nama venue, kota/wilayah, tanggal main, cabang olahraga (*Futsal, Badminton, Basket, Mini Soccer*), dan durasi bermain (1 hingga 4 jam).
+- **Venue Terdekat**: Tombol *Terdekat* memakai lokasi perangkat (dengan izin) untuk mengurutkan venue berdasarkan jarak.
 - **Jadwal Real-Time**: Matriks ketersediaan slot jam main dengan penanda kosong, penuh, dan lewat/tutup.
 
 ### 2. Penguncian Slot Anti-Bentrok
@@ -195,7 +197,7 @@ Antarmuka responsif untuk layar ponsel.
 - **Perintah `media:optimize`**: Mengoptimasi file lama (mode simulasi secara default, `--force` untuk menerapkan).
 
 ### 8. Asisten Chatbot
-- **VenYou Asistance**: Asisten percakapan yang membantu mencari venue, jadwal, dan lokasi terdekat, serta mengarahkan ke pemesanan.
+- **Asisten VenYou**: Asisten percakapan yang membantu mencari venue, jadwal, dan lokasi terdekat, serta mengarahkan ke pemesanan.
 
 ### 9. Panel Administrasi (RBAC)
 - **Role & Permission Granular**: Hak akses bertingkat (*Admin*, *Operator*, *Viewer*) dengan permission seperti `booking-list`, `venue-edit`, `message-delete`, `report-export`.
@@ -208,6 +210,21 @@ Antarmuka responsif untuk layar ponsel.
 - Proteksi SQL Injection lewat Eloquent, pencegahan XSS, token CSRF pada seluruh transaksi, serta middleware `auth` dan `role`.
 - Header keamanan (HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) dan pembatasan laju (*rate limit*) pada login serta lupa password.
 - Kontrol formulir memakai label dan atribut ARIA yang valid.
+
+---
+
+## Performa (PageSpeed Insights)
+
+Diukur pada domain production `https://venyou.or.id` lewat [PageSpeed Insights](https://pagespeed.web.dev/) (profil seluler), 15 Desember 2026.
+
+| Halaman | Performa | Aksesibilitas | Praktik Terbaik | SEO |
+|---|:-:|:-:|:-:|:-:|
+| Beranda | 100 | 96 | 100 | 100 |
+| Katalog venue | 100 | 94 | 100 | 100 |
+| Detail venue | 100 | 97 | 100 | 100 |
+| Kontak | 100 | 96 | 100 | 100 |
+| FAQ | 100 | 91 | 100 | 100 |
+| Masuk | 100 | 96 | 100 | 100 |
 
 ---
 
