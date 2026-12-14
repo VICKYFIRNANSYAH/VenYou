@@ -169,7 +169,7 @@
         @if (count($rows))
             <div class="card animate-fade-up overflow-hidden">
                 <div class="overflow-x-auto">
-                    <table id="tabel-reservasi" class="data-table w-full">
+                    <table id="tabel-reservasi" class="data-table data-table-actions w-full">
                         <thead>
                             <tr>
                                 <th class="w-8 text-center !px-3">
@@ -225,7 +225,7 @@
                                     {{-- Jam Main --}}
                                     <td class="whitespace-nowrap">
                                         <span class="text-xs text-muted font-mono">{{ $b['time'] }}</span>
-                                        <span class="text-[11px] text-subtle font-mono">({{ $b['duration'] ?? 1 }} jam)</span>
+                                        <span class="block text-[11px] text-subtle font-mono 2xl:inline">({{ $b['duration'] ?? 1 }} jam)</span>
                                     </td>
 
                                     {{-- Total Biaya (Tanpa Lunas Gateway) --}}

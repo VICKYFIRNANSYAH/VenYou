@@ -176,7 +176,7 @@
     @if (count($venues))
         <div class="card animate-fade-up overflow-hidden">
             <div class="overflow-x-auto">
-                <table id="tabel-venue" class="data-table">
+                <table id="tabel-venue" class="data-table data-table-actions">
                     <thead>
                         <tr>
                             <th class="w-10 text-center">
@@ -185,7 +185,7 @@
                             <th>VENUE</th>
                             <th>LOKASI</th>
                             <th>JAM OPERASIONAL</th>
-                            <th>FASILITAS</th>
+                            <th class="hidden 2xl:table-cell">FASILITAS</th>
                             <th>LAPANGAN</th>
                             <th>STATUS</th>
                             <th class="w-40 text-center">AKSI</th>
@@ -243,7 +243,7 @@
                                         {{ $v['open_hours_label'] ?? sprintf('%02d:00 - %02d:00', $v['open_hour'] ?? 8, $v['close_hour'] ?? 22) }}
                                     </span>
                                 </td>
-                                <td>
+                                <td class="hidden 2xl:table-cell">
                                     <div class="flex flex-wrap gap-1 max-w-[220px]">
                                         @forelse (array_slice($v['facilities'] ?? [], 0, 3) as $f)
                                             <span class="inline-block rounded bg-canvas px-1.5 py-0.5 text-[10px] text-muted border border-line">{{ $f }}</span>
