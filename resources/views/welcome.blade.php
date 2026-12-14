@@ -2,241 +2,139 @@
 
 @section('title', 'VenYou - Temukan & Booking Lapangan Terbaik')
 
-@push('preload')
-    <link rel="preload" as="image" href="{{ asset('images/hero-soccer-sunny.webp') }}" type="image/webp" fetchpriority="high">
-@endpush
 
-{{-- Hero Section --}}
+{{-- Hero Section: gambar garis lapangan + judul besar + satu tombol, tanpa foto --}}
 @section('hero')
-    <section class="relative overflow-hidden pt-[5.5rem] lg:pt-[6.5rem] pb-12 lg:pb-16" id="hero-slider-container">
-        {{-- Background Image Slider --}}
-        <div class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-            @php
-                $slides = [
-                    [
-                        'webp' => asset('images/hero-soccer-sunny.webp'),
-                        'image' => asset('images/hero-soccer-sunny.jpg'),
-                        'alt' => 'Lapangan Mini Soccer Berumput Asri di Bawah Sinar Matahari Pagi',
-                    ],
-                    [
-                        'webp' => asset('images/hero-court-sunny.webp'),
-                        'image' => asset('images/hero-court-sunny.jpg'),
-                        'alt' => 'Lapangan Olahraga Outdoor Modern Bernuansa Biru dan Terakota Hangat',
-                    ],
-                    [
-                        'webp' => asset('images/hero-badminton-sunny.webp'),
-                        'image' => asset('images/hero-badminton-sunny.jpg'),
-                        'alt' => 'Paviliun Lapangan Olahraga Indoor Tenang dengan Pencahayaan Alami',
-                    ],
-                ];
-            @endphp
-
-            @foreach ($slides as $idx => $s)
-                <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out {{ $idx === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none' }}"
-                     data-slide-index="{{ $idx }}">
-                    <picture class="block h-full w-full">
-                        <source srcset="{{ $s['webp'] }}" type="image/webp">
-                        <img src="{{ $s['image'] }}"
-                             alt="{{ $s['alt'] }}"
-                             width="1376"
-                             height="768"
-                             class="h-full w-full object-cover object-center"
-                             loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
-                             fetchpriority="{{ $idx === 0 ? 'high' : 'auto' }}"
-                             decoding="async">
-                    </picture>
+    <section class="relative flex flex-col py-4 sm:py-6" id="hero">
+        <div class="flex w-full flex-1 px-4 sm:px-6 lg:px-12">
+            <div class="relative flex w-full flex-col justify-between gap-6 overflow-hidden rounded-3xl border border-ink/20 p-4 sm:p-8 lg:min-h-[min(calc(100svh-7rem),34rem)] lg:p-10">
+                {{-- Garis lapangan (dekorasi, disembunyikan dari pembaca layar) --}}
+                <div class="pointer-events-none absolute inset-0 opacity-60 md:opacity-100" aria-hidden="true">
+                    <div class="absolute inset-y-0 left-1/2 w-px bg-ink/20"></div>
+                    <div class="absolute left-1/2 top-1/2 h-32 w-32 md:h-48 md:w-48 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/20 lg:h-60 lg:w-60"></div>
+                    <div class="absolute left-0 top-1/2 h-2/5 w-4 md:w-10 -translate-y-1/2 border-y border-r border-ink/20"></div>
+                    <div class="absolute right-0 top-1/2 h-2/5 w-12 md:w-28 -translate-y-1/2 rounded-l-full border border-r-0 border-ink/20 lg:w-36"></div>
                 </div>
-            @endforeach
 
-            {{-- Gradient Overlays --}}
-            <div class="absolute inset-0 bg-linear-to-r from-canvas via-canvas/92 to-transparent sm:to-transparent lg:via-canvas/85 lg:to-transparent"></div>
-            <div class="absolute inset-x-0 bottom-0 h-64 sm:h-80 lg:h-96 pointer-events-none z-10"
-                 style="background: linear-gradient(to top, rgb(var(--c-canvas)) 0%, rgb(var(--c-canvas)) 22%, rgb(var(--c-canvas) / 0.9) 48%, rgb(var(--c-canvas) / 0.4) 75%, transparent 100%);"></div>
-            <div class="absolute inset-0 bg-linear-to-b from-canvas/60 via-transparent to-transparent sm:hidden pointer-events-none"></div>
-
-            <div class="absolute right-0 bottom-0 h-72 w-72 rounded-full bg-brand/10 blur-3xl pointer-events-none"></div>
-            <div class="absolute left-0 top-20 h-60 w-60 rounded-full bg-brand/5 blur-2xl pointer-events-none"></div>
-        </div>
-
-        {{-- Konten Utama Hero --}}
-        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="pt-6 pb-10 lg:pt-10 lg:pb-14 max-w-2xl space-y-6">
-                <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-black leading-[1.08] text-ink tracking-tight">
-                    Lapangan terbaik
-                    <span class="block text-brand">untuk mainmu.</span>
+                <h1 class="relative my-auto font-display text-[clamp(2.25rem,min(5.8vw,13svh),6.5rem)] font-bold leading-[1.1] tracking-[-0.02em] text-ink">
+                    <span class="block">Main jam berapa?</span>
+                    <span class="block text-balance">Lapangannya <span class="mt-1 inline-block whitespace-nowrap rounded bg-brand px-[0.2em] pb-[0.08em] text-brand-ink shadow-[6px_6px_0_0_rgb(var(--c-ink)/0.85)]">sudah siap.</span></span>
                 </h1>
 
-                <p class="text-muted text-base sm:text-lg leading-relaxed max-w-xl">
-                    Temukan venue futsal, badminton, hingga basket terdekat, cek jadwal kosong secara langsung, dan booking secara instan.
-                </p>
-
-                <div class="pt-2 flex flex-wrap items-center gap-4">
-                    <a href="{{ Route::has('venues.index') ? route('venues.index') : '#katalog' }}"
-                       class="inline-flex items-center gap-3 rounded-full bg-brand pl-6 pr-2.5 py-2.5 text-sm font-semibold text-brand-ink shadow-float hover:bg-brand-hover transition-colors">
-                        <span>Mulai Booking</span>
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-brand">
-                            &rarr;
-                        </span>
-                    </a>
-
-                    @guest
-                        <a href="{{ Route::has('register') ? route('register') : '#' }}"
-                           class="inline-flex items-center gap-1.5 rounded-full bg-surface/85 backdrop-blur-md px-5 py-2.5 text-sm font-semibold text-ink hover:text-brand border border-line/80 shadow-xs transition-colors">
-                            <span>Daftar Akun</span>
-                            <span>&rarr;</span>
-                        </a>
-                    @endguest
-                </div>
+                {{-- Pencarian langsung tersedia di layar pertama --}}
+                <form action="{{ Route::has('venues.index') ? route('venues.index') : '#' }}" method="GET"
+                      class="relative z-10 rounded-card border border-line bg-surface p-3 shadow-float sm:px-4 sm:py-3">
+                    <div class="grid grid-cols-2 gap-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,0.7fr)_auto] xl:gap-4 xl:items-center">
+                        <div class="col-span-2 flex items-center gap-3 xl:col-span-1 xl:border-r xl:border-line xl:pr-4">
+                            <span class="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                                </svg>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <label for="hero-q" class="block text-[11px] font-semibold text-muted">Lokasi / Nama Venue</label>
+                                <input type="text" id="hero-q" name="q" placeholder="Cari venue atau kota..." aria-label="Lokasi atau nama venue"
+                                       class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink placeholder:text-muted/70 focus:outline-none focus:ring-0">
+                            </div>
+                            <button type="button" data-locate title="Cari dari lokasi saya"
+                                    class="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-semibold text-brand hover:underline disabled:opacity-50">
+                                <x-icon name="pin" class="h-4 w-4" /> Terdekat
+                            </button>
+                        </div>
+        
+                        <div class="flex items-center gap-3 xl:border-r xl:border-line xl:pr-4">
+                            <span class="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
+                                </svg>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <label for="hero-date" class="block text-[11px] font-semibold text-muted">Tanggal Main</label>
+                                <input type="date" id="hero-date" name="date" aria-label="Pilih tanggal main" value="{{ now()->toDateString() }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(max(1, (int) config('venyou.booking_window_days', 7)) - 1)->toDateString() }}"
+                                       class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
+                            </div>
+                        </div>
+        
+                        <div class="flex items-center gap-3 xl:border-r xl:border-line xl:pr-4">
+                            <span class="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
+                                </svg>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <label for="hero-sport" class="block text-[11px] font-semibold text-muted">Cabang Olahraga</label>
+                                <select id="hero-sport" name="sport" aria-label="Pilih cabang olahraga"
+                                        class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
+                                    <option value="">Semua Olahraga</option>
+                                    @foreach (\App\Models\Venue::SPORTS as $value => $label)
+                                        <option value="{{ $value }}">{{ $label }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+        
+                        <div class="flex items-center gap-3">
+                            <span class="hidden sm:flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
+                                </svg>
+                            </span>
+                            <div class="min-w-0 flex-1">
+                                <label for="hero-duration" class="block text-[11px] font-semibold text-muted">Durasi</label>
+                                <select id="hero-duration" name="duration"
+                                        class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
+                                    @foreach ([1, 2, 3, 4] as $d)
+                                        <option value="{{ $d }}">{{ $d }} jam</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+        
+                        <div class="col-span-2 flex justify-end xl:col-span-1">
+                            <button type="submit" aria-label="Cari Venue"
+                                    class="flex h-10 w-full items-center justify-center gap-2 rounded text-sm font-bold shadow-[4px_4px_0_0_rgb(var(--c-ink)/0.85)] xl:w-auto xl:px-6 bg-brand text-brand-ink hover:bg-brand-hover transition-colors ">
+                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
+                                </svg>
+                                <span>Cari</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
 
-        {{-- Floating Search Bar --}}
-        <div class="relative z-20 mx-auto mt-0 max-w-7xl px-4 sm:px-6 lg:px-8">
-        <form action="{{ Route::has('venues.index') ? route('venues.index') : '#' }}" method="GET"
-              class="relative mx-auto -mt-6 lg:mt-6 max-w-5xl rounded-2xl lg:rounded-full bg-surface p-3 sm:px-6 sm:py-3.5 shadow-float border border-line">
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
-                <div class="lg:col-span-3 flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
-                        </svg>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <label for="hero-q" class="block text-[11px] font-semibold text-muted">Lokasi / Nama Venue</label>
-                        <input type="text" id="hero-q" name="q" placeholder="Cari venue atau kota..." aria-label="Lokasi atau nama venue"
-                               class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink placeholder:text-muted/70 focus:outline-none focus:ring-0">
-                    </div>
-                </div>
-
-                <div class="lg:col-span-3 flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
-                        </svg>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <label for="hero-date" class="block text-[11px] font-semibold text-muted">Tanggal Main</label>
-                        <input type="date" id="hero-date" name="date" aria-label="Pilih tanggal main" value="{{ now()->toDateString() }}" min="{{ now()->toDateString() }}" max="{{ now()->addDays(max(1, (int) config('venyou.booking_window_days', 7)) - 1)->toDateString() }}"
-                               class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
-                    </div>
-                </div>
-
-                <div class="lg:col-span-3 flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
-                        </svg>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <label for="hero-sport" class="block text-[11px] font-semibold text-muted">Cabang Olahraga</label>
-                        <select id="hero-sport" name="sport" aria-label="Pilih cabang olahraga"
-                                class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
-                            <option value="">Semua Olahraga</option>
-                            <option value="futsal">Futsal</option>
-                            <option value="badminton">Badminton</option>
-                            <option value="basket">Basket</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-2 flex items-center gap-3">
-                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand">
-                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <circle cx="12" cy="12" r="9" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 2" />
-                        </svg>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <label for="hero-duration" class="block text-[11px] font-semibold text-muted">Durasi</label>
-                        <select id="hero-duration" name="duration"
-                                class="mt-0.5 w-full border-0 bg-transparent p-0 text-sm font-medium text-ink focus:outline-none focus:ring-0">
-                            @foreach ([1, 2, 3, 4] as $d)
-                                <option value="{{ $d }}">{{ $d }} jam</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-
-                <div class="lg:col-span-1 flex justify-end">
-                    <button type="submit" aria-label="Cari Venue"
-                            class="flex h-11 w-full lg:w-11 items-center justify-center rounded-full bg-brand text-brand-ink hover:bg-brand-hover transition-colors shadow-soft">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.35-4.35M17 11a6 6 0 1 1-12 0 6 6 0 0 1 12 0Z" />
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </form>
-        </div>
     </section>
 
-    {{-- Skrip Otomasi Hero Slider --}}
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const slides = document.querySelectorAll('.hero-slide');
-            if (slides.length <= 1) return;
-
-            let currentSlide = 0;
-            let slideInterval = null;
-
-            function showSlide(index) {
-                slides.forEach((slide, idx) => {
-                    if (idx === index) {
-                        slide.classList.remove('opacity-0', 'pointer-events-none');
-                        slide.classList.add('opacity-100');
-                    } else {
-                        slide.classList.remove('opacity-100');
-                        slide.classList.add('opacity-0', 'pointer-events-none');
-                    }
-                });
-                currentSlide = index;
-            }
-
-            function nextSlide() {
-                const next = (currentSlide + 1) % slides.length;
-                showSlide(next);
-            }
-
-            function startTimer() {
-                if (!slideInterval) {
-                    slideInterval = setInterval(nextSlide, 5000);
-                }
-            }
-
-            function stopTimer() {
-                if (slideInterval) {
-                    clearInterval(slideInterval);
-                    slideInterval = null;
-                }
-            }
-
-            const container = document.getElementById('hero-slider-container');
-            if (container) {
-                container.addEventListener('mouseenter', stopTimer);
-                container.addEventListener('mouseleave', startTimer);
-            }
-
-            startTimer();
-        });
-    </script>
 @endsection
 
 @section('content')
     {{-- Katalog & Ringkasan Metrik --}}
-    <section id="katalog" class="mt-8 grid gap-6 lg:grid-cols-12">
+    <section id="katalog" class="grid gap-x-6 gap-y-4 lg:grid-cols-12">
+        <div class="flex items-end justify-between gap-4 lg:col-span-12 reveal-on-scroll">
+            <div>
+                <h2 class="text-lg font-bold text-ink">Rating Tertinggi</h2>
+                <p class="text-xs text-muted">Venue dengan rating terbaik di futsal, badminton, dan basket</p>
+            </div>
+            <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
+               class="shrink-0 text-xs font-semibold text-brand hover:text-brand-hover">
+                Lihat semua &gt;
+            </a>
+        </div>
+
         {{-- Kartu Promo & Statistik --}}
-        <div class="lg:col-span-4 flex flex-col gap-5 reveal-on-scroll">
-            <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#1D63ED] via-[#1552CC] to-[#0E43B3] p-6 text-white shadow-soft flex flex-col justify-between min-h-[195px]">
-                <picture class="absolute inset-y-0 right-0 h-full w-1/2 opacity-35 mix-blend-luminosity">
-                    <source srcset="{{ asset('images/venue-futsal.webp') }}" type="image/webp">
-                    <img src="{{ asset('images/venue-futsal.jpg') }}"
-                         alt="Lapangan Futsal"
-                         loading="lazy"
-                         decoding="async"
-                         class="h-full w-full object-cover">
-                </picture>
-                <div class="absolute inset-0 bg-linear-to-r from-[#1D63ED] via-[#1D63ED]/90 to-transparent"></div>
+        <div class="order-last lg:order-none lg:col-span-4 flex flex-col gap-4 reveal-on-scroll">
+            <div class="relative overflow-hidden rounded-2xl bg-linear-to-r from-[#ea580c] via-[#c2410c] to-[#9a3412] p-6 text-white shadow-soft flex flex-1 flex-col justify-between min-h-[195px]">
+                <img src="{{ asset('images/venue-futsal-card.webp') }}"
+                     alt="Lapangan Futsal"
+                     width="640"
+                     height="480"
+                     loading="lazy"
+                     decoding="async"
+                     class="absolute inset-y-0 right-0 h-full w-1/2 object-cover opacity-30 grayscale">
+                <div class="absolute inset-0 bg-linear-to-r from-[#ea580c] via-[#ea580c]/90 to-transparent"></div>
 
                 <div class="relative z-10 max-w-[14rem]">
                     <h2 class="text-xl font-bold leading-snug">
@@ -249,7 +147,7 @@
 
                 <div class="relative z-10 pt-4">
                     <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
-                       class="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-xs font-semibold text-brand hover:bg-brand-soft transition-colors">
+                       class="inline-flex items-center gap-2 rounded bg-surface px-4 py-2 text-xs font-semibold text-brand hover:bg-brand-soft transition-colors">
                         <span>Jelajahi Venue</span>
                         <span>&rarr;</span>
                     </a>
@@ -258,15 +156,15 @@
 
             <div class="grid grid-cols-3 gap-3 rounded-2xl bg-surface p-4 border border-line shadow-soft text-center">
                 <div>
-                    <p class="text-lg font-bold text-ink">50+</p>
+                    <p class="text-lg font-bold text-ink">{{ $stats['venues'] }}</p>
                     <p class="text-[11px] text-muted">Venue</p>
                 </div>
                 <div class="border-x border-line">
-                    <p class="text-lg font-bold text-ink">120+</p>
+                    <p class="text-lg font-bold text-ink">{{ $stats['courts'] }}</p>
                     <p class="text-[11px] text-muted">Lapangan</p>
                 </div>
                 <div>
-                    <p class="text-lg font-bold text-ink">4.9</p>
+                    <p class="text-lg font-bold text-ink">{{ $stats['rating'] ? number_format($stats['rating'], 1) : '-' }}</p>
                     <p class="text-[11px] text-muted">Rating</p>
                 </div>
             </div>
@@ -274,17 +172,6 @@
 
         {{-- Rekomendasi Venue Unggulan --}}
         <div class="lg:col-span-8">
-            <div class="flex items-center justify-between mb-4 reveal-on-scroll">
-                <div>
-                    <h2 class="text-lg font-bold text-ink">Rating Tertinggi</h2>
-                    <p class="text-xs text-muted">3 venue terbaik di setiap cabang olahraga</p>
-                </div>
-                <a href="{{ Route::has('venues.index') ? route('venues.index') : '#' }}"
-                   class="text-xs font-semibold text-brand hover:text-brand-hover">
-                    Lihat semua &gt;
-                </a>
-            </div>
-
             @php
                 use App\Support\Format;
 
@@ -297,7 +184,7 @@
                             'sport' => 'futsal',
                             'rating' => 4.9,
                             'price_start' => 120000,
-                            'image_url' => asset('images/venue-futsal.webp'),
+                            'image_url' => asset('images/venue-futsal-card.webp'),
                             'slug' => 'arena-futsal-pro-surabaya',
                         ],
                         (object) [
@@ -306,7 +193,7 @@
                             'sport' => 'badminton',
                             'rating' => 4.9,
                             'price_start' => 70000,
-                            'image_url' => asset('images/venue-badminton.webp'),
+                            'image_url' => asset('images/venue-badminton-card.webp'),
                             'slug' => 'smash-badminton-center-surabaya',
                         ],
                         (object) [
@@ -315,37 +202,39 @@
                             'sport' => 'basket',
                             'rating' => 4.9,
                             'price_start' => 150000,
-                            'image_url' => asset('images/venue-basket.webp'),
+                            'image_url' => asset('images/venue-basket-card.webp'),
                             'slug' => 'hoops-basketball-arena-surabaya',
                         ],
                     ]);
             @endphp
 
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid h-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($displayVenues as $venue)
                     @php
                         $targetUrl = Route::has('venues.show') && !empty($venue->slug)
                             ? route('venues.show', $venue->slug)
                             : (Route::has('venues.index') ? route('venues.index') : '#');
-                        $venueImage = $venue->image_url ?? asset($venue->image ?? 'images/venue-futsal.webp');
+                        $venueImage = $venue->thumb_url ?? $venue->image_url ?? asset($venue->image ?? 'images/venue-futsal-card.webp');
                         $sportName = $venue->sport_label ?? ucfirst($venue->sport ?? 'Olahraga');
                         $priceLabel = isset($venue->price_start) ? Format::rupiahCompact($venue->price_start) : 'Rp 100rb';
                     @endphp
                     <a href="{{ $targetUrl }}"
-                       class="group relative h-60 overflow-hidden rounded-2xl shadow-soft flex flex-col justify-between p-4 text-white bg-slate-800 transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float reveal-on-scroll"
+                       class="group relative min-h-60 overflow-hidden rounded-2xl shadow-soft flex flex-col justify-between p-4 text-white bg-slate-800 transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float reveal-on-scroll"
                        style="transition-delay: {{ $loop->index * 120 }}ms;">
                         <img src="{{ $venueImage }}"
                              alt="{{ $venue->name }}"
+                             width="640"
+                             height="480"
                              loading="lazy"
                              decoding="async"
                              class="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
                         <div class="absolute inset-0 bg-linear-to-t from-brand-950/85 via-brand-900/20 to-brand-950/25"></div>
 
                         <div class="relative z-10 flex items-center justify-between">
-                            <span class="rounded-full bg-brand px-2.5 py-0.5 text-[10px] font-bold text-brand-ink shadow-xs">
+                            <span class="rounded bg-brand px-2.5 py-0.5 text-[10px] font-bold text-brand-ink shadow-xs">
                                 {{ $sportName }}
                             </span>
-                            <span class="rounded-full bg-surface px-2 py-0.5 text-[10px] font-bold text-ink shadow-xs">
+                            <span class="rounded bg-surface px-2 py-0.5 text-[10px] font-bold text-ink shadow-xs">
                                 <span class="text-status-checked">&#9733;</span> {{ number_format((float) $venue->rating, 1) }}
                             </span>
                         </div>
@@ -363,13 +252,13 @@
     </section>
 
     {{-- Langkah Pemesanan --}}
-    <section id="cara-booking" class="mt-20 pt-6">
+    <section id="cara-booking" class="defer-render mt-20 pt-6">
         <div class="text-center max-w-2xl mx-auto space-y-2 reveal-on-scroll">
             <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-ink tracking-tight">
                 3 Langkah Praktis Booking Lapangan
             </h2>
             <p class="text-sm text-muted">
-                Semua dilakukan langsung di layar ponsel Anda tanpa menunggu balasan chat pengelola.
+                Semua dilakukan langsung di layar ponselmu tanpa menunggu balasan chat pengelola.
             </p>
         </div>
 
@@ -382,7 +271,7 @@
                 </div>
                 <h3 class="font-display font-bold text-base text-ink">Pilih Venue &amp; Jam Kosong</h3>
                 <p class="text-xs text-muted leading-relaxed">
-                    Lihat foto asli fasilitas lapangan, ulasan pemain, dan pilih jam main yang statusnya masih hijau (kosong).
+                    Lihat foto asli fasilitas lapangan, ulasan pemain, dan pilih jam main yang masih kosong.
                 </p>
             </div>
 
@@ -406,14 +295,14 @@
                 </div>
                 <h3 class="font-display font-bold text-base text-ink">Tunjukkan E-Tiket di Lokasi</h3>
                 <p class="text-xs text-muted leading-relaxed">
-                    Saat tiba di venue, cukup tunjukkan kode booking atau scan QR tiket di layar ponsel ke pengelola. Lapangan siap digunakan!
+                    Saat tiba di venue, cukup tunjukkan kode booking atau scan QR tiket di ponselmu ke pengelola. Lapangan siap digunakan!
                 </p>
             </div>
         </div>
     </section>
 
     {{-- Teaser FAQ / Pusat Bantuan --}}
-    <section class="mt-20 reveal-on-scroll">
+    <section class="defer-render mt-20 reveal-on-scroll">
         <div class="rounded-2xl border border-line bg-surface p-6 sm:p-8 shadow-soft flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="space-y-1.5 text-center md:text-left">
                 <h2 class="text-xl sm:text-2xl font-bold font-display text-ink tracking-tight">
@@ -424,24 +313,24 @@
                 </p>
             </div>
             <a href="{{ Route::has('faq.index') ? route('faq.index') : url('/faq') }}"
-               class="btn btn-secondary rounded-full px-6 py-2.5 shrink-0 text-xs sm:text-sm font-semibold hover:border-brand/40 shadow-xs flex items-center gap-2">
+               class="btn btn-secondary rounded px-6 py-2.5 shrink-0 text-xs sm:text-sm font-semibold hover:border-brand/40 shadow-xs flex items-center gap-2">
                 <span>Buka Halaman FAQ</span>
                 <span>&rarr;</span>
             </a>
         </div>
     </section>
     {{-- Registrasi Kemitraan Venue --}}
-    <section id="gabung-mitra" class="mt-20 reveal-on-scroll reveal-scale">
+    <section id="gabung-mitra" class="defer-render mt-20 reveal-on-scroll reveal-scale">
         <div class="rounded-3xl bg-brand-950 border border-white/10 p-8 sm:p-12 text-white shadow-float relative overflow-hidden">
             <div class="relative z-10 w-full space-y-4">
                 <h2 class="text-2xl sm:text-3xl font-display font-black leading-tight">
                     Punya Lapangan Olahraga? Gabung Jadi Mitra VenYou
                 </h2>
                 <p class="text-sm text-white/80 leading-relaxed max-w-4xl">
-                    Tinggalkan pencatatan manual di buku tulis yang rawan dobel booking. Hubungkan venue Anda ke sistem reservasi otomatis VenYou dan jangkau ribuan pemain aktif di kotamu.
+                    Tinggalkan pencatatan manual di buku tulis yang rawan dobel booking. Hubungkan venuemu ke sistem reservasi otomatis VenYou dan jangkau ribuan pemain aktif di kotamu.
                 </p>
                 <div class="pt-3 flex flex-wrap items-center gap-4">
-                    <a href="{{ config('venyou.whatsapp_url', 'https://wa.me/6285936577552') }}" target="_blank"
+                    <a href="{{ config('venyou.whatsapp_url') }}" target="_blank"
                        class="inline-flex items-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-xs sm:text-sm font-bold text-white shadow-soft hover:bg-brand-hover transition-colors">
                         <span>Konsultasi Kemitraan via WhatsApp</span>
                         <span>&rarr;</span>

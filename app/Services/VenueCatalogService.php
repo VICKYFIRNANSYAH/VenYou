@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Venue;
+use App\Support\Geo;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
@@ -57,6 +58,12 @@ class VenueCatalogService
                 ->contains(fn ($f) => str_contains(mb_strtolower((string) $f), $needle)));
         }
 
+        if (isset($filters['lat'], $filters['lng'])) {
+            $venues->each(fn (Venue $v) => $v->setAttribute('distance_km', $v->latitude !== null && $v->longitude !== null
+                ? Geo::distanceKm($filters['lat'], $filters['lng'], (float) $v->latitude, (float) $v->longitude)
+                : null));
+        }
+
         // Ketersediaan nyata untuk tanggal, jam mulai, dan durasi yang dipilih
         $venues->each(function (Venue $venue) use ($date, $startHour, $duration) {
             $venue->setAttribute('availability', $this->bookings->venueAvailability($venue, $date, $startHour, $duration));
@@ -80,6 +87,7 @@ class VenueCatalogService
             'price_asc' => $venues->sortBy('price_start'),
             'price_desc' => $venues->sortByDesc('price_start'),
             'rating' => $venues->sortByDesc('rating'),
+            'nearest' => $venues->sortBy(fn (Venue $v) => $v->distance_km ?? PHP_FLOAT_MAX),
             default => $venues->sortByDesc('reviews_count'),
         };
 
