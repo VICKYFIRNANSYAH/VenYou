@@ -20,7 +20,7 @@ class SeoController extends Controller
         $lines = ['User-agent: *'];
 
         if (app()->isProduction()) {
-            foreach (['/admin', '/payment', '/booking', '/profil', '/pesanan', '/chatbot', '/auth', '/login', '/register', '/lupa-password', '/reset-password'] as $path) {
+            foreach (['/admin', '/payment', '/booking', '/profil', '/pesanan', '/chatbot', '/auth', '/reset-password'] as $path) {
                 $lines[] = 'Disallow: '.$path;
             }
             $lines[] = 'Sitemap: '.rtrim(config('venyou.canonical_url'), '/').'/sitemap.xml';
