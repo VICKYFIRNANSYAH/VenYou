@@ -11,7 +11,7 @@
             {{-- Slot opsional di luar kontainer: untuk hero full-bleed (lihat welcome.blade.php) --}}
             @yield('hero')
 
-            <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+            <div class="px-4 py-8 sm:px-6 sm:py-10 lg:px-12">
                 @unless (View::hasSection('hide_alerts'))
                     @include('partials.alerts')
                 @endunless

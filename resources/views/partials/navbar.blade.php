@@ -16,36 +16,40 @@
         : 'U';
 @endphp
 
-<header @hasSection('hero') data-hero-nav @endif
-        class="sticky top-0 z-30 border-b border-line/70 bg-surface/85 backdrop-blur-md transition-all @hasSection('hero') -mb-[4.5rem] @endif">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex h-[4.5rem] items-center justify-between">
-            <a href="{{ url('/') }}" class="mr-2 flex min-w-0 items-center" aria-label="VenYou - Beranda">
-                <x-brand-logo size="h-10 w-10" sub="Venue For You" />
-            </a>
+{{-- Navbar polos & sama di semua halaman publik: logo + menu di kiri, tombol aksi di kanan --}}
+<header class="sticky top-0 z-30 border-b border-line bg-surface">
+    <div class="px-4 sm:px-6 lg:px-12">
+        <div class="flex h-16 items-center justify-between gap-4">
+            <div class="flex min-w-0 items-center gap-8">
+                <a href="{{ url('/') }}" class="flex shrink-0 items-center gap-2" aria-label="VenYou - Beranda">
+                    <img src="{{ asset('images/venyou-mark.png') }}" width="64" height="64" alt="" class="h-8 w-8 rounded">
+                    <span class="font-display text-lg font-extrabold uppercase tracking-tight text-ink">
+                        Ven<span class="ml-0.5 rounded-sm bg-brand px-1 text-brand-ink">You</span>
+                    </span>
+                </a>
 
-            {{-- Navigasi Menu Tengah: Tetap konsisten & ringkas (Beranda, Venue, FAQ, Kontak) --}}
-            <nav class="hidden items-center gap-1 text-sm font-medium md:flex" aria-label="Menu utama">
-                @foreach ($links as $link)
-                    <a href="{{ $link['href'] }}"
-                       class="rounded-full px-4 py-1.5 transition-all duration-fast {{ $link['on'] ? 'bg-brand text-brand-ink font-semibold shadow-xs' : 'text-muted hover:text-ink hover:bg-ink/5 dark:hover:bg-white/5' }}">
-                        {{ $link['label'] }}
-                    </a>
-                @endforeach
-            </nav>
+                <nav class="hidden items-center gap-6 text-sm font-medium md:flex" aria-label="Menu utama">
+                    @foreach ($links as $link)
+                        <a href="{{ $link['href'] }}" @if ($link['on']) aria-current="page" @endif
+                           class="py-1 transition-colors duration-fast {{ $link['on'] ? 'font-semibold text-brand' : 'text-ink/80 hover:text-brand' }}">
+                            {{ $link['label'] }}
+                        </a>
+                    @endforeach
+                </nav>
+            </div>
 
             <div class="nav-actions flex shrink-0 items-center gap-1 text-sm sm:gap-2">
-                <x-theme-toggle />
+                <x-theme-toggle class="rounded" />
 
                 @auth
                     {{-- Profil Kapsul Ringkas dengan Dropdown Hover & Touch (pada HP hanya ikon avatar, nama tampil di tablet/desktop) --}}
                     <details class="relative group" data-dropdown data-hover>
-                        <summary class="flex cursor-pointer list-none items-center p-0.5 sm:gap-2 sm:py-1 sm:pl-1.5 sm:pr-2.5 rounded-full border border-line/70 bg-surface/80 shadow-xs transition-all duration-fast hover:border-brand/40 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 select-none"
+                        <summary class="flex cursor-pointer list-none items-center p-0.5 sm:gap-2 sm:py-1 sm:pl-1.5 sm:pr-2.5 rounded border border-line/70 bg-surface/80 shadow-xs transition-all duration-fast hover:border-brand/40 hover:bg-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 select-none"
                                  aria-label="Menu akun {{ $userName }}">
                             @if ($user?->avatarUrl())
-                                <img src="{{ $user->avatarUrl() }}" alt="{{ $userName }}" class="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-line">
+                                <img src="{{ $user->avatarUrl() }}" alt="{{ $userName }}" class="h-8 w-8 shrink-0 rounded object-cover ring-1 ring-line">
                             @else
-                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-xs font-bold text-brand-ink ring-1 ring-line">
+                                <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-brand text-xs font-bold text-brand-ink ring-1 ring-line">
                                     {{ $initials ?: 'U' }}
                                 </span>
                             @endif
@@ -113,13 +117,13 @@
                     </details>
                 @else
                     {{-- Di HP hanya "Masuk" yang tampil supaya logo tidak tertutup; "Daftar" ada di drawer menu. --}}
-                    <a href="{{ Route::has('login') ? route('login') : '#' }}" class="btn btn-ghost !px-3 sm:!px-4">Masuk</a>
-                    <a href="{{ Route::has('register') ? route('register') : '#' }}" class="btn btn-primary hidden rounded-full px-5 sm:inline-flex">Daftar</a>
+                    <a href="{{ Route::has('login') ? route('login') : '#' }}" class="btn btn-secondary rounded !border-ink !px-3 sm:!px-4">Masuk</a>
+                    <a href="{{ Route::has('register') ? route('register') : '#' }}" class="btn btn-primary hidden rounded px-5 sm:inline-flex">Daftar</a>
                 @endauth
 
                 {{-- Tombol Hamburger untuk Layar Mobile --}}
                 <button type="button" id="mobile-menu-btn"
-                        class="md:hidden inline-flex items-center justify-center p-2 rounded-lg text-ink hover:bg-canvas border border-line/60 focus:outline-none transition-colors ml-1"
+                        class="md:hidden inline-flex items-center justify-center p-2 rounded text-ink hover:bg-canvas border border-line/60 focus:outline-none transition-colors ml-1"
                         aria-label="Buka Menu">
                     <svg id="hamburger-icon" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -136,7 +140,7 @@
             <nav class="flex flex-col space-y-1 text-sm font-medium">
                 @foreach ($links as $link)
                     <a href="{{ $link['href'] }}"
-                       class="px-3.5 py-2 rounded-lg transition-colors {{ $link['on'] ? 'bg-brand text-brand-ink font-semibold' : 'text-ink hover:bg-canvas' }}">
+                       class="px-3.5 py-2 rounded transition-colors {{ $link['on'] ? 'bg-brand text-brand-ink font-semibold' : 'text-ink hover:bg-canvas' }}">
                         {{ $link['label'] }}
                     </a>
                 @endforeach
@@ -145,11 +149,11 @@
             @guest
                 <div class="grid grid-cols-2 gap-2 pt-2 border-t border-line/60">
                     <a href="{{ Route::has('login') ? route('login') : '#' }}"
-                       class="text-center rounded-xl border border-line py-2 text-xs font-semibold text-ink hover:bg-canvas">
+                       class="text-center rounded border border-line py-2 text-xs font-semibold text-ink hover:bg-canvas">
                         Masuk
                     </a>
                     <a href="{{ Route::has('register') ? route('register') : '#' }}"
-                       class="text-center rounded-xl bg-brand py-2 text-xs font-semibold text-brand-ink shadow-xs hover:bg-brand-hover">
+                       class="text-center rounded bg-brand py-2 text-xs font-semibold text-brand-ink shadow-xs hover:bg-brand-hover">
                         Daftar
                     </a>
                 </div>
@@ -165,18 +169,18 @@
                     </div>
 
                     @if (Route::has('profile.edit'))
-                        <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 px-3.5 py-2 text-sm text-ink hover:bg-canvas rounded-lg">
+                        <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 px-3.5 py-2 text-sm text-ink hover:bg-canvas rounded">
                             <x-icon name="user" class="h-4 w-4 text-muted" />
                             <span>Profil Saya</span>
                         </a>
-                        <a href="{{ route('profile.edit', ['tab' => 'pesanan']) }}" class="flex items-center gap-2 px-3.5 py-2 text-sm text-ink hover:bg-canvas rounded-lg">
+                        <a href="{{ route('profile.edit', ['tab' => 'pesanan']) }}" class="flex items-center gap-2 px-3.5 py-2 text-sm text-ink hover:bg-canvas rounded">
                             <x-icon name="history" class="h-4 w-4 text-muted" />
                             <span>Riwayat Booking</span>
                         </a>
                     @endif
 
                     @if ($isAdmin && Route::has('admin.dashboard'))
-                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-3.5 py-2 text-sm text-brand font-semibold hover:bg-canvas rounded-lg">
+                        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 px-3.5 py-2 text-sm text-brand font-semibold hover:bg-canvas rounded">
                             <x-icon name="shield" class="h-4 w-4" />
                             <span>Panel Admin</span>
                         </a>
@@ -185,7 +189,7 @@
                     @if (Route::has('logout'))
                         <form method="POST" action="{{ route('logout') }}" class="pt-1">
                             @csrf
-                            <button type="submit" class="w-full flex items-center gap-2 px-3.5 py-2 text-sm text-danger hover:bg-danger/10 rounded-lg">
+                            <button type="submit" class="w-full flex items-center gap-2 px-3.5 py-2 text-sm text-danger hover:bg-danger/10 rounded">
                                 <x-icon name="logout" class="h-4 w-4" />
                                 <span>Keluar</span>
                             </button>
