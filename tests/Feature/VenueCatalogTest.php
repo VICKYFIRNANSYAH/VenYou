@@ -24,8 +24,8 @@ class VenueCatalogTest extends TestCase
     {
         $this->get(route('venues.index'))
             ->assertOk()
-            ->assertSee('Cari &amp; Booking Lapangan Olahraga', false)
-            ->assertSee('Filter Pencarian')
+            ->assertSee('Cari lapangan')
+            ->assertSee('Filter dan urutan')
             ->assertSee('Arena Futsal Pro Surabaya')
             ->assertSee('GOR Badminton Jaya Utama')
             ->assertSee('Hoops Basketball Arena')
@@ -66,12 +66,24 @@ class VenueCatalogTest extends TestCase
         }
     }
 
+    public function test_catalog_sorts_venues_by_distance_from_user_location(): void
+    {
+        $venue = Venue::where('slug', 'hoops-basketball-arena-surabaya')->firstOrFail();
+        $query = ['lat' => $venue->latitude, 'lng' => $venue->longitude, 'sort' => 'nearest'];
+
+        $response = $this->get(route('venues.index', $query))->assertOk()->assertSee('0,0 km');
+        $this->assertSame($venue->id, $response->viewData('venues')->first()->id);
+
+        // Koordinat tidak valid diabaikan, halaman tetap tampil tanpa jarak.
+        $this->get(route('venues.index', ['lat' => 'abc', 'lng' => 999, 'sort' => 'nearest']))->assertOk()->assertDontSee(' km</span>', false);
+    }
+
     public function test_catalog_shows_real_availability_for_the_chosen_slot(): void
     {
         $tomorrow = now()->addDay()->toDateString();
         $query = ['date' => $tomorrow, 'start_hour' => '19:00', 'duration' => 1];
 
-        $this->get(route('venues.index', $query))->assertOk()->assertSee('2/2 lapangan kosong');
+        $this->get(route('venues.index', $query))->assertOk()->assertDontSee('Penuh 19:00');
 
         $venue = Venue::where('slug', 'hoops-basketball-arena-surabaya')->first();
         $this->makeBooking($venue->courts->first(), $tomorrow, 19, 1);
@@ -192,20 +204,14 @@ class VenueCatalogTest extends TestCase
         $this->get('/venues/..%2F..%2Fetc%2Fpasswd')->assertNotFound();
     }
 
-    public function test_catalog_renders_editorial_table_surfaces_slots_and_hover_preview_data(): void
+    public function test_catalog_renders_sport_tabs_and_venue_cards(): void
     {
-        $tomorrow = now()->addDay()->toDateString();
-
-        $this->get(route('venues.index', ['date' => $tomorrow, 'start_hour' => '19:00']))
+        $this->get(route('venues.index'))
             ->assertOk()
-            ->assertSee('Jam kosong hari ini')
             ->assertSee('Cari lapangan')
-            ->assertSee('Daftar venue')
-            ->assertSee('Interlock Vinyl 8mm')
-            ->assertSee('id="catalog-hover-preview"', false)
-            ->assertSee('data-catalog-row', false)
-            ->assertSee('data-preview-image=', false)
-            ->assertSee('KOSONG');
+            ->assertSee('name="sport" value="mini-soccer"', false)
+            ->assertSee('Arena Futsal Pro Surabaya')
+            ->assertSee('Lihat jadwal');
     }
 
     private function makeBooking(Court $court, string $date, int $startHour, int $duration): Booking

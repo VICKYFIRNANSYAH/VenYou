@@ -21,11 +21,9 @@ class VenueCatalogController extends Controller
     {
         $filters = $request->filters();
         $venues = $this->catalog->getFilteredVenues($filters);
-        $todaySlots = $this->catalog->getTodayCourtSlots($venues, $filters, 7);
 
         return view('venues.index', [
             'venues' => $venues,
-            'todaySlots' => $todaySlots,
             'categories' => $this->catalog->getSportsCategories(),
             'cities' => $this->catalog->getAvailableCities(),
             'timeSessions' => $this->catalog->getTimeSessions(),

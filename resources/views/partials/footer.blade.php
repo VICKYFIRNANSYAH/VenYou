@@ -29,7 +29,7 @@
                     <li><a href="{{ Route::has('faq.index') ? route('faq.index') : url('/faq') }}" class="hover:text-brand transition-colors">Pusat Bantuan / FAQ</a></li>
                     <li><a href="{{ route('terms') }}" class="hover:text-brand transition-colors">Syarat &amp; Ketentuan</a></li>
                     <li><a href="#" class="hover:text-brand transition-colors">Kebijakan Privasi</a></li>
-                    <li><a href="{{ config('venyou.whatsapp_url', 'https://wa.me/6285936577552') }}" target="_blank" class="hover:text-brand transition-colors font-semibold text-emerald-700 dark:text-emerald-400">WhatsApp ({{ config('venyou.whatsapp_display', '+62 859-3657-7552') }})</a></li>
+                    <li><a href="{{ config('venyou.whatsapp_url') }}" target="_blank" class="hover:text-brand transition-colors font-semibold text-emerald-700 dark:text-emerald-400">WhatsApp</a></li>
                 </ul>
             </div>
         </div>

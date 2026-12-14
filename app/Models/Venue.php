@@ -38,6 +38,12 @@ class Venue extends Model
         return $this->hasMany(VenuePhoto::class)->orderBy('sort')->orderBy('id');
     }
 
+    /** Semua ulasan termasuk yang disembunyikan, untuk moderasi admin. */
+    public function allReviews(): HasMany
+    {
+        return $this->hasMany(VenueReview::class)->latest();
+    }
+
     public function reviews(): HasMany
     {
         return $this->hasMany(VenueReview::class)->visible()->latest();
