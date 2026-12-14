@@ -345,13 +345,13 @@
             if (statusBadgeEl) {
                 if (data.is_read) {
                     statusBadgeEl.innerHTML = `
-                        <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3;">
+                        <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; border-radius: var(--radius-md); padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3;">
                             Sudah Dibaca
                         </span>
                     `;
                 } else {
                     statusBadgeEl.innerHTML = `
-                        <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #ffe5cc; color: #c45e00; border: 1px solid #ffca99; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3;">
+                        <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #ffe5cc; color: #c45e00; border: 1px solid #ffca99; border-radius: var(--radius-md); padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3;">
                             Belum Dibaca
                         </span>
                     `;
@@ -423,7 +423,7 @@
             const statusCell = row.querySelector('.col-status');
             if (statusCell) {
                 statusCell.innerHTML = `
-                    <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: 0.02em;">
+                    <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; border-radius: var(--radius-md); padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: 0.02em;">
                         Sudah Dibaca
                     </span>
                 `;

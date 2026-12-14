@@ -252,7 +252,7 @@
 
     {{-- Ringkasan pilihan jam (muncul saat jam dipilih; dikendalikan resources/js/modules/timetable.js) --}}
     <div data-summary hidden class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 shadow-pop backdrop-blur-md">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-12">
             <div class="min-w-0">
                 <p class="truncate text-xs text-muted" data-summary-court></p>
                 <p class="text-sm font-bold text-ink" data-summary-time></p>

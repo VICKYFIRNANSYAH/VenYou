@@ -51,13 +51,6 @@
         --sh-pop: 0 14px 34px -10px rgb(28 25 23 / 0.2);
 
         /* Papan editorial katalog & aksen oranye-arang (selaras beranda) */
-        --c-catalog-board: 28 25 23;
-        --c-catalog-board-ink: 247 245 242;
-        --c-catalog-board-muted: 168 162 158;
-        --c-catalog-board-line: 54 49 45;
-        --c-catalog-accent: 251 146 60;
-        --c-catalog-cta: 234 88 12;
-        --c-catalog-cta-ink: 255 255 255;
 
         /* Ukuran tetap layout admin */
         --sidebar-w: 16.5rem;
@@ -105,13 +98,6 @@
         --sh-float: 0 20px 45px -15px rgb(0 0 0 / 0.7);
         --sh-pop: 0 16px 40px -10px rgb(0 0 0 / 0.75);
 
-        --c-catalog-board: 20 18 16;
-        --c-catalog-board-ink: 245 242 238;
-        --c-catalog-board-muted: 168 162 158;
-        --c-catalog-board-line: 48 43 39;
-        --c-catalog-accent: 251 146 60;
-        --c-catalog-cta: 251 146 60;
-        --c-catalog-cta-ink: 28 25 23;
     }
 
     /* Tailwind 4: warna border bawaan = currentColor; kembalikan ke token garis */
@@ -153,9 +139,16 @@
     }
 
     /* Scrollbar tersembunyi di tepi kanan layar agar tampilan bersih & estetik */
+    /* Di layar lebar skala dasar 15px supaya tata letak terasa lega (semua ukuran rem ikut menyesuaikan). */
+    @media (min-width: 1024px) {
+        html {
+            font-size: 93.75%;
+        }
+    }
+
     html,
     body {
-        overflow-x: hidden;
+        overflow-x: clip; /* clip, bukan hidden, agar navbar sticky tetap menempel saat scroll */
         max-width: 100%;
         width: 100%;
         scrollbar-width: none; /* Firefox */

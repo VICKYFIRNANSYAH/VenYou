@@ -230,15 +230,20 @@ class VenueReviewTest extends TestCase
         $this->assertSame(1, $this->venue->fresh()->reviews_count);
     }
 
-    public function test_admin_review_page_renders_and_customers_are_blocked(): void
+    public function test_admin_venue_page_still_lists_hidden_reviews(): void
     {
-        VenueReview::create(['venue_id' => $this->venue->id, 'reviewer_name' => 'Budi Review', 'rating' => 4, 'comment' => 'Cukup baik dan nyaman.']);
+        VenueReview::create(['venue_id' => $this->venue->id, 'reviewer_name' => 'Ulasan Tersembunyi', 'rating' => 2, 'comment' => 'Disembunyikan oleh admin.', 'is_visible' => false]);
 
-        $this->actingAs($this->admin())->get(route('admin.reviews.index'))->assertOk()->assertSee('Budi Review');
+        $this->actingAs($this->admin())->get(route('admin.venues.index'))->assertOk()->assertSee('Disembunyikan oleh admin.');
+        $this->get(route('venues.show', $this->venue->slug))->assertOk()->assertDontSee('Disembunyikan oleh admin.');
+    }
+
+    public function test_review_moderation_is_blocked_for_customers(): void
+    {
+        $review = VenueReview::create(['venue_id' => $this->venue->id, 'reviewer_name' => 'Budi Review', 'rating' => 4, 'comment' => 'Cukup baik dan nyaman.']);
 
         $customer = User::factory()->create();
-        $this->actingAs($customer)->get(route('admin.reviews.index'))->assertForbidden();
-        $review = VenueReview::first();
+        $this->actingAs($customer)->patch(route('admin.reviews.visibility', $review))->assertForbidden();
         $this->actingAs($customer)->delete(route('admin.reviews.destroy', $review))->assertForbidden();
     }
 }
