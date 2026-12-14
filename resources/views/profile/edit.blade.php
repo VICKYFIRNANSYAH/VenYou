@@ -13,9 +13,9 @@
         <div class="flex items-center gap-4">
             <div class="relative">
                 @if ($user->avatarUrl())
-                    <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-16 w-16 rounded-full object-cover ring-2 ring-line">
+                    <img src="{{ $user->avatarUrl() }}" alt="{{ $user->name }}" class="h-16 w-16 rounded object-cover ring-2 ring-line">
                 @else
-                    <div class="flex h-16 w-16 items-center justify-center rounded-full bg-brand text-xl font-bold text-brand-ink ring-2 ring-line">
+                    <div class="flex h-16 w-16 items-center justify-center rounded bg-brand text-xl font-bold text-brand-ink ring-2 ring-line">
                         {{ $initials }}
                     </div>
                 @endif
@@ -56,7 +56,7 @@
             <x-icon name="history" class="h-4 w-4" />
             <span>Riwayat Booking</span>
             @if ($stats['totalBookings'] > 0)
-                <span class="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">
+                <span class="rounded bg-brand-soft px-2 py-0.5 text-xs font-bold text-brand">
                     {{ $stats['totalBookings'] }}
                 </span>
             @endif
@@ -66,6 +66,8 @@
     @if ($activeTab === 'pesanan')
         {{-- ==================== TAB RIWAYAT BOOKING ==================== --}}
         <div class="space-y-6">
+            @include('profile._review-dialog')
+
             {{-- 4 Kartu Statistik Ringkas --}}
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="card p-4">
@@ -202,11 +204,27 @@
                                             {{ Format::rupiah($b->total_amount) }}
                                         </td>
                                         <td class="px-5 py-3.5 text-right">
-                                            <a href="{{ $bookingShowUrl }}"
-                                               class="btn btn-secondary !py-1 !px-2.5 !text-xs inline-flex items-center gap-1">
-                                                <x-icon name="ticket" class="h-3.5 w-3.5" />
-                                                <span>E-Tiket</span>
-                                            </a>
+                                            <div class="flex flex-wrap items-center justify-end gap-1.5">
+                                                @if ($b->displayStatus() === 'completed' && $b->court?->venue)
+                                                    @php $rv = $b->review; @endphp
+                                                    <button type="button" data-review-open
+                                                            data-venue="{{ $b->court->venue->name }}"
+                                                            data-action="{{ $rv ? route('reviews.update', $rv) : route('reviews.store', $b->code) }}"
+                                                            data-method="{{ $rv ? 'PUT' : 'POST' }}"
+                                                            data-delete="{{ $rv ? route('reviews.destroy', $rv) : '' }}"
+                                                            data-rating="{{ $rv?->rating ?? 0 }}"
+                                                            data-comment="{{ $rv?->comment ?? '' }}"
+                                                            class="btn {{ $rv ? 'btn-secondary' : 'btn-primary' }} !py-1 !px-2.5 !text-xs inline-flex items-center gap-1">
+                                                        <span aria-hidden="true">&#9733;</span>
+                                                        <span>{{ $rv ? 'Ulasan Anda ('.$rv->rating.'/5)' : 'Beri Ulasan' }}</span>
+                                                    </button>
+                                                @endif
+                                                <a href="{{ $bookingShowUrl }}"
+                                                   class="btn btn-secondary !py-1 !px-2.5 !text-xs inline-flex items-center gap-1">
+                                                    <x-icon name="ticket" class="h-3.5 w-3.5" />
+                                                    <span>E-Tiket</span>
+                                                </a>
+                                            </div>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -235,13 +253,13 @@
                 <div class="flex items-center gap-4">
                     <div class="relative">
                         @if ($user->avatarUrl())
-                            <img id="avatar-preview-img" src="{{ $user->avatarUrl() }}" alt="Avatar" class="h-20 w-20 rounded-full object-cover ring-2 ring-line">
-                            <div id="avatar-fallback-initial" class="hidden flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
+                            <img id="avatar-preview-img" src="{{ $user->avatarUrl() }}" alt="Avatar" class="h-20 w-20 rounded object-cover ring-2 ring-line">
+                            <div id="avatar-fallback-initial" class="hidden flex h-20 w-20 items-center justify-center rounded bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
                                 {{ $initials }}
                             </div>
                         @else
-                            <img id="avatar-preview-img" src="" alt="Avatar" class="hidden h-20 w-20 rounded-full object-cover ring-2 ring-line">
-                            <div id="avatar-fallback-initial" class="flex h-20 w-20 items-center justify-center rounded-full bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
+                            <img id="avatar-preview-img" src="" alt="Avatar" class="hidden h-20 w-20 rounded object-cover ring-2 ring-line">
+                            <div id="avatar-fallback-initial" class="flex h-20 w-20 items-center justify-center rounded bg-brand text-2xl font-bold text-brand-ink ring-2 ring-line">
                                 {{ $initials }}
                             </div>
                         @endif

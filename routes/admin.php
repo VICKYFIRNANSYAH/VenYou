@@ -5,14 +5,15 @@ use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\BookingController;
 use App\Http\Controllers\Admin\CourtController;
 use App\Http\Controllers\Admin\CustomerController;
-use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\Settings\ProfileController;
 use App\Http\Controllers\Admin\Settings\RoleController;
 use App\Http\Controllers\Admin\Settings\UserController;
 use App\Http\Controllers\Admin\VenueController;
+use App\Http\Controllers\Admin\VenuePhotoController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -26,7 +27,7 @@ use Illuminate\Support\Facades\Route;
 // Proteksi panel admin: hanya user terautentikasi dengan peran admin
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(function () {
     // Utama
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::redirect('/', '/admin/reservasi')->name('dashboard');
     Route::redirect('/overview', '/admin', 301);
 
     // Operasional
@@ -43,6 +44,12 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::patch('/venue/{venue}/status', [VenueController::class, 'updateStatus'])->name('venues.status')->middleware('admin:venue-edit');
     Route::delete('/venue/{venue}', [VenueController::class, 'destroy'])->name('venues.destroy')->middleware('admin:venue-delete');
 
+    // Galeri foto venue (unggah banyak foto, kompres otomatis)
+    Route::post('/venue/{venue}/photos', [VenuePhotoController::class, 'store'])->name('venues.photos.store')->middleware(['throttle:20,1', 'admin:venue-edit']);
+    Route::put('/venue/{venue}/photos/{photo}', [VenuePhotoController::class, 'update'])->name('venues.photos.update')->middleware('admin:venue-edit');
+    Route::patch('/venue/{venue}/photos/{photo}/move', [VenuePhotoController::class, 'move'])->name('venues.photos.move')->middleware('admin:venue-edit');
+    Route::delete('/venue/{venue}/photos/{photo}', [VenuePhotoController::class, 'destroy'])->name('venues.photos.destroy')->middleware('admin:venue-edit');
+
     // Lapangan
     Route::post('/venue/{venue}/courts', [CourtController::class, 'store'])->name('venues.courts.store')->middleware('admin:venue-edit');
     Route::put('/courts/{court}', [CourtController::class, 'update'])->name('courts.update')->middleware('admin:venue-edit');
@@ -52,6 +59,10 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin'])->group(fun
     Route::get('/customer', [CustomerController::class, 'index'])->name('customers.index')->middleware('admin:customer-list');
     Route::get('/customer/export', [CustomerController::class, 'export'])->name('customers.export')->middleware('admin:customer-export');
     Route::redirect('/pembayaran', '/admin/accounting/pembayaran', 301);
+
+    // Ulasan venue (moderasi)
+    Route::patch('/ulasan/{review}/visibility', [ReviewController::class, 'toggleVisibility'])->name('reviews.visibility')->middleware('admin:review-moderate');
+    Route::delete('/ulasan/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy')->middleware('admin:review-moderate');
 
     // Kotak Pesan (Inbox formulir kontak)
     Route::get('/pesan-masuk', [MessageController::class, 'index'])->name('messages.index')->middleware('admin:message-list');

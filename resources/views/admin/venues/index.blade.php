@@ -202,13 +202,18 @@
                                 <td>
                                     <div class="flex items-center gap-3">
                                         <div class="relative h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-line">
-                                            <img src="{{ $v['image_url'] ?? asset($v['image'] ?? 'images/hero-arena.jpg') }}" alt="{{ $v['name'] }}" loading="lazy" class="h-full w-full object-cover">
+                                            <img src="{{ $v['thumb_url'] ?? $v['image_url'] ?? asset($v['image'] ?? 'images/hero-arena.jpg') }}" alt="{{ $v['name'] }}" loading="lazy" class="h-full w-full object-cover">
                                         </div>
                                         <div>
                                             <p class="font-bold text-ink whitespace-nowrap">{{ $v['name'] }}</p>
                                             <div class="flex items-center gap-1.5 mt-0.5">
-                                                <span class="inline-block rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand">
+                                                <span class="inline-block rounded bg-brand/10 px-2 py-0.5 text-[10px] font-semibold text-brand">
                                                     {{ $v['sport_label'] ?? ucfirst($v['sport'] ?? '') }}
+                                                </span>
+                                                <span class="inline-flex items-center gap-0.5 text-[11px] font-semibold text-ink">
+                                                    <x-icon name="star" class="h-3 w-3 text-warning" />
+                                                    <span>{{ number_format((float) ($v['rating'] ?? 0), 1) }}</span>
+                                                    <span class="text-muted font-normal">({{ $v['reviews_count'] ?? 0 }})</span>
                                                 </span>
                                                 @if (!empty($v['slug']))
                                                     <a href="{{ route('venues.show', $v['slug']) }}" target="_blank" class="text-[11px] text-muted hover:text-brand inline-flex items-center gap-0.5" title="Lihat di publik">
@@ -264,13 +269,13 @@
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="is_active" value="{{ ($v['is_active'] ?? false) ? '0' : '1' }}">
-                                            <button type="submit" class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-transform active:scale-95 {{ ($v['is_active'] ?? false) ? 'bg-success/15 text-success hover:bg-success/25' : 'bg-warning/15 text-warning hover:bg-warning/25' }}" title="Klik untuk mengubah status">
+                                            <button type="submit" class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold transition-transform active:scale-95 {{ ($v['is_active'] ?? false) ? 'bg-success/15 text-success hover:bg-success/25' : 'bg-warning/15 text-warning hover:bg-warning/25' }}" title="Klik untuk mengubah status">
                                                 <span class="h-1.5 w-1.5 rounded-full {{ ($v['is_active'] ?? false) ? 'bg-success' : 'bg-warning' }}"></span>
                                                 <span>{{ ($v['is_active'] ?? false) ? 'Aktif' : 'Pemeliharaan' }}</span>
                                             </button>
                                         </form>
                                     @else
-                                        <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-success/15 text-success">
+                                        <span class="inline-flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-semibold bg-success/15 text-success">
                                             <span class="h-1.5 w-1.5 rounded-full bg-success"></span>
                                             <span>Aktif</span>
                                         </span>
@@ -299,6 +304,11 @@
                                             {{-- Tombol Kelola Lapangan --}}
                                             <button type="button" onclick="document.getElementById('modal-courts-venue-{{ $v['id'] }}').showModal()" class="btn btn-ghost btn-icon !h-8 !w-8 text-ink hover:text-brand" title="Kelola lapangan & tarif" aria-label="Kelola Lapangan">
                                                 <x-icon name="calendar-check" class="h-4 w-4" />
+                                            </button>
+
+                                            {{-- Tombol Galeri Foto --}}
+                                            <button type="button" onclick="document.getElementById('modal-gallery-venue-{{ $v['id'] }}').showModal()" class="btn btn-ghost btn-icon !h-8 !w-8 text-ink hover:text-brand" title="Kelola galeri foto" aria-label="Galeri Foto">
+                                                <x-icon name="image" class="h-4 w-4" />
                                             </button>
 
                                             {{-- Tombol Hapus --}}
@@ -365,7 +375,7 @@
                         </div>
 
                         {{-- Ringkasan Operasional --}}
-                        <div class="grid gap-3 sm:grid-cols-3">
+                        <div class="grid gap-3 sm:grid-cols-4">
                             <div class="rounded-xl border border-line bg-canvas/40 p-3">
                                 <span class="text-[11px] text-muted block">Jam Operasional</span>
                                 <span class="text-xs font-bold text-ink mt-0.5 block">{{ $v['open_hours_label'] ?? '08:00 - 22:00' }}</span>
@@ -373,6 +383,14 @@
                             <div class="rounded-xl border border-line bg-canvas/40 p-3">
                                 <span class="text-[11px] text-muted block">Jumlah Lapangan</span>
                                 <span class="text-xs font-bold text-ink mt-0.5 block">{{ count($v['courts_list'] ?? []) }} Lapangan</span>
+                            </div>
+                            <div class="rounded-xl border border-line bg-canvas/40 p-3">
+                                <span class="text-[11px] text-muted block">Rating Venue</span>
+                                <div class="flex items-center gap-1 mt-0.5">
+                                    <x-icon name="star" class="h-3.5 w-3.5 text-warning shrink-0" />
+                                    <span class="text-xs font-bold text-ink">{{ number_format((float) ($v['rating'] ?? 0), 1) }}</span>
+                                    <span class="text-[11px] text-muted">({{ $v['reviews_count'] ?? 0 }} ulasan)</span>
+                                </div>
                             </div>
                             <div class="rounded-xl border border-line bg-canvas/40 p-3">
                                 <span class="text-[11px] text-muted block">Status Operasional</span>
@@ -456,6 +474,71 @@
                                     </tbody>
                                 </table>
                             </div>
+                        </div>
+                    </div>
+
+                        {{-- Ulasan Customer --}}
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-muted">
+                                    Ulasan Customer ({{ count($v['reviews_list'] ?? []) }})
+                                </h4>
+                                <div class="inline-flex items-center gap-1 text-xs font-bold text-ink">
+                                    <x-icon name="star" class="h-3.5 w-3.5 text-warning" />
+                                    <span>{{ number_format((float) ($v['rating'] ?? 0), 1) }} / 5.0</span>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                @forelse ($v['reviews_list'] ?? [] as $rev)
+                                    <div class="rounded-xl border border-line bg-canvas/40 p-3 {{ !($rev['is_visible'] ?? true) ? 'opacity-60' : '' }}">
+                                        <div class="flex items-start justify-between gap-2">
+                                            <div>
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-xs font-bold text-ink">{{ $rev['reviewer_name'] ?? 'Customer' }}</span>
+                                                    <span class="inline-flex items-center gap-0.5 text-xs font-semibold text-warning">
+                                                        @for ($star = 1; $star <= 5; $star++)
+                                                            <x-icon name="star" class="h-3 w-3 {{ $star <= ($rev['rating'] ?? 0) ? 'text-warning' : 'text-line' }}" />
+                                                        @endfor
+                                                    </span>
+                                                    @if (!($rev['is_visible'] ?? true))
+                                                        <span class="badge badge-neutral text-[10px]">Disembunyikan</span>
+                                                    @endif
+                                                </div>
+                                                @if (!empty($rev['created_at']))
+                                                    <span class="text-[10px] text-muted">{{ $rev['created_at'] }}</span>
+                                                @endif
+                                            </div>
+
+                                            @if (!empty($rev['id']))
+                                                <div class="flex items-center gap-1 shrink-0">
+                                                    <form method="POST" action="{{ route('admin.reviews.visibility', $rev['id']) }}">
+                                                        @csrf
+                                                        @method('PATCH')
+                                                        <button type="submit" class="btn btn-ghost btn-icon !h-7 !w-7 text-muted hover:text-brand" title="{{ ($rev['is_visible'] ?? true) ? 'Sembunyikan ulasan' : 'Tampilkan ulasan' }}">
+                                                            <x-icon name="{{ ($rev['is_visible'] ?? true) ? 'eye-off' : 'eye' }}" class="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </form>
+                                                    <form method="POST" action="{{ route('admin.reviews.destroy', $rev['id']) }}" data-confirm="Hapus ulasan dari {{ $rev['reviewer_name'] ?? 'customer' }}?" data-confirm-title="Hapus Ulasan">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-ghost btn-icon !h-7 !w-7 text-muted hover:text-danger" title="Hapus ulasan">
+                                                            <x-icon name="trash" class="h-3.5 w-3.5" />
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            @endif
+                                        </div>
+
+                                        @if (!empty($rev['comment']))
+                                            <p class="mt-1.5 text-xs text-ink leading-relaxed">{{ $rev['comment'] }}</p>
+                                        @endif
+                                    </div>
+                                @empty
+                                    <div class="rounded-xl border border-line bg-canvas/40 p-4 text-center text-xs text-muted">
+                                        Belum ada ulasan customer untuk venue ini.
+                                    </div>
+                             @endforelse
                         </div>
                     </div>
 
@@ -548,7 +631,7 @@
                                             <x-icon name="crosshair" class="h-3.5 w-3.5" />
                                             <span>GPS Saya</span>
                                         </button>
-                                        <a id="gmaps-preview-btn-edit-{{ $v['id'] }}" href="https://www.google.com/maps?q={{ $v['latitude'] ?? -7.2575 }},{{ $v['longitude'] ?? 112.7521 }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline">
+                                        <a id="gmaps-preview-btn-edit-{{ $v['id'] }}" href="https://www.google.com/maps?q={{ $v['latitude'] ?? -7.2575 }},{{ $v['longitude'] ?? 112.7521 }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline">
                                             <x-icon name="external" class="h-3.5 w-3.5" />
                                             <span>Buka Google Maps</span>
                                         </a>
@@ -713,6 +796,9 @@
                         </div>
                     </form>
                 </dialog>
+
+                {{-- 3a. Modal Galeri Foto --}}
+                @include('admin.venues._gallery-modal')
 
                 {{-- 3. Modal Kelola Lapangan (Courts Management) --}}
                 <dialog id="modal-courts-venue-{{ $v['id'] }}" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-3xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
@@ -925,7 +1011,7 @@
                                     <x-icon name="crosshair" class="h-3.5 w-3.5" />
                                     <span>GPS Saya</span>
                                 </button>
-                                <a id="gmaps-preview-btn-new" href="https://www.google.com/maps?q=-7.2575000,112.7521000" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 hover:underline">
+                                <a id="gmaps-preview-btn-new" href="https://www.google.com/maps?q=-7.2575000,112.7521000" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline">
                                     <x-icon name="external" class="h-3.5 w-3.5" />
                                     <span>Buka Google Maps</span>
                                 </a>
@@ -1566,6 +1652,12 @@
                     initVenueMap('new', -7.2575, 112.7521);
                 }, 150);
             }
+
+            @if (session('open_gallery'))
+                document.addEventListener('DOMContentLoaded', () => {
+                    document.getElementById('modal-gallery-venue-{{ (int) session('open_gallery') }}')?.showModal();
+                });
+            @endif
 
             function openEditVenueModal(venueId, lat, lng) {
                 const modal = document.getElementById('modal-edit-venue-' + venueId);

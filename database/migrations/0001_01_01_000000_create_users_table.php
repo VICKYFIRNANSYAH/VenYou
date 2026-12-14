@@ -15,8 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
+            $table->string('phone', 20)->nullable();
+            $table->string('avatar')->nullable(); // path di disk publik, atau URL penuh
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+            // Peran sistem (relasi ke roles.slug ditambahkan pada migrasi 2026_12_03_130000 karena roles dibuat setelah users)
+            $table->string('role')->default('customer')->index();
+            $table->string('status')->default('active')->index(); // active | inactive
             $table->rememberToken();
             $table->timestamps();
         });

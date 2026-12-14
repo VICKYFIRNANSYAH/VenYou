@@ -198,7 +198,7 @@ class MessageController extends Controller
             [
                 'id' => 1,
                 'name' => 'Dimas Pratama',
-                'email' => 'dimas.pratama@gmail.com',
+                'email' => 'dimas.pratama@example.test',
                 'phone' => '081234567890',
                 'topic' => 'booking',
                 'message' => 'Halo admin, apakah bisa booking lapangan futsal untuk turnamen kantor seharian penuh di hari Sabtu depan? Mohon infonya.',
@@ -208,7 +208,7 @@ class MessageController extends Controller
             [
                 'id' => 2,
                 'name' => 'Siti Rahmawati',
-                'email' => 'siti.rahma@yahoo.com',
+                'email' => 'siti.rahma@example.test',
                 'phone' => '085712345678',
                 'topic' => 'payment',
                 'message' => 'Saya sudah transfer via QRIS untuk booking Court A Badminton jam 19.00 malam ini, tapi statusnya masih menunggu verifikasi. Tolong dicek ya.',
@@ -218,7 +218,7 @@ class MessageController extends Controller
             [
                 'id' => 3,
                 'name' => 'Budi Santoso (Owner Arena Futsal)',
-                'email' => 'budi.arenafutsal@gmail.com',
+                'email' => 'budi.arenafutsal@example.test',
                 'phone' => '082198765432',
                 'topic' => 'partnership',
                 'message' => 'Selamat siang tim VenYou, saya pemilik 4 lapangan futsal interlock di Rungkut Surabaya, ingin bergabung menjadi mitra venue. Mohon info teknis kerja samanya.',
@@ -228,7 +228,7 @@ class MessageController extends Controller
             [
                 'id' => 4,
                 'name' => 'Andi Wijaya',
-                'email' => 'andi.wijaya@outlook.com',
+                'email' => 'andi.wijaya@example.test',
                 'phone' => '081345678901',
                 'topic' => 'general',
                 'message' => 'Apakah di GOR Badminton Jaya Utama tersedia penyewaan raket dan shuttlecock di lokasi? Terima kasih.',
