@@ -213,21 +213,6 @@ Antarmuka responsif untuk layar ponsel.
 
 ---
 
-## Performa (PageSpeed Insights)
-
-Diukur pada domain production `https://venyou.or.id` lewat [PageSpeed Insights](https://pagespeed.web.dev/) (profil seluler), 15 Desember 2026.
-
-| Halaman | Performa | Aksesibilitas | Praktik Terbaik | SEO |
-|---|:-:|:-:|:-:|:-:|
-| Beranda | 100 | 96 | 100 | 100 |
-| Katalog venue | 100 | 94 | 100 | 100 |
-| Detail venue | 100 | 97 | 100 | 100 |
-| Kontak | 100 | 96 | 100 | 100 |
-| FAQ | 100 | 91 | 100 | 100 |
-| Masuk | 100 | 96 | 100 | 100 |
-
----
-
 ## Struktur Proyek
 
 ```
