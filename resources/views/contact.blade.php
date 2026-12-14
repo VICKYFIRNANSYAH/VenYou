@@ -4,7 +4,7 @@
 @section('hide_alerts', true)
 
 @section('content')
-    <div class="mx-auto max-w-6xl space-y-10 py-4 sm:py-8">
+    <div class="space-y-10 py-4 sm:py-8">
         {{-- Header Section --}}
         <div class="text-center max-w-2xl mx-auto space-y-3 reveal-on-scroll">
             <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
