@@ -6,10 +6,10 @@
     <x-admin.page-header title="Pengaturan" subtitle="Kelola profil akun, pengguna panel admin, serta peran dan hak akses.">
         <div class="flex items-center gap-2">
             <button type="button" onclick="document.getElementById('modal-duplicate-role').showModal()" class="btn btn-secondary">
-                <x-icon name="copy" class="h-4 w-4" />Duplicate Role
+                <x-icon name="copy" class="h-4 w-4" />Duplikat Peran
             </button>
             <button type="button" onclick="document.getElementById('modal-create-role').showModal()" class="btn btn-primary">
-                <x-icon name="plus" class="h-4 w-4" />Create New Role
+                <x-icon name="plus" class="h-4 w-4" />Tambah Peran
             </button>
         </div>
     </x-admin.page-header>
@@ -19,14 +19,14 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border-b border-line bg-canvas/30">
             <div class="flex items-center gap-2">
                 <select id="roles-per-page" onchange="changeRolesPageSize(this.value)" class="input !py-1.5 !px-2.5 text-xs">
-                    <option value="10">Show 10 rows</option>
-                    <option value="25">Show 25 rows</option>
-                    <option value="50">Show 50 rows</option>
-                    <option value="all">Show all rows</option>
+                    <option value="10">Tampilkan 10 baris</option>
+                    <option value="25">Tampilkan 25 baris</option>
+                    <option value="50">Tampilkan 50 baris</option>
+                    <option value="all">Tampilkan semua</option>
                 </select>
                 <div class="relative">
                     <button type="button" onclick="toggleColumnMenu()" class="btn btn-secondary !py-1.5 !px-2.5 text-xs">
-                        Hide/Show <x-icon name="chevron-down" class="h-3 w-3" />
+                        Kolom <x-icon name="chevron-down" class="h-3 w-3" />
                     </button>
                     <div id="column-menu" class="hidden absolute left-0 mt-1 w-44 rounded-xl border border-line bg-surface p-2 shadow-lg z-20 text-xs space-y-1">
                         <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-canvas cursor-pointer">
@@ -39,7 +39,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <span class="text-xs text-muted font-medium">Search:</span>
+                <span class="text-xs text-muted font-medium">Cari:</span>
                 <div class="relative w-full sm:w-64">
                     <input type="search" id="search-roles-table" oninput="filterRolesTable(this.value)" placeholder="Cari nama peran..." class="input w-full !py-1.5 !px-3 text-xs">
                 </div>
@@ -51,10 +51,10 @@
                 <thead>
                     <tr>
                         <th class="w-12 text-center">NO</th>
-                        <th>NAME</th>
+                        <th>NAMA</th>
                         <th class="col-hak-akses">HAK AKSES</th>
                         <th class="col-pengguna">PENGGUNA</th>
-                        <th class="w-32 text-center">ACTION</th>
+                        <th class="w-32 text-center">AKSI</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -115,12 +115,12 @@
         </div>
     </div>
 
-    {{-- Modal Duplicate Role --}}
+    {{-- Modal Duplikat Peran --}}
     <dialog id="modal-duplicate-role" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-lg w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
         <form method="POST" action="{{ route('admin.settings.roles.duplicate') }}" class="p-6">
             @csrf
             <div class="flex items-center justify-between border-b border-line pb-4">
-                <h3 class="text-base font-bold text-ink">Duplicate Role</h3>
+                <h3 class="text-base font-bold text-ink">Duplikat Peran</h3>
                 <button type="button" onclick="document.getElementById('modal-duplicate-role').close()" class="btn btn-ghost btn-icon btn-sm text-muted">
                     <x-icon name="close" class="h-4 w-4" />
                 </button>
@@ -145,7 +145,7 @@
             </div>
             <div class="mt-6 flex justify-end gap-2 border-t border-line pt-4">
                 <button type="button" onclick="document.getElementById('modal-duplicate-role').close()" class="btn btn-secondary">Batal</button>
-                <button type="submit" class="btn btn-primary">Duplicate Role</button>
+                <button type="submit" class="btn btn-primary">Duplikat Peran</button>
             </div>
         </form>
     </dialog>
@@ -205,27 +205,27 @@
             </div>
         </dialog>
 
-        {{-- Modal Edit Peran (Sesuai Desain Edit Role) --}}
+        {{-- Modal Edit Peran (Sesuai Desain Ubah Peran) --}}
         <dialog id="modal-edit-role-{{ $role->id }}" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
             <form method="POST" action="{{ route('admin.settings.roles.update', $role->id) }}" class="p-6">
                 @csrf
                 @method('PUT')
                 <div class="flex items-center justify-between border-b border-line pb-4">
-                    <h3 class="text-base font-bold text-ink">Edit Role</h3>
+                    <h3 class="text-base font-bold text-ink">Ubah Peran</h3>
                     <button type="button" onclick="document.getElementById('modal-edit-role-{{ $role->id }}').close()" class="btn btn-ghost btn-icon btn-sm text-muted">
                         <x-icon name="close" class="h-4 w-4" />
                     </button>
                 </div>
                 <div class="mt-4 space-y-4">
                     <div>
-                        <label class="label text-sm font-medium text-ink" for="edit-role-name-{{ $role->id }}">Role Name</label>
+                        <label class="label text-sm font-medium text-ink" for="edit-role-name-{{ $role->id }}">Nama Peran</label>
                         <input id="edit-role-name-{{ $role->id }}" name="name" type="text" value="{{ $role->name }}" required class="input w-full text-sm">
                     </div>
 
                     <div>
-                        <label class="label text-sm font-bold text-ink !mb-1.5">Permission:</label>
+                        <label class="label text-sm font-bold text-ink !mb-1.5">Hak akses:</label>
                         <div class="relative w-full mb-3">
-                            <input type="search" placeholder="Cari permission..." oninput="filterPermissions('modal-edit-role-{{ $role->id }}', this.value)" class="input w-full text-xs sm:text-sm !pl-9">
+                            <input type="search" placeholder="Cari hak akses..." oninput="filterPermissions('modal-edit-role-{{ $role->id }}', this.value)" class="input w-full text-xs sm:text-sm !pl-9">
                             <x-icon name="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
                         </div>
                         <div class="flex items-center justify-between py-1 mb-2">
@@ -263,32 +263,32 @@
                 </div>
                 <div class="mt-6 flex justify-end gap-2 border-t border-line pt-4">
                     <button type="button" onclick="document.getElementById('modal-edit-role-{{ $role->id }}').close()" class="btn btn-secondary">Batal</button>
-                    <button type="submit" class="btn btn-primary">Update Role</button>
+                    <button type="submit" class="btn btn-primary">Simpan Peran</button>
                 </div>
             </form>
         </dialog>
     @endforeach
 
-    {{-- Modal Create New Role --}}
+    {{-- Modal Tambah Peran --}}
     <dialog id="modal-create-role" style="margin: auto;" class="fixed inset-0 m-auto max-h-[90vh] overflow-y-auto rounded-2xl p-0 border border-line bg-surface max-w-2xl w-full shadow-2xl backdrop:bg-ink/60 backdrop:backdrop-blur-sm">
         <form method="POST" action="{{ route('admin.settings.roles.store') }}" class="p-6">
             @csrf
             <div class="flex items-center justify-between border-b border-line pb-4">
-                <h3 class="text-base font-bold text-ink">Create New Role</h3>
+                <h3 class="text-base font-bold text-ink">Tambah Peran</h3>
                 <button type="button" onclick="document.getElementById('modal-create-role').close()" class="btn btn-ghost btn-icon btn-sm text-muted">
                     <x-icon name="close" class="h-4 w-4" />
                 </button>
             </div>
             <div class="mt-4 space-y-4">
                 <div>
-                    <label class="label text-sm font-medium text-ink" for="new-role-name">Role Name</label>
+                    <label class="label text-sm font-medium text-ink" for="new-role-name">Nama Peran</label>
                     <input id="new-role-name" name="name" type="text" placeholder="Contoh: Supervisor, Uploader, Sales" required class="input w-full text-sm">
                 </div>
 
                 <div>
-                    <label class="label text-sm font-bold text-ink !mb-1.5">Permission:</label>
+                    <label class="label text-sm font-bold text-ink !mb-1.5">Hak akses:</label>
                     <div class="relative w-full mb-3">
-                        <input type="search" placeholder="Cari permission..." oninput="filterPermissions('modal-create-role', this.value)" class="input w-full text-xs sm:text-sm !pl-9">
+                        <input type="search" placeholder="Cari hak akses..." oninput="filterPermissions('modal-create-role', this.value)" class="input w-full text-xs sm:text-sm !pl-9">
                         <x-icon name="search" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted pointer-events-none" />
                     </div>
                     <div class="flex items-center justify-between py-1 mb-2">

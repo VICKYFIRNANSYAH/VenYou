@@ -107,10 +107,11 @@
 
     .data-table thead th {
         @apply whitespace-nowrap border-b border-line bg-canvas/60 px-4 py-3 text-[11px] font-semibold uppercase tracking-wider text-muted;
+        @apply max-2xl:px-2 max-2xl:tracking-normal;
     }
 
     .data-table tbody td {
-        @apply px-4 py-3.5 align-middle;
+        @apply px-4 py-3.5 align-middle max-2xl:px-2;
     }
 
     .data-table tbody tr {
@@ -124,6 +125,13 @@
 
     .data-table tbody tr.row-selected {
         background-color: var(--color-brand-soft, rgba(234, 88, 12, 0.08)) !important;
+    }
+
+    /* Kolom aksi tetap terlihat saat tabel lebih lebar dari layar */
+    .data-table-actions thead th:last-child,
+    .data-table-actions tbody td:last-child {
+        @apply lg:sticky lg:right-0 lg:bg-surface;
+        box-shadow: -8px 0 8px -8px rgb(0 0 0 / 0.15);
     }
 
     /* Navigasi sidebar admin */

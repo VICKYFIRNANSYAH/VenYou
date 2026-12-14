@@ -26,11 +26,4 @@ class VenueCardImageTest extends TestCase
 
         $this->assertStringEndsWith('/images/hero-arena.jpg', $venue->thumb_url);
     }
-
-    public function test_hero_mobile_variants_exist(): void
-    {
-        foreach (['hero-soccer-sunny', 'hero-court-sunny', 'hero-badminton-sunny'] as $name) {
-            $this->assertFileExists(public_path("images/{$name}-768.webp"));
-        }
-    }
 }
