@@ -31,7 +31,26 @@ class VinsiaPayService
 
     public function isConfigured(): bool
     {
-        return ! empty(config('vinsiapay.server_key')) && ! empty(config('vinsiapay.client_key'));
+        return ! empty(config('vinsiapay.server_key'))
+            && ! empty(config('vinsiapay.client_key'))
+            && $this->environmentMismatch() === null;
+    }
+
+    /**
+     * Pengaman agar kredensial sandbox dan production tidak tertukar:
+     * aplikasi produksi wajib memakai VINSIA_PAY_ENV=production, selain itu (staging/lokal/testing) wajib sandbox.
+     * Mengembalikan pesan masalah, atau null bila sudah sesuai.
+     */
+    public function environmentMismatch(): ?string
+    {
+        $gateway = strtolower((string) config('vinsiapay.environment'));
+        $expected = app()->environment('production') ? 'production' : 'sandbox';
+
+        if ($gateway === $expected) {
+            return null;
+        }
+
+        return "VINSIA_PAY_ENV={$gateway} tidak sesuai dengan APP_ENV=".app()->environment().". Aplikasi ini wajib memakai kredensial {$expected}.";
     }
 
     /**
@@ -41,6 +60,11 @@ class VinsiaPayService
      */
     public function createTransaction(string $orderId, int $grossAmount, array $customer, array $items = []): array
     {
+        if ($mismatch = $this->environmentMismatch()) {
+            Log::critical('VINSIA PAY diblokir: '.$mismatch);
+            throw new RuntimeException('Pembayaran diblokir: lingkungan gateway tidak sesuai dengan lingkungan aplikasi. Hubungi pengelola.');
+        }
+
         if (! $this->isConfigured()) {
             throw new RuntimeException('VINSIA PAY belum dikonfigurasi (server/client key kosong).');
         }
@@ -122,6 +146,12 @@ class VinsiaPayService
      */
     public function verifyWebhook(Request $request): bool
     {
+        if ($mismatch = $this->environmentMismatch()) {
+            Log::critical('VINSIA PAY webhook ditolak: '.$mismatch);
+
+            return false;
+        }
+
         $secret = (string) config('vinsiapay.client_secret');
 
         if ($secret === '') {

@@ -103,9 +103,8 @@ function initChatbot() {
     updateStatusBadge(isConfigured);
 
     const togglePanel = async (open) => {
-        const shouldOpen = open ?? panel.classList.contains('hidden');
-        panel.classList.toggle('hidden', !shouldOpen);
-        panel.classList.toggle('flex', shouldOpen);
+        const shouldOpen = open ?? !panel.hasAttribute('data-open');
+        panel.toggleAttribute('data-open', shouldOpen);
         launcher.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
 
         if (shouldOpen && !loaded) {
@@ -162,9 +161,9 @@ function initChatbot() {
             top.appendChild(titleWrap);
 
             if (v.distance_km !== null && v.distance_km !== undefined) {
-                top.appendChild(el('span', 'shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand', `${v.distance_km} km`));
+                top.appendChild(el('span', 'shrink-0 rounded bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand', `${v.distance_km} km`));
             } else if (v.rating) {
-                top.appendChild(el('span', 'shrink-0 rounded-full bg-canvas px-2 py-0.5 text-[10px] font-semibold text-ink', `★ ${v.rating}`));
+                top.appendChild(el('span', 'shrink-0 rounded bg-canvas px-2 py-0.5 text-[10px] font-semibold text-ink', `★ ${v.rating}`));
             }
             card.appendChild(top);
 
@@ -315,7 +314,7 @@ function initChatbot() {
 
     const buildConfirmedBookingCard = (booking) => {
         const card = el('div', 'mt-2 rounded-xl border border-success/40 bg-success/5 p-3 space-y-2');
-        card.appendChild(el('span', 'inline-block rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success', `Kode: ${booking.code}`));
+        card.appendChild(el('span', 'inline-block rounded bg-success/15 px-2 py-0.5 text-[10px] font-bold text-success', `Kode: ${booking.code}`));
         card.appendChild(el('p', 'font-bold text-ink text-xs', `${booking.venue_name} · ${booking.court_name}`));
         card.appendChild(el('p', 'text-[11px] text-muted', `${booking.date_label} · ${booking.time_range}`));
         card.appendChild(el('p', 'text-xs font-bold text-ink', `Total: ${booking.total_formatted}`));
@@ -539,6 +538,12 @@ function initChatbot() {
 
     launcher.addEventListener('click', () => togglePanel());
     closeBtn.addEventListener('click', () => togglePanel(false));
+    root.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && panel.hasAttribute('data-open')) {
+            togglePanel(false);
+            launcher.focus();
+        }
+    });
 
     form.addEventListener('submit', (e) => {
         e.preventDefault();

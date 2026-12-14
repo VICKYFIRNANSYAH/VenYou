@@ -7,11 +7,11 @@ use App\Models\Court;
 use App\Models\Venue;
 use App\Services\ImageCompressionService;
 use App\Support\Demo\DemoData;
+use App\Support\GoogleMapsLocation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -26,7 +26,7 @@ class VenueController extends Controller
         $paginator = null;
 
         if (Venue::exists()) {
-            $paginator = Venue::with(['allCourts', 'photos', 'reviews'])->orderBy('name')->paginate(12)->withQueryString();
+            $paginator = Venue::with(['allCourts', 'photos', 'allReviews.user'])->orderBy('name')->paginate(12)->withQueryString();
             $venues = collect($paginator->items())->map(function (Venue $v) {
                 return [
                     'id' => $v->id,
@@ -53,9 +53,19 @@ class VenueController extends Controller
                     'is_active' => $v->is_active,
                     'image' => $v->image,
                     'image_url' => $v->image_url,
+                    'thumb_url' => $v->thumb_url,
                     'rating' => $v->rating,
                     'reviews_count' => $v->reviews_count ?? 0,
+                    'reviews_list' => $v->allReviews->map(fn ($r) => [
+                        'id' => $r->id,
+                        'reviewer_name' => $r->reviewer_name ?? $r->user?->name ?? 'Customer',
+                        'rating' => (int) $r->rating,
+                        'comment' => $r->comment,
+                        'is_visible' => (bool) $r->is_visible,
+                        'created_at' => $r->created_at?->format('d M Y'),
+                    ])->values()->all(),
                     'gmaps_url' => $v->gmaps_url,
+                    'photos' => $v->photos,
                 ];
             })->all();
         } else {
@@ -107,7 +117,7 @@ class VenueController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'facilities' => ['nullable'],
             'rules' => ['nullable'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
             'is_active' => ['required', 'boolean'],
             'initial_court_name' => ['nullable', 'string', 'max:255'],
             'initial_court_surface' => ['nullable', 'string', 'max:100'],
@@ -115,6 +125,7 @@ class VenueController extends Controller
         ], [
             'image.max' => 'Ukuran file foto maksimal adalah 5MB.',
             'image.image' => 'File harus berupa gambar.',
+            'image.dimensions' => 'Dimensi foto terlalu besar (maksimal 8000x8000 piksel).',
             'image.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
         ]);
 
@@ -198,11 +209,12 @@ class VenueController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'facilities' => ['nullable'],
             'rules' => ['nullable'],
-            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
             'is_active' => ['required', 'boolean'],
         ], [
             'image.max' => 'Ukuran file foto maksimal adalah 5MB.',
             'image.image' => 'File harus berupa gambar.',
+            'image.dimensions' => 'Dimensi foto terlalu besar (maksimal 8000x8000 piksel).',
             'image.mimes' => 'Format foto harus JPG, PNG, atau WEBP.',
         ]);
 
@@ -223,7 +235,7 @@ class VenueController extends Controller
         $imagePath = $venue->image;
         if ($request->hasFile('image')) {
             if ($venue->image && str_starts_with($venue->image, 'venues/')) {
-                Storage::disk('public')->delete($venue->image);
+                $this->imageOptimizer->delete($venue->image);
             }
             $imagePath = $this->imageOptimizer->compressAndStore($request->file('image'), 'venues');
         }
@@ -291,9 +303,7 @@ class VenueController extends Controller
 
             case 'delete':
                 foreach ($venues as $v) {
-                    if ($v->image && str_starts_with($v->image, 'venues/')) {
-                        Storage::disk('public')->delete($v->image);
-                    }
+                    $this->deleteVenueMedia($v);
                     $v->delete();
                 }
 
@@ -303,12 +313,24 @@ class VenueController extends Controller
         return back();
     }
 
+    /** Hapus foto cover dan seluruh foto galeri hasil unggahan dari disk (aset bawaan di folder public dibiarkan). */
+    private function deleteVenueMedia(Venue $venue): void
+    {
+        if ($venue->image && str_starts_with($venue->image, 'venues/')) {
+            $this->imageOptimizer->delete($venue->image);
+        }
+
+        foreach ($venue->photos as $photo) {
+            if ($photo->isUploaded()) {
+                $this->imageOptimizer->delete($photo->path);
+            }
+        }
+    }
+
     public function destroy(Venue $venue): RedirectResponse
     {
         $name = $venue->name;
-        if ($venue->image && str_starts_with($venue->image, 'venues/')) {
-            Storage::disk('public')->delete($venue->image);
-        }
+        $this->deleteVenueMedia($venue);
         $venue->delete();
 
         return back()->with('success', "Venue {$name} berhasil dihapus.");
@@ -327,34 +349,30 @@ class VenueController extends Controller
             ], 422);
         }
 
-        if ($coords = $this->extractCoordinates($input)) {
-            return response()->json([
-                'success' => true,
-                'lat' => $coords['lat'],
-                'lng' => $coords['lng'],
-            ]);
+        // Shortlink (maps.app.goo.gl) sering belum memuat koordinat: ikuti pengalihannya lebih dulu,
+        // karena koordinat pada URL pendek itu sendiri (bila ada) bukan pin tempat.
+        $isUrl = filter_var($input, FILTER_VALIDATE_URL) !== false;
+        $isShortlink = $isUrl && preg_match('#^https://(maps\.app\.goo\.gl|goo\.gl|g\.co)/#i', $input) === 1;
+
+        if (! $isShortlink && ($coords = GoogleMapsLocation::parse($input))) {
+            return response()->json(['success' => true, 'lat' => $coords['lat'], 'lng' => $coords['lng']]);
         }
 
-        // Resolusi shortlink Google Maps (maps.app.goo.gl)
-        if (filter_var($input, FILTER_VALIDATE_URL)) {
-            try {
-                $response = Http::withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
-                    ->withoutRedirecting()
-                    ->timeout(4)
-                    ->get($input);
+        if ($isUrl) {
+            if (! GoogleMapsLocation::isAllowedUrl($input)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Hanya link Google Maps (https) yang bisa dibaca. Salin link dari tombol Bagikan di Google Maps atau masukkan koordinat langsung.',
+                ], 422);
+            }
 
-                $targetUrl = $response->header('Location') ?: $input;
-
-                if ($coords = $this->extractCoordinates($targetUrl)) {
-                    return response()->json([
-                        'success' => true,
-                        'lat' => $coords['lat'],
-                        'lng' => $coords['lng'],
-                        'resolved_url' => $targetUrl,
-                    ]);
-                }
-            } catch (\Throwable) {
-                // Abaikan bila jaringan ke shortlink timeout
+            if ($resolved = $this->followRedirects($input)) {
+                return response()->json([
+                    'success' => true,
+                    'lat' => $resolved['coords']['lat'],
+                    'lng' => $resolved['coords']['lng'],
+                    'resolved_url' => $resolved['url'],
+                ]);
             }
         }
 
@@ -365,24 +383,36 @@ class VenueController extends Controller
     }
 
     /**
-     * Ekstrak koordinat dengan memprioritaskan pin lokasi (!3d!4d, q/query/ll) sebelum pusat kamera (@lat,lng).
+     * Ikuti pengalihan shortlink sampai menemukan koordinat (maksimal 5 lompatan),
+     * dan berhenti bila pengalihan keluar dari domain Google.
      *
-     * @return array{lat: float, lng: float}|null
+     * @return array{coords: array{lat: float, lng: float}, url: string}|null
      */
-    private function extractCoordinates(string $text): ?array
+    private function followRedirects(string $url): ?array
     {
-        $patterns = [
-            '/^(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)$/',
-            '/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/',
-            '/[?&](?:q|query|ll)=(-?\d+\.\d+),(-?\d+\.\d+)/',
-            '/@(-?\d+\.\d+),(-?\d+\.\d+)/',
-            '/\/\/(-?\d+\.\d+),(-?\d+\.\d+)/',
-            '/(-?\d{1,2}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/',
-        ];
+        for ($hop = 0; $hop < 5; $hop++) {
+            try {
+                $response = Http::withUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36')
+                    ->withoutRedirecting()
+                    ->timeout(4)
+                    ->get($url);
+            } catch (\Throwable) {
+                return null; // jaringan ke Google bermasalah
+            }
 
-        foreach ($patterns as $pattern) {
-            if (preg_match($pattern, $text, $m)) {
-                return ['lat' => (float) $m[1], 'lng' => (float) $m[2]];
+            $location = $response->header('Location');
+            if (! $location) {
+                return ($coords = GoogleMapsLocation::parse($url)) ? ['coords' => $coords, 'url' => $url] : null;
+            }
+
+            $url = GoogleMapsLocation::absolute($location, $url);
+
+            if ($coords = GoogleMapsLocation::parse($url)) {
+                return ['coords' => $coords, 'url' => $url];
+            }
+
+            if (! GoogleMapsLocation::isAllowedUrl($url)) {
+                return null;
             }
         }
 

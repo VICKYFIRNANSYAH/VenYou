@@ -1,17 +1,18 @@
 ## Apa yang berubah?
 - ...
 
-## Modul / PIC
-- [ ] Orang 1 — Auth, Role, Profil & Dashboard
-- [ ] Orang 2 — Master Data Venue & Lapangan
-- [ ] Orang 3 — Reservasi, Slot Jadwal & Riwayat Booking
-- [ ] Orang 4 — Pembayaran, Verifikasi Admin, Tiket & Laporan
+## Mengapa?
+- ...
 
-## Checklist Standar Kode
+## Cara menguji
+1. ...
+
+## Checklist
 - [ ] Sudah menjalankan `./vendor/bin/pint --dirty`
-- [ ] Sudah menjalankan `php artisan test` dan semua lolos
+- [ ] Sudah menjalankan `php artisan test` dan semuanya lolos
 - [ ] Sudah menjalankan `npm run build` tanpa error
-- [ ] Controller tipis (validasi di FormRequest, business logic di Service)
-- [ ] Tidak ada query di dalam loop (N+1) & tidak ada credential/secret hardcoded
-- [ ] Tampilan Blade memakai `@extends('layouts.app' / 'layouts.admin' / 'layouts.guest')` dan token tema (`bg-brand`, `bg-surface`, `border-line`, `text-ink`, `text-muted`)
-
+- [ ] Controller tipis (validasi di FormRequest, logika bisnis di Service)
+- [ ] Tidak ada query di dalam loop (N+1) dan tidak ada kredensial atau data pribadi di kode
+- [ ] Tampilan memakai layout dan token tema proyek, serta benar di mode terang, gelap, dan ponsel
+- [ ] Migration baru (bukan mengubah migration lama) bila skema berubah
+- [ ] Dokumentasi dan `CHANGELOG.md` diperbarui bila perlu

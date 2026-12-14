@@ -293,6 +293,46 @@ class PaymentTest extends TestCase
         $this->assertSame('pending', $this->booking->fresh()->status);
     }
 
+    public function test_capture_with_fraud_deny_is_not_paid_and_does_not_confirm_the_booking(): void
+    {
+        $this->pendingPayment();
+
+        $this->sendWebhook(['fraud_status' => 'deny'] + $this->webhookPayload('capture'))->assertOk();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
+        $this->assertDatabaseHas('payments', ['order_id' => 'VY-ORDER-1', 'status' => 'failed']);
+    }
+
+    public function test_capture_with_fraud_challenge_is_not_confirmed_until_reviewed(): void
+    {
+        $this->pendingPayment();
+
+        $this->sendWebhook(['fraud_status' => 'challenge'] + $this->webhookPayload('capture'))->assertOk();
+
+        $this->assertSame('pending', $this->booking->fresh()->status);
+        $this->assertDatabaseHas('payments', ['order_id' => 'VY-ORDER-1', 'status' => 'pending']);
+    }
+
+    public function test_capture_with_fraud_accept_confirms_the_booking(): void
+    {
+        $this->pendingPayment();
+
+        $this->sendWebhook(['fraud_status' => 'accept'] + $this->webhookPayload('capture'))->assertOk();
+
+        $this->assertSame('confirmed', $this->booking->fresh()->status);
+    }
+
+    public function test_late_fraud_deny_cannot_downgrade_an_already_paid_payment(): void
+    {
+        $this->pendingPayment();
+        $this->sendWebhook($this->webhookPayload())->assertOk();
+
+        $this->sendWebhook(['fraud_status' => 'deny'] + $this->webhookPayload('capture'))->assertOk();
+
+        $this->assertDatabaseHas('payments', ['order_id' => 'VY-ORDER-1', 'status' => 'paid']);
+        $this->assertSame('confirmed', $this->booking->fresh()->status);
+    }
+
     public function test_unknown_order_still_returns_200_so_the_gateway_does_not_retry(): void
     {
         $payload = ['order_id' => 'TIDAK-ADA'] + $this->webhookPayload();

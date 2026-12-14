@@ -110,7 +110,7 @@ class AdminSystemEnhancementTest extends TestCase
         ]);
 
         // Kasir dapat mengakses dashboard dan reservasi
-        $this->actingAs($kasirUser)->get(route('admin.dashboard'))->assertOk();
+        $this->actingAs($kasirUser)->get(route('admin.dashboard'))->assertRedirect('/admin/reservasi');
         $this->actingAs($kasirUser)->get(route('admin.bookings.index'))->assertOk();
 
         // Kasir terblokir saat mencoba membuka menu manajemen pengguna (hanya super admin)

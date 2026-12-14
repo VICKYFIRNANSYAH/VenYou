@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Services\ImageCompressionService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class Venue extends Model
 {
@@ -15,7 +17,7 @@ class Venue extends Model
     ];
 
     protected $fillable = [
-        'slug', 'name', 'sport', 'city', 'area', 'address', 'latitude', 'longitude', 'description', 'image', 'badge',
+        'slug', 'name', 'sport', 'city', 'area', 'address', 'latitude', 'longitude', 'description', 'image',
         'open_hour', 'close_hour', 'rating', 'reviews_count', 'facilities', 'rules', 'is_active',
     ];
 
@@ -36,21 +38,27 @@ class Venue extends Model
         return $this->hasMany(VenuePhoto::class)->orderBy('sort')->orderBy('id');
     }
 
-    public function reviews(): HasMany
+    /** Semua ulasan termasuk yang disembunyikan, untuk moderasi admin. */
+    public function allReviews(): HasMany
     {
         return $this->hasMany(VenueReview::class)->latest();
+    }
+
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(VenueReview::class)->visible()->latest();
     }
 
     /**
      * Foto untuk galeri: foto tambahan bila ada, jika tidak foto utama venue.
      *
-     * @return array<int, array{url: string, caption: string}>
+     * @return array<int, array{url: string, thumb: string, caption: string}>
      */
     public function getGalleryAttribute(): array
     {
-        $photos = $this->photos->map(fn (VenuePhoto $p) => ['url' => $p->url, 'caption' => $p->caption ?? $this->name])->all();
+        $photos = $this->photos->map(fn (VenuePhoto $p) => ['url' => $p->url, 'thumb' => $p->thumb_url, 'caption' => $p->caption ?? $this->name])->all();
 
-        return $photos !== [] ? $photos : [['url' => $this->image_url, 'caption' => $this->name]];
+        return $photos !== [] ? $photos : [['url' => $this->image_url, 'thumb' => $this->thumb_url, 'caption' => $this->name]];
     }
 
     public function courts(): HasMany
@@ -81,6 +89,29 @@ class Venue extends Model
     public function getOpenHoursLabelAttribute(): string
     {
         return sprintf('%02d:00 - %02d:00', $this->open_hour, $this->close_hour);
+    }
+
+    /** Thumbnail ringan untuk kartu/daftar; jatuh ke gambar utama bila thumbnail belum ada. */
+    public function getThumbUrlAttribute(): string
+    {
+        if ($this->image && str_starts_with($this->image, 'venues/')) {
+            $thumb = app(ImageCompressionService::class)->thumbPath($this->image);
+
+            if (Storage::disk('public')->exists($thumb)) {
+                return asset('storage/'.$thumb);
+            }
+        }
+
+        // Gambar bawaan (public/images/venue-*) punya varian kartu 640x480 yang jauh lebih ringan.
+        if ($this->image && str_starts_with($this->image, 'images/')) {
+            $card = preg_replace('/\.(jpe?g|png|webp)$/i', '-card.webp', $this->image);
+
+            if ($card !== $this->image && file_exists(public_path($card))) {
+                return asset($card);
+            }
+        }
+
+        return $this->image_url;
     }
 
     public function getImageUrlAttribute(): string

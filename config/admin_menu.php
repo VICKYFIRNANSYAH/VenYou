@@ -9,12 +9,6 @@
  */
 return [
     [
-        'section' => 'Utama',
-        'items' => [
-            ['label' => 'Overview', 'icon' => 'dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
-        ],
-    ],
-    [
         'section' => 'Operasional',
         'items' => [
             ['label' => 'Reservasi', 'icon' => 'calendar-check', 'route' => 'admin.bookings.index', 'active' => 'admin.bookings.*'],
