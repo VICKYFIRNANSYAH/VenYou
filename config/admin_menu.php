@@ -9,18 +9,11 @@
  */
 return [
     [
-        'section' => 'Utama',
-        'items' => [
-            ['label' => 'Overview', 'icon' => 'dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard'],
-        ],
-    ],
-    [
         'section' => 'Operasional',
         'items' => [
             ['label' => 'Reservasi', 'icon' => 'calendar-check', 'route' => 'admin.bookings.index', 'active' => 'admin.bookings.*'],
             ['label' => 'Venue & Lapangan', 'icon' => 'building', 'route' => 'admin.venues.index', 'active' => 'admin.venues.*'],
             ['label' => 'Customer', 'icon' => 'users', 'route' => 'admin.customers.index', 'active' => 'admin.customers.*'],
-            ['label' => 'Ulasan', 'icon' => 'star', 'route' => 'admin.reviews.index', 'active' => 'admin.reviews.*'],
             ['label' => 'Kotak Pesan', 'icon' => 'inbox', 'route' => 'admin.messages.index', 'active' => 'admin.messages.*'],
         ],
     ],

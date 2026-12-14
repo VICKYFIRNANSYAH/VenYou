@@ -30,14 +30,12 @@ class ContactMessage extends Model
         'topic',
         'message',
         'is_read',
-        'read_at',
     ];
 
     protected function casts(): array
     {
         return [
             'is_read' => 'boolean',
-            'read_at' => 'datetime',
         ];
     }
 
@@ -77,7 +75,6 @@ class ContactMessage extends Model
     {
         return $this->update([
             'is_read' => true,
-            'read_at' => now(),
         ]);
     }
 
@@ -85,7 +82,6 @@ class ContactMessage extends Model
     {
         return $this->update([
             'is_read' => false,
-            'read_at' => null,
         ]);
     }
 }

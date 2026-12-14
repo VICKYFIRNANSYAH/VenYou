@@ -17,7 +17,7 @@ class Venue extends Model
     ];
 
     protected $fillable = [
-        'slug', 'name', 'sport', 'city', 'area', 'address', 'latitude', 'longitude', 'description', 'image', 'badge',
+        'slug', 'name', 'sport', 'city', 'area', 'address', 'latitude', 'longitude', 'description', 'image',
         'open_hour', 'close_hour', 'rating', 'reviews_count', 'facilities', 'rules', 'is_active',
     ];
 
@@ -36,6 +36,12 @@ class Venue extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(VenuePhoto::class)->orderBy('sort')->orderBy('id');
+    }
+
+    /** Semua ulasan termasuk yang disembunyikan, untuk moderasi admin. */
+    public function allReviews(): HasMany
+    {
+        return $this->hasMany(VenueReview::class)->latest();
     }
 
     public function reviews(): HasMany
@@ -93,6 +99,15 @@ class Venue extends Model
 
             if (Storage::disk('public')->exists($thumb)) {
                 return asset('storage/'.$thumb);
+            }
+        }
+
+        // Gambar bawaan (public/images/venue-*) punya varian kartu 640x480 yang jauh lebih ringan.
+        if ($this->image && str_starts_with($this->image, 'images/')) {
+            $card = preg_replace('/\.(jpe?g|png|webp)$/i', '-card.webp', $this->image);
+
+            if ($card !== $this->image && file_exists(public_path($card))) {
+                return asset($card);
             }
         }
 

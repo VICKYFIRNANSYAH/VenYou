@@ -9,7 +9,7 @@
 
     {{-- Tombol ciutkan: menempel di tepi sidebar, sejajar logo (hanya desktop) --}}
     <button type="button" data-sidebar-collapse
-            class="absolute -right-3 top-[1.15rem] z-50 hidden h-6 w-6 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-soft transition-colors duration-fast hover:border-brand hover:text-brand lg:flex"
+            class="absolute -right-3 top-[1.15rem] z-50 hidden h-6 w-6 items-center justify-center rounded border border-line bg-surface text-muted shadow-soft transition-colors duration-fast hover:border-brand hover:text-brand lg:flex"
             aria-label="Ciutkan atau perluas sidebar" title="Ciutkan / perluas sidebar">
         <x-icon name="chevrons-left" class="h-3.5 w-3.5 transition-transform duration-base [[data-sidebar=collapsed]_&]:rotate-180" />
     </button>

@@ -9,6 +9,7 @@ use App\Models\Venue;
 use App\Services\BookingService;
 use App\Services\VenueCatalogService;
 use App\Support\Format;
+use App\Support\Geo;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\URL;
 
@@ -281,7 +282,7 @@ class McpToolRegistry
         $ranked = $query->get()
             ->map(function (Venue $venue) use ($lat, $lng, $today) {
                 $distance = ($venue->latitude !== null && $venue->longitude !== null)
-                    ? $this->haversineKm($lat, $lng, (float) $venue->latitude, (float) $venue->longitude)
+                    ? Geo::distanceKm($lat, $lng, (float) $venue->latitude, (float) $venue->longitude)
                     : null;
 
                 return [
@@ -626,17 +627,5 @@ class McpToolRegistry
             )],
             'ui' => [],
         ];
-    }
-
-    private function haversineKm(float $lat1, float $lon1, float $lat2, float $lon2): float
-    {
-        $earthRadiusKm = 6371.0;
-        $dLat = deg2rad($lat2 - $lat1);
-        $dLon = deg2rad($lon2 - $lon1);
-
-        $a = sin($dLat / 2) ** 2
-            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * (sin($dLon / 2) ** 2);
-
-        return 2 * $earthRadiusKm * atan2(sqrt($a), sqrt(1 - $a));
     }
 }

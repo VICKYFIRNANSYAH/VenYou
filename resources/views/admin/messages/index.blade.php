@@ -82,7 +82,7 @@
             <a href="{{ route('admin.messages.index', array_merge(request()->except('page'), ['tab' => $key])) }}"
                class="relative pb-2.5 px-3 whitespace-nowrap transition-colors {{ ($currentTab ?? 'all') === $key ? 'text-brand border-b-2 border-brand font-bold' : 'text-muted hover:text-ink' }}">
                 <span>{{ $tab['label'] }}</span>
-                <span class="ml-1.5 px-1.5 py-0.2 rounded-full text-[10px] tabular {{ ($currentTab ?? 'all') === $key ? 'bg-brand/15 text-brand font-bold' : 'bg-canvas text-muted border border-line' }}">
+                <span class="ml-1.5 px-1.5 py-0.2 rounded text-[10px] tabular {{ ($currentTab ?? 'all') === $key ? 'bg-brand/15 text-brand font-bold' : 'bg-canvas text-muted border border-line' }}">
                     {{ $tab['count'] }}
                 </span>
             </a>
@@ -127,7 +127,7 @@
                                 </td>
                                 <td>
                                     <div class="flex items-center gap-3">
-                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 text-xs font-bold text-brand">
+                                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-brand/10 text-xs font-bold text-brand">
                                             {{ $avatarInitials }}
                                         </span>
                                         <div>
@@ -345,13 +345,13 @@
             if (statusBadgeEl) {
                 if (data.is_read) {
                     statusBadgeEl.innerHTML = `
-                        <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3;">
+                        <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; border-radius: var(--radius-md); padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3;">
                             Sudah Dibaca
                         </span>
                     `;
                 } else {
                     statusBadgeEl.innerHTML = `
-                        <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #ffe5cc; color: #c45e00; border: 1px solid #ffca99; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3;">
+                        <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #ffe5cc; color: #c45e00; border: 1px solid #ffca99; border-radius: var(--radius-md); padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3;">
                             Belum Dibaca
                         </span>
                     `;
@@ -423,7 +423,7 @@
             const statusCell = row.querySelector('.col-status');
             if (statusCell) {
                 statusCell.innerHTML = `
-                    <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: 0.02em;">
+                    <span class="inline-flex items-center justify-center whitespace-nowrap" style="background-color: #e2e8f0; color: #475569; border: 1px solid #cbd5e1; border-radius: var(--radius-md); padding: 2px 8px; font-size: 11px; font-weight: 600; line-height: 1.3; letter-spacing: 0.02em;">
                         Sudah Dibaca
                     </span>
                 `;

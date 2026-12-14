@@ -11,13 +11,13 @@
     data-reset-url="{{ route('chatbot.reset') }}"
     data-terms-url="{{ route('terms') }}"
     data-configured="{{ $chatbotOnline ? '1' : '0' }}"
-    class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3"
+    class="fixed bottom-5 right-5 z-50"
 >
     {{-- Panel Floating Chatbot (tersembunyi sampai tombol diklik) --}}
     <section
         id="chatbot-panel"
         aria-label="Asisten VenYou"
-        class="hidden w-[calc(100vw-2rem)] sm:w-[400px] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-pop"
+        class="invisible absolute bottom-full right-0 mb-3 flex w-[calc(100vw-2.5rem)] origin-bottom-right translate-y-4 scale-90 flex-col overflow-hidden rounded-2xl border border-line bg-surface opacity-0 shadow-pop transition-all duration-200 ease-in data-open:visible data-open:translate-y-0 data-open:scale-100 data-open:opacity-100 data-open:duration-300 data-open:ease-[cubic-bezier(0.34,1.4,0.64,1)] motion-reduce:transition-none sm:w-[400px]"
         style="height: min(76vh, 580px);"
     >
         {{-- Header --}}
@@ -36,7 +36,7 @@
                 <span
                     id="chatbot-status-badge"
                     title="Status koneksi asisten"
-                    class="mr-1 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white"
+                    class="mr-1 hidden sm:inline-flex items-center gap-1.5 rounded bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white"
                 >
                     <span
                         id="chatbot-status-dot"
@@ -103,7 +103,7 @@
                     <button
                         type="button"
                         data-chat-area="{{ $areaOption }}"
-                        class="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                        class="rounded border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
                     >
                         {{ $areaOption }}
                     </button>
@@ -122,21 +122,21 @@
             <button
                 type="button"
                 data-chat-prompt="Rekomendasikan lapangan futsal terbaik hari ini"
-                class="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                class="rounded border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
             >
                 Rekomendasi Futsal
             </button>
             <button
                 type="button"
                 id="chatbot-nearest-chip"
-                class="inline-flex items-center gap-1 rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                class="inline-flex items-center gap-1 rounded border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
             >
                 <x-icon name="pin" class="h-3 w-3 text-brand" /> Venue Terdekat
             </button>
             <button
                 type="button"
                 data-chat-prompt="Cek riwayat pesanan terakhir saya"
-                class="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
+                class="rounded border border-line bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-brand hover:text-brand"
             >
                 Pesanan Saya
             </button>
@@ -169,15 +169,18 @@
         id="chatbot-launcher"
         aria-expanded="false"
         aria-controls="chatbot-panel"
-        class="group relative inline-flex cursor-pointer items-center gap-2.5 overflow-hidden rounded-full bg-brand px-4.5 py-3 text-sm font-semibold text-brand-ink shadow-float ring-1 ring-white/25 transition-all duration-300 ease-out hover:-translate-y-1 hover:scale-[1.04] hover:bg-brand-hover hover:shadow-pop hover:ring-4 hover:ring-brand/25 active:translate-y-0 active:scale-95 focus:outline-none focus:ring-4 focus:ring-brand/30"
+        aria-label="Asisten VenYou"
+        class="group flex h-13 cursor-pointer items-center rounded-full bg-brand px-3.5 text-sm font-semibold text-brand-ink shadow-float transition-all duration-300 ease-out hover:bg-brand-hover hover:shadow-pop focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30 active:scale-95 motion-reduce:transition-none"
     >
-        <span
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"
-        ></span>
-        <span class="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
-            <x-icon name="message-circle" class="h-4 w-4" />
+        {{-- Ikon pesan berputar menjadi silang saat panel terbuka --}}
+        <span class="relative flex h-6 w-6 items-center justify-center" aria-hidden="true">
+            <span class="absolute transition-all duration-300 group-aria-expanded:rotate-90 group-aria-expanded:scale-0 group-aria-expanded:opacity-0 motion-reduce:transition-none">
+                <x-icon name="message-circle" class="h-6 w-6" />
+            </span>
+            <span class="absolute -rotate-90 scale-0 opacity-0 transition-all duration-300 group-aria-expanded:rotate-0 group-aria-expanded:scale-100 group-aria-expanded:opacity-100 motion-reduce:transition-none">
+                <x-icon name="x" class="h-6 w-6" />
+            </span>
         </span>
-        <span class="relative hidden tracking-tight sm:inline">Asisten Venue</span>
+        <span class="hidden max-w-40 overflow-hidden whitespace-nowrap pl-2 pr-1 transition-all duration-300 group-aria-expanded:max-w-0 group-aria-expanded:px-0 group-aria-expanded:opacity-0 motion-reduce:transition-none sm:inline-block">Asisten VenYou</span>
     </button>
 </div>
