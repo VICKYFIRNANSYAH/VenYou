@@ -2,108 +2,41 @@
 
 @section('title', 'VenYou - Temukan & Booking Lapangan Terbaik')
 
-@push('preload')
-    {{-- Hanya satu gambar hero yang diunduh pertama kali: versi kecil di ponsel, versi penuh di layar lebar. --}}
-    <link rel="preload" as="image" href="{{ asset('images/hero-soccer-sunny-768.webp') }}" type="image/webp" media="(max-width: 768px)" fetchpriority="high">
-    <link rel="preload" as="image" href="{{ asset('images/hero-soccer-sunny.webp') }}" type="image/webp" media="(min-width: 769px)" fetchpriority="high">
-@endpush
 
-{{-- Hero Section --}}
+{{-- Hero Section: gambar garis lapangan + judul besar + satu tombol, tanpa foto --}}
 @section('hero')
-    <section class="relative overflow-hidden pt-10 lg:pt-14 pb-4 lg:pb-6" id="hero-slider-container">
-        {{-- Background Image Slider --}}
-        <div class="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-            @php
-                $slides = [
-                    [
-                        'base' => 'hero-soccer-sunny',
-                        'alt' => 'Lapangan Mini Soccer Berumput Asri di Bawah Sinar Matahari Pagi',
-                    ],
-                    [
-                        'base' => 'hero-court-sunny',
-                        'alt' => 'Lapangan Olahraga Outdoor Modern Bernuansa Biru dan Terakota Hangat',
-                    ],
-                    [
-                        'base' => 'hero-badminton-sunny',
-                        'alt' => 'Paviliun Lapangan Olahraga Indoor Tenang dengan Pencahayaan Alami',
-                    ],
-                ];
-            @endphp
+    <section class="relative flex min-h-[calc(100svh-4rem-1px)] flex-col gap-4 py-6 lg:gap-6 lg:py-10" id="hero">
+        <div class="flex w-full flex-1 px-4 sm:px-6 lg:px-12">
+            <div class="relative flex w-full flex-col justify-between gap-10 overflow-hidden border border-ink/20 p-6 sm:p-10 lg:p-14">
+                {{-- Garis lapangan (dekorasi, disembunyikan dari pembaca layar) --}}
+                <div class="pointer-events-none absolute inset-0 hidden md:block" aria-hidden="true">
+                    <div class="absolute inset-y-0 left-1/2 w-px bg-ink/20"></div>
+                    <div class="absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full border border-ink/20 lg:h-60 lg:w-60"></div>
+                    <div class="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand"></div>
+                    <div class="absolute left-0 top-1/2 h-2/5 w-10 -translate-y-1/2 border-y border-r border-ink/20"></div>
+                    <div class="absolute right-0 top-1/2 h-2/5 w-28 -translate-y-1/2 rounded-l-full border border-r-0 border-ink/20 lg:w-36"></div>
+                </div>
 
-            @php
-                $s = $slides[0];
-                $extra = collect($slides)->slice(1)->values()->map(fn ($x) => [
-                    'small' => asset('images/'.$x['base'].'-768.webp'),
-                    'large' => asset('images/'.$x['base'].'.webp'),
-                    'fallback' => asset('images/'.$x['base'].'.jpg'),
-                    'alt' => $x['alt'],
-                ]);
-            @endphp
-
-            <div class="hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-100" data-slide-index="0">
-                <picture class="block h-full w-full">
-                    <source srcset="{{ asset('images/'.$s['base'].'-768.webp') }}" media="(max-width: 768px)" type="image/webp">
-                    <source srcset="{{ asset('images/'.$s['base'].'.webp') }}" type="image/webp">
-                    <img src="{{ asset('images/'.$s['base'].'.jpg') }}"
-                         alt="{{ $s['alt'] }}"
-                         width="1376"
-                         height="768"
-                         class="h-full w-full object-cover object-center"
-                         loading="eager"
-                         fetchpriority="high"
-                         decoding="async">
-                </picture>
-            </div>
-
-            {{-- Slide ke-2 dan ke-3 dibuat oleh skrip di bawah setelah halaman selesai tampil (data ada di atribut ini). --}}
-            <template id="hero-extra-slides" data-slides='@json($extra)'></template>
-
-            {{-- Gradient Overlays --}}
-            <div class="absolute inset-0 bg-linear-to-r from-canvas via-canvas/92 to-transparent sm:to-transparent lg:via-canvas/85 lg:to-transparent"></div>
-            <div class="absolute inset-x-0 bottom-0 h-64 sm:h-80 lg:h-96 pointer-events-none z-10"
-                 style="background: linear-gradient(to top, rgb(var(--c-canvas)) 0%, rgb(var(--c-canvas)) 22%, rgb(var(--c-canvas) / 0.9) 48%, rgb(var(--c-canvas) / 0.4) 75%, transparent 100%);"></div>
-            <div class="absolute inset-0 bg-linear-to-b from-canvas/60 via-transparent to-transparent sm:hidden pointer-events-none"></div>
-
-        </div>
-
-        {{-- Konten Utama Hero --}}
-        <div class="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div class="pt-6 pb-10 lg:pt-10 lg:pb-14 max-w-2xl space-y-6">
-                <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.6rem] font-black leading-[1.08] text-ink tracking-tight">
-                    Lapangan terbaik
-                    <span class="block text-brand">untuk mainmu.</span>
+                <h1 class="relative font-display text-5xl font-black leading-[0.98] tracking-tight text-ink sm:text-6xl lg:text-7xl xl:text-8xl">
+                    Main jam<br>berapa?<br>Lapangannya<br>
+                    <span class="mt-2 inline-block bg-brand px-3 pb-1 text-brand-ink">sudah siap.</span>
                 </h1>
 
-                <p class="text-muted text-base sm:text-lg leading-relaxed max-w-xl">
-                    Temukan venue futsal, badminton, basket, dan mini soccer terdekat, cek jadwal kosong secara langsung, lalu booking saat itu juga.
-                </p>
-
-                <div class="pt-2 flex flex-wrap items-center gap-4">
+                <div class="relative flex md:justify-end">
                     <a href="{{ Route::has('venues.index') ? route('venues.index') : '#katalog' }}"
-                       class="inline-flex h-12 items-center gap-3 rounded bg-brand pl-5 pr-2 text-sm font-semibold text-brand-ink shadow-float hover:bg-brand-hover transition-colors">
-                        <span>Mulai Booking</span>
-                        <span class="flex h-8 w-8 items-center justify-center rounded bg-surface text-brand">
-                            &rarr;
-                        </span>
+                       class="inline-flex h-14 items-center gap-2 rounded bg-brand px-7 text-base font-bold text-brand-ink shadow-[6px_6px_0_0_rgb(var(--c-ink)/0.85)] transition-all duration-fast hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0_0_rgb(var(--c-ink)/0.85)]">
+                        Mulai booking <span aria-hidden="true">&rarr;</span>
                     </a>
-
-                    @guest
-                        <a href="{{ Route::has('register') ? route('register') : '#' }}"
-                           class="inline-flex h-12 items-center gap-1.5 rounded border border-line bg-surface/95 px-5 text-sm font-semibold text-ink shadow-xs transition-colors hover:border-brand/50 hover:text-brand">
-                            <span>Daftar Akun</span>
-                            <span>&rarr;</span>
-                        </a>
-                    @endguest
                 </div>
             </div>
         </div>
 
         {{-- Floating Search Bar --}}
-        <div class="relative z-20 mx-auto mt-0 max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="relative z-20 mt-0 w-full px-4 sm:px-6 lg:px-12">
         <form action="{{ Route::has('venues.index') ? route('venues.index') : '#' }}" method="GET"
-              class="relative rounded border border-line bg-surface p-3 shadow-float sm:px-5 sm:py-3.5 lg:mt-6">
-            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-center">
-                <div class="lg:col-span-3 flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
+              class="relative rounded border border-line bg-surface p-3 shadow-float sm:px-5 sm:py-3.5">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto] lg:gap-4 lg:items-center">
+                <div class="flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
@@ -117,7 +50,7 @@
                     </div>
                 </div>
 
-                <div class="lg:col-span-3 flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
+                <div class="flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5" />
@@ -130,7 +63,7 @@
                     </div>
                 </div>
 
-                <div class="lg:col-span-3 flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
+                <div class="flex items-center gap-3 lg:border-r lg:border-line lg:pr-4">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />
@@ -148,7 +81,7 @@
                     </div>
                 </div>
 
-                <div class="lg:col-span-2 flex items-center gap-3">
+                <div class="flex items-center gap-3">
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded bg-brand-soft text-brand">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                             <circle cx="12" cy="12" r="9" />
@@ -166,7 +99,7 @@
                     </div>
                 </div>
 
-                <div class="lg:col-span-1 flex justify-end">
+                <div class="flex justify-end">
                     <button type="submit" aria-label="Cari Venue"
                             class="flex h-11 w-full lg:w-11 items-center justify-center rounded bg-brand text-brand-ink hover:bg-brand-hover transition-colors shadow-soft">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -179,82 +112,6 @@
         </div>
     </section>
 
-    {{-- Skrip Otomasi Hero Slider --}}
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            let slides = document.querySelectorAll('.hero-slide');
-
-            let currentSlide = 0;
-            let slideInterval = null;
-
-            function showSlide(index) {
-                slides.forEach((slide, idx) => {
-                    if (idx === index) {
-                        slide.classList.remove('opacity-0', 'pointer-events-none');
-                        slide.classList.add('opacity-100');
-                    } else {
-                        slide.classList.remove('opacity-100');
-                        slide.classList.add('opacity-0', 'pointer-events-none');
-                    }
-                });
-                currentSlide = index;
-            }
-
-            function nextSlide() {
-                const next = (currentSlide + 1) % slides.length;
-                showSlide(next);
-            }
-
-            let ready = false;
-
-            function startTimer() {
-                if (ready && !slideInterval) {
-                    slideInterval = setInterval(nextSlide, 5000);
-                }
-            }
-
-            function stopTimer() {
-                if (slideInterval) {
-                    clearInterval(slideInterval);
-                    slideInterval = null;
-                }
-            }
-
-            // Slide ke-2 dan ke-3 baru dibuat dan diunduh setelah halaman selesai tampil agar tidak menunda tampilan awal.
-            function loadRemainingSlides() {
-                const holder = document.getElementById('hero-extra-slides');
-                if (!holder) return;
-                const first = document.querySelector('.hero-slide');
-                let anchor = first;
-                JSON.parse(holder.dataset.slides || '[]').forEach((s, i) => {
-                    const el = document.createElement('div');
-                    el.className = 'hero-slide absolute inset-0 transition-opacity duration-1000 ease-in-out opacity-0 pointer-events-none';
-                    el.dataset.slideIndex = String(i + 1);
-                    el.innerHTML = '<picture class="block h-full w-full"><source srcset="' + s.small + '" media="(max-width: 768px)" type="image/webp"><source srcset="' + s.large + '" type="image/webp"><img src="' + s.fallback + '" alt="" width="1376" height="768" class="h-full w-full object-cover object-center" decoding="async"></picture>';
-                    el.querySelector('img').alt = s.alt;
-                    anchor.after(el);
-                    anchor = el;
-                });
-                holder.remove();
-                slides = document.querySelectorAll('.hero-slide');
-                ready = slides.length > 1;
-                startTimer();
-            }
-
-            const container = document.getElementById('hero-slider-container');
-            if (container) {
-                container.addEventListener('mouseenter', stopTimer);
-                container.addEventListener('mouseleave', startTimer);
-            }
-
-            const defer = () => setTimeout(loadRemainingSlides, 2500);
-            if (document.readyState === 'complete') {
-                defer();
-            } else {
-                window.addEventListener('load', defer, { once: true });
-            }
-        });
-    </script>
 @endsection
 
 @section('content')

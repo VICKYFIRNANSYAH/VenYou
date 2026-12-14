@@ -18,7 +18,7 @@
 
 {{-- Navbar polos & sama di semua halaman publik: logo + menu di kiri, tombol aksi di kanan --}}
 <header class="sticky top-0 z-30 border-b border-line bg-surface">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="px-4 sm:px-6 lg:px-12">
         <div class="flex h-16 items-center justify-between gap-4">
             <div class="flex min-w-0 items-center gap-8">
                 <a href="{{ url('/') }}" class="flex shrink-0 items-center gap-2" aria-label="VenYou - Beranda">
