@@ -99,9 +99,7 @@
                             <tr>
                                 <th>Kode Booking</th>
                                 <th>Customer</th>
-                                <th>No. Telepon</th>
                                 <th>Venue</th>
-                                <th>Lapangan</th>
                                 <th>Tanggal Main</th>
                                 <th>Jam Main</th>
                                 <th class="text-right">Durasi</th>
@@ -117,15 +115,11 @@
                                     </td>
                                     <td class="whitespace-nowrap font-semibold text-xs text-ink">
                                         {{ $b->customer_name }}
-                                    </td>
-                                    <td class="whitespace-nowrap text-xs text-muted font-mono">
-                                        {{ $b->customer_phone ?: '-' }}
+                                        <span class="block font-mono font-normal text-muted">{{ $b->customer_phone ?: '-' }}</span>
                                     </td>
                                     <td class="whitespace-nowrap text-xs font-medium text-ink">
                                         {{ $b->court?->venue?->name ?? '-' }}
-                                    </td>
-                                    <td class="whitespace-nowrap text-xs text-muted">
-                                        {{ $b->court?->name ?? '-' }}
+                                        <span class="block font-normal text-muted">{{ $b->court?->name ?? '-' }}</span>
                                     </td>
                                     <td class="whitespace-nowrap text-xs font-medium text-ink" data-sort-value="{{ $b->booking_date->format('Y-m-d') }}">
                                         {{ Carbon\Carbon::parse($b->booking_date)->translatedFormat('d M Y') }}
