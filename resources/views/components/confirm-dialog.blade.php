@@ -9,10 +9,10 @@
         class="w-full max-w-sm rounded-2xl border border-line bg-surface p-0 shadow-pop">
     <form method="dialog" class="p-6">
         <div class="flex items-start gap-4">
-            <span data-confirm-icon="danger" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger/15 text-danger">
+            <span data-confirm-icon="danger" class="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-danger/15 text-danger">
                 <x-icon name="alert-triangle" class="h-5 w-5" />
             </span>
-            <span data-confirm-icon="primary" class="hidden h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand">
+            <span data-confirm-icon="primary" class="hidden h-10 w-10 shrink-0 items-center justify-center rounded bg-brand/15 text-brand">
                 <x-icon name="info" class="h-5 w-5" />
             </span>
 

@@ -167,6 +167,8 @@ class MediaOptimizationTest extends TestCase
     {
         $this->seed(VenueSeeder::class);
         $venue = Venue::firstOrFail();
+        // Foto unggahan yang thumbnail-nya belum dibuat (bukan gambar bawaan yang punya varian kartu).
+        $venue->image = 'venues/belum-ada-thumbnail.jpg';
 
         $this->assertSame($venue->image_url, $venue->thumb_url);
     }
