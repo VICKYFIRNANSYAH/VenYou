@@ -185,7 +185,7 @@ class BookingService
         return DB::transaction(function () use ($court, $date, $startHour, $duration, $customer, $userId) {
             $locked = Court::query()->with('venue')->lockForUpdate()->findOrFail($court->id);
 
-            if (! $locked->is_active || ! $locked->venue->is_active) {
+            if (! $locked->is_active || ! $locked->venue->is_active || ! $locked->venue->isBookable()) {
                 throw new SlotUnavailableException('Lapangan ini sedang tidak menerima pemesanan.');
             }
 

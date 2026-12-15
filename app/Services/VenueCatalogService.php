@@ -49,7 +49,7 @@ class VenueCatalogService
         $venues = $query->get();
 
         if (! empty($filters['max_price'])) {
-            $venues = $venues->filter(fn (Venue $v) => $v->price_start <= (int) $filters['max_price']);
+            $venues = $venues->filter(fn (Venue $v) => $v->isBookable() && $v->price_start <= (int) $filters['max_price']);
         }
 
         if (! empty($filters['facility'])) {
@@ -84,7 +84,7 @@ class VenueCatalogService
         }
 
         $venues = match ($filters['sort'] ?? 'recommended') {
-            'price_asc' => $venues->sortBy('price_start'),
+            'price_asc' => $venues->sortBy(fn (Venue $v) => $v->isBookable() ? $v->price_start : PHP_INT_MAX),
             'price_desc' => $venues->sortByDesc('price_start'),
             'rating' => $venues->sortByDesc('rating'),
             'nearest' => $venues->sortBy(fn (Venue $v) => $v->distance_km ?? PHP_FLOAT_MAX),

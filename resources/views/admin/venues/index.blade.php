@@ -702,6 +702,11 @@
                                         <option value="0" @selected(!($v['is_active'] ?? false))>Pemeliharaan / Nonaktif</option>
                                     </select>
                                 </div>
+                                <label class="flex items-center gap-2 text-xs text-ink">
+                                    <input type="hidden" name="is_partner" value="0">
+                                    <input type="checkbox" name="is_partner" value="1" @checked($v['is_partner'] ?? true)>
+                                    Mitra VenYou (bisa dipesan dan dibayar)
+                                </label>
                             </div>
 
                             <div>
