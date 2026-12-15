@@ -21,7 +21,7 @@ class VenueReviewTest extends TestCase
     {
         parent::setUp();
         $this->seed(VenueSeeder::class);
-        $this->venue = Venue::where('slug', 'arena-futsal-pro-surabaya')->firstOrFail();
+        $this->venue = Venue::where('slug', 'arena-futsal-sungkono-surabaya')->firstOrFail();
         VenueReview::query()->delete();
         $this->venue->forceFill(['rating' => 0, 'reviews_count' => 0])->save();
     }

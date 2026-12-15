@@ -101,7 +101,7 @@ class ChatbotTest extends TestCase
                                     'function' => [
                                         'name' => 'prepare_booking',
                                         'arguments' => json_encode([
-                                            'venue_slug' => 'arena-futsal-pro-surabaya',
+                                            'venue_slug' => 'arena-futsal-sungkono-surabaya',
                                             'date' => $tomorrow,
                                             'start_hour' => 19,
                                             'duration' => 2,
@@ -118,7 +118,7 @@ class ChatbotTest extends TestCase
                 'choices' => [[
                     'message' => [
                         'role' => 'assistant',
-                        'content' => 'Venue futsal terdekat adalah Arena Futsal Pro Surabaya. Silakan lengkapi data diri di formulir di bawah ini untuk membuat pesanan.',
+                        'content' => 'Venue futsal terdekat adalah Arena Futsal Sungkono. Silakan lengkapi data diri di formulir di bawah ini untuk membuat pesanan.',
                     ],
                 ]],
             ]);
@@ -137,8 +137,8 @@ class ChatbotTest extends TestCase
         ]);
 
         $response->assertOk()
-            ->assertJsonPath('assistant_message.metadata.venues.0.slug', 'arena-futsal-pro-surabaya')
-            ->assertJsonPath('assistant_message.metadata.booking_draft.venue_slug', 'arena-futsal-pro-surabaya')
+            ->assertJsonPath('assistant_message.metadata.venues.0.slug', 'arena-futsal-sungkono-surabaya')
+            ->assertJsonPath('assistant_message.metadata.booking_draft.venue_slug', 'arena-futsal-sungkono-surabaya')
             ->assertJsonPath('assistant_message.metadata.booking_draft.duration', 2)
             ->assertJsonPath('assistant_message.metadata.booking_draft.defaults.customer_email', 'budi@example.com');
 
@@ -178,7 +178,7 @@ class ChatbotTest extends TestCase
                 ->push([
                     'candidates' => [[
                         'content' => [
-                            'parts' => [['text' => 'Rekomendasi badminton di Surabaya: Smash Badminton Center.']],
+                            'parts' => [['text' => 'Rekomendasi badminton di Surabaya: GOR Badminton Gayungan.']],
                         ],
                     ]],
                 ]),
@@ -187,7 +187,7 @@ class ChatbotTest extends TestCase
         $this->actingAs($user)
             ->postJson(route('chatbot.send'), ['message' => 'Cari badminton di Surabaya'])
             ->assertOk()
-            ->assertJsonPath('assistant_message.metadata.venues.0.slug', 'smash-badminton-center-surabaya');
+            ->assertJsonPath('assistant_message.metadata.venues.0.slug', 'gor-badminton-gayungan-surabaya');
 
         // Uji Anthropic Claude
         config([
@@ -214,7 +214,7 @@ class ChatbotTest extends TestCase
     public function test_booking_through_chatbot_validates_customer_data_and_saves_to_profile(): void
     {
         $user = User::factory()->create();
-        $venue = Venue::where('slug', 'arena-futsal-pro-surabaya')->firstOrFail();
+        $venue = Venue::where('slug', 'arena-futsal-sungkono-surabaya')->firstOrFail();
         $court = $venue->courts()->firstOrFail();
         $tomorrow = now()->addDay()->toDateString();
 
@@ -248,12 +248,12 @@ class ChatbotTest extends TestCase
             ]);
 
         $res->assertCreated()
-            ->assertJsonPath('booking.venue_name', 'Arena Futsal Pro Surabaya');
+            ->assertJsonPath('booking.venue_name', 'Arena Futsal Sungkono');
 
         $booking = Booking::where('user_id', $user->id)->first();
         $this->assertNotNull($booking);
         $this->assertSame('081234567890', $booking->customer_phone);
-        $this->assertSame(240000, $booking->total_amount);
+        $this->assertSame(180000, $booking->total_amount);
 
         // Pastikan pesanan tampil di halaman riwayat profil pengguna
         $this->actingAs($user)
@@ -305,15 +305,15 @@ class ChatbotTest extends TestCase
                 'longitude' => 112.7963,
             ])
             ->assertOk()
-            ->assertJsonPath('assistant_message.metadata.venues.0.slug', 'kenjeran-mini-soccer-park');
+            ->assertJsonPath('assistant_message.metadata.venues.0.slug', 'kenjeran-mini-soccer-surabaya');
 
-        // Via patokan area manual tanpa GPS (UNESA Ketintang -> terdekat ke Jemursari / Sungkono)
+        // Via patokan area manual tanpa GPS (UNESA Ketintang -> terdekat ke Gayungan)
         $this->actingAs($user)
             ->postJson(route('chatbot.nearest'), [
                 'location_query' => 'UNESA Ketintang',
             ])
             ->assertOk()
-            ->assertJsonPath('assistant_message.metadata.venues.0.slug', 'smash-badminton-center-surabaya');
+            ->assertJsonPath('assistant_message.metadata.venues.0.slug', 'gor-badminton-gayungan-surabaya');
     }
 
     public function test_mcp_tools_read_real_database_availability_and_enforce_user_isolation(): void
@@ -324,7 +324,7 @@ class ChatbotTest extends TestCase
         $userA = User::factory()->create();
         $userB = User::factory()->create();
 
-        $venue = Venue::where('slug', 'hoops-basketball-arena-surabaya')->firstOrFail();
+        $venue = Venue::where('slug', 'hoops-basketball-merr-surabaya')->firstOrFail();
         $court = $venue->courts()->firstOrFail();
         $tomorrow = now()->addDay()->toDateString();
 
@@ -346,7 +346,7 @@ class ChatbotTest extends TestCase
 
         // 1. get_venue_availability wajib mengecualikan jam 19 (sudah dibooking)
         $availability = $registry->execute('get_venue_availability', [
-            'venue_slug' => 'hoops-basketball-arena-surabaya',
+            'venue_slug' => 'hoops-basketball-merr-surabaya',
             'date' => $tomorrow,
             'duration' => 1,
         ], $userA);
@@ -357,7 +357,7 @@ class ChatbotTest extends TestCase
 
         // 2. prepare_booking menolak jam 19 yang sudah terisi (anti double-booking)
         $blocked = $registry->execute('prepare_booking', [
-            'venue_slug' => 'hoops-basketball-arena-surabaya',
+            'venue_slug' => 'hoops-basketball-merr-surabaya',
             'court_id' => $court->id,
             'date' => $tomorrow,
             'start_hour' => 19,
@@ -373,7 +373,7 @@ class ChatbotTest extends TestCase
         // 4. Venue nonaktif tidak boleh muncul di hasil MCP tool
         $venue->update(['is_active' => false]);
         $inactiveCheck = $registry->execute('get_venue_availability', [
-            'venue_slug' => 'hoops-basketball-arena-surabaya',
+            'venue_slug' => 'hoops-basketball-merr-surabaya',
             'date' => $tomorrow,
         ], $userA);
         $this->assertArrayHasKey('error', $inactiveCheck['result']);
@@ -438,7 +438,7 @@ class ChatbotTest extends TestCase
     {
         $user = User::factory()->create();
         $registry = app(McpToolRegistry::class);
-        $slug = 'arena-futsal-pro-surabaya';
+        $slug = 'arena-futsal-sungkono-surabaya';
         $badDates = [now()->addDays(30)->toDateString(), now()->subDay()->toDateString(), '2026-02-31', 'besok'];
 
         foreach ($badDates as $date) {

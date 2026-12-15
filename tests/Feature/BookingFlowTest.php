@@ -24,7 +24,7 @@ class BookingFlowTest extends TestCase
         parent::setUp();
 
         $this->seed(VenueSeeder::class);
-        $this->court = Venue::where('slug', 'arena-futsal-pro-surabaya')->first()->courts->first();
+        $this->court = Venue::where('slug', 'arena-futsal-sungkono-surabaya')->first()->courts->first();
         $this->date = now()->addDay()->toDateString();
     }
 
@@ -51,7 +51,7 @@ class BookingFlowTest extends TestCase
             ->assertSee('Lengkapi data pemesan')
             ->assertSee('Lapangan 1 (Interlock Pro)')
             ->assertSee('19:00 – 21:00')
-            ->assertSee('Rp 240.000');
+            ->assertSee('Rp 180.000');
     }
 
     public function test_checkout_rejects_incomplete_or_past_selection(): void
@@ -75,7 +75,7 @@ class BookingFlowTest extends TestCase
 
         $booking = Booking::firstOrFail();
         $this->assertSame('pending', $booking->status);
-        $this->assertSame(240000, (int) $booking->total_amount);
+        $this->assertSame(180000, (int) $booking->total_amount);
         $this->assertSame('08123456789'.'0', $booking->customer_phone); // spasi/strip dibersihkan
         $this->assertSame('19:00:00', $booking->start_time);
         $this->assertSame('21:00:00', $booking->end_time);
@@ -89,7 +89,7 @@ class BookingFlowTest extends TestCase
             ->assertSee($booking->code)
             ->assertSee('Menunggu pembayaran')
             ->assertSee('Andi Pratama')
-            ->assertSee('Rp 240.000');
+            ->assertSee('Rp 180.000');
     }
 
     public function test_status_page_requires_a_signed_url(): void
@@ -133,7 +133,7 @@ class BookingFlowTest extends TestCase
         // 21:00-22:00 tepat setelahnya: boleh
         $this->post(route('booking.store'), $this->payload(['start_hour' => 21, 'duration' => 1]))->assertSessionMissing('error');
         // lapangan lain pada jam yang sama: boleh
-        $other = Venue::where('slug', 'arena-futsal-pro-surabaya')->first()->courts->last();
+        $other = Venue::where('slug', 'arena-futsal-sungkono-surabaya')->first()->courts->last();
         $this->post(route('booking.store'), $this->payload(['court_id' => $other->id, 'start_hour' => 19, 'duration' => 2]))->assertSessionMissing('error');
 
         $this->assertSame(3, Booking::count());
@@ -206,7 +206,7 @@ class BookingFlowTest extends TestCase
         $this->actingAs($admin)->get(route('admin.bookings.index'))
             ->assertOk()
             ->assertSee('Andi Pratama')
-            ->assertSee('Arena Futsal Pro Surabaya');
+            ->assertSee('Arena Futsal Sungkono');
     }
 
     public function test_booking_beyond_the_window_is_rejected(): void
