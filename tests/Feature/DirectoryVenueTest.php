@@ -20,12 +20,14 @@ class DirectoryVenueTest extends TestCase
 
         $this->get(route('venues.index', ['q' => 'Sungkono']))
             ->assertOk()
-            ->assertSee('Belum mitra')
+            ->assertSee('Info lokasi saja')
+            ->assertDontSee('Belum mitra')
             ->assertDontSee('Rp 90.000');
 
         $this->get(route('venues.show', $venue->slug))
             ->assertOk()
-            ->assertSee('Belum mitra VenYou')
+            ->assertSee('Pemesanan dan pembayaran lewat')
+            ->assertDontSee('Belum mitra')
             ->assertSee('Buka di Google Maps')
             ->assertDontSee('data-timetable', false);
 

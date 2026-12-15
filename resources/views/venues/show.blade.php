@@ -37,7 +37,7 @@
             </div>
             <div class="flex shrink-0 items-center gap-3">
                 <span class="badge badge-brand !px-3 !py-1.5 !text-sm">{{ $venue->sport_label }}</span>
-                <span class="badge badge-success !px-3 !py-1.5 !text-sm">@if (! $venue->isBookable())Belum mitra @elseif ($reviewCount > 0)&#9733; {{ number_format($venue->rating, 1) }}@else Venue baru @endif</span>
+                @if ($venue->isBookable())<span class="badge badge-success !px-3 !py-1.5 !text-sm">@if ($reviewCount > 0)&#9733; {{ number_format($venue->rating, 1) }}@else Venue baru @endif</span>@endif
                 @if ($venue->isBookable())<a href="#ulasan" class="text-xs text-muted hover:text-brand">{{ $reviewCount }} ulasan</a>@endif
             </div>
         </header>
@@ -67,7 +67,7 @@
             <aside class="lg:sticky lg:top-24 lg:col-span-4">
                 <div class="card space-y-5 p-5">
                     @if (! $venue->isBookable())
-                        <p class="font-display text-xl font-bold text-ink">Belum mitra VenYou</p>
+                        <p class="font-display text-xl font-bold text-ink">Info lokasi</p>
                         <p class="text-sm text-muted">Halaman ini hanya informasi lokasi. Pemesanan dan pembayaran lewat VenYou belum tersedia untuk venue ini.</p>
                         <a href="{{ $venue->gmaps_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary w-full">Buka di Google Maps <x-icon name="external" class="h-4 w-4" /></a>
                     @else

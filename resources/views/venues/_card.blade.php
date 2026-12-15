@@ -23,16 +23,16 @@
             <h3 class="text-sm font-bold leading-snug tracking-tight text-ink">
                 <a href="{{ $showUrl }}" class="hover:text-brand">{{ $venue->name }}</a>
             </h3>
+            @if ($venue->isBookable())
             <span class="shrink-0 text-sm font-semibold text-ink">
-                @if (! $venue->isBookable())
-                    <span class="badge badge-warning">Belum mitra</span>
-                @elseif ($venue->reviews_count > 0)
+                @if ($venue->reviews_count > 0)
                     <span class="text-status-checked">&#9733;</span> {{ number_format($venue->rating, 1) }}
                     <span class="text-xs font-normal text-muted">({{ $venue->reviews_count }})</span>
                 @else
                     <span class="badge badge-brand">Baru</span>
                 @endif
             </span>
+            @endif
         </div>
         <p class="mt-1 text-xs text-muted">{{ $venue->sport_label }} &middot; {{ $venue->area }}, {{ $venue->city }}@if ($venue->distance_km !== null) &middot; <span class="font-semibold text-ink">{{ number_format($venue->distance_km, 1, ',', '.') }} km</span>@endif</p>
         @if (! empty($venue->facilities))
