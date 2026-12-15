@@ -15,3 +15,7 @@ Lihat E-Tiket dan QR Code:
 Tunjukkan QR Code kepada petugas venue saat check-in. Datang 10-15 menit sebelum jam main.
 
 Salam, Tim VenYou
+
+@if (app()->environment('production') && config('vinsiapay.environment') === 'sandbox')
+Simulasi: tidak ada uang yang ditagih dan pesanan tidak diteruskan ke venue.
+@endif

@@ -76,6 +76,7 @@
                     Buat Pesanan <x-icon name="chevron-right" class="h-4 w-4" />
                 </button>
                 <p class="text-center text-[11px] text-subtle">Pembayaran dilakukan setelah pesanan dibuat. Slot ditahan {{ $holdMinutes }} menit untukmu.</p>
+                @include('booking._simulasi')
             </form>
 
             {{-- Ringkasan --}}
