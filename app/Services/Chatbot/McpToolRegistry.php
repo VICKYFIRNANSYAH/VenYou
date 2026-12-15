@@ -552,7 +552,7 @@ class McpToolRegistry
             'rating' => (float) $venue->rating,
             'bisa_dipesan' => $venue->isBookable(),
             'price_start' => $venue->isBookable() ? $venue->price_start : null,
-            'price_formatted' => $venue->isBookable() ? Format::rupiah($venue->price_start).'/jam' : 'Belum mitra, tidak bisa dipesan',
+            'price_formatted' => $venue->isBookable() ? Format::rupiah($venue->price_start).'/jam' : 'Info lokasi saja',
             'open_hours' => $venue->isBookable() ? $venue->open_hours_label : null,
             'facilities' => array_slice($venue->facilities ?? [], 0, 4),
             'distance_km' => $distanceKm !== null ? round($distanceKm, 1) : null,

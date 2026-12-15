@@ -204,22 +204,22 @@
                             <span class="rounded bg-brand px-2.5 py-0.5 text-[10px] font-bold text-brand-ink shadow-xs">
                                 {{ $sportName }}
                             </span>
+                            @if ($venue->isBookable())
                             <span class="rounded bg-surface px-2 py-0.5 text-[10px] font-bold text-ink shadow-xs">
-                                @if (! $venue->isBookable())
-                                    Info
-                                @elseif ((float) $venue->rating > 0)
+                                @if ((float) $venue->rating > 0)
                                     <span class="text-status-checked">&#9733;</span> {{ number_format((float) $venue->rating, 1) }}
                                 @else
                                     Baru
                                 @endif
                             </span>
+                            @endif
                         </div>
 
                         <div class="relative z-10">
                             <h3 class="font-bold text-sm leading-snug group-hover:underline">
                                 {{ $venue->name }}
                             </h3>
-                            <p class="mt-0.5 text-xs text-white/85">{{ $venue->isBookable() && $priceLabel ? 'Mulai '.$priceLabel.'/jam' : 'Belum mitra · info lokasi' }}</p>
+                            <p class="mt-0.5 text-xs text-white/85">{{ $venue->isBookable() && $priceLabel ? 'Mulai '.$priceLabel.'/jam' : 'Info lokasi' }}</p>
                         </div>
                     </a>
                 @endforeach
