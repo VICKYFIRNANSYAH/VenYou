@@ -23,7 +23,7 @@ class BookingInvoiceTest extends TestCase
         parent::setUp();
 
         $this->seed(VenueSeeder::class);
-        $court = Venue::where('slug', 'arena-futsal-pro-surabaya')->firstOrFail()->courts->first();
+        $court = Venue::where('slug', 'arena-futsal-sungkono-surabaya')->firstOrFail()->courts->first();
 
         $this->booking = app(BookingService::class)->createBooking(
             $court, now()->addDay(), 19, 2,
@@ -85,7 +85,7 @@ class BookingInvoiceTest extends TestCase
         $html = $mail->render();
 
         $this->assertSame("Invoice & E-Tiket {$this->booking->code} — VenYou", $mail->envelope()->subject);
-        foreach ([$this->booking->code, 'Andi Pratama', 'Arena Futsal Pro Surabaya', 'Rp '.number_format((int) $this->booking->total_amount, 0, ',', '.'), 'LUNAS'] as $needle) {
+        foreach ([$this->booking->code, 'Andi Pratama', 'Arena Futsal Sungkono', 'Rp '.number_format((int) $this->booking->total_amount, 0, ',', '.'), 'LUNAS'] as $needle) {
             $this->assertStringContainsString($needle, $html);
         }
         $this->assertStringContainsString('/booking/'.$this->booking->code.'?signature=', $html);

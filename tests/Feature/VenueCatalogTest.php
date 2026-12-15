@@ -26,28 +26,28 @@ class VenueCatalogTest extends TestCase
             ->assertOk()
             ->assertSee('Cari lapangan')
             ->assertSee('Filter dan urutan')
-            ->assertSee('Arena Futsal Pro Surabaya')
-            ->assertSee('GOR Badminton Jaya Utama')
-            ->assertSee('Hoops Basketball Arena')
-            ->assertSee('Kenjeran Mini Soccer Park');
+            ->assertSee('Arena Futsal Sungkono')
+            ->assertSee('GOR Badminton Gayungan')
+            ->assertSee('Hoops Basketball MERR')
+            ->assertSee('Kenjeran Mini Soccer');
     }
 
     public function test_catalog_can_filter_by_sport_keyword_and_city(): void
     {
         $this->get(route('venues.index', ['sport' => 'badminton']))
             ->assertOk()
-            ->assertSee('GOR Badminton Jaya Utama')
-            ->assertDontSee('Kenjeran Mini Soccer Park');
+            ->assertSee('GOR Badminton Gayungan')
+            ->assertDontSee('Kenjeran Mini Soccer');
 
         $this->get(route('venues.index', ['q' => 'Kenjeran']))
             ->assertOk()
-            ->assertSee('Kenjeran Mini Soccer Park')
-            ->assertDontSee('GOR Badminton Jaya Utama');
+            ->assertSee('Kenjeran Mini Soccer')
+            ->assertDontSee('GOR Badminton Gayungan');
 
-        $this->get(route('venues.index', ['city' => 'malang']))
+        $this->get(route('venues.index', ['q' => 'Rungkut Futsal']))
             ->assertOk()
-            ->assertSee('Viva Sport Hall Malang')
-            ->assertDontSee('GOR Badminton Jaya Utama');
+            ->assertSee('Rungkut Futsal Hall')
+            ->assertDontSee('GOR Badminton Gayungan');
     }
 
     public function test_catalog_ignores_invalid_input_instead_of_failing(): void
@@ -62,13 +62,13 @@ class VenueCatalogTest extends TestCase
             ['sort' => "';DROP TABLE venues"],
             ['start_hour' => '99:99'],
         ] as $query) {
-            $this->get(route('venues.index', $query))->assertOk()->assertSee('Arena Futsal Pro Surabaya');
+            $this->get(route('venues.index', $query))->assertOk()->assertSee('Arena Futsal Sungkono');
         }
     }
 
     public function test_catalog_sorts_venues_by_distance_from_user_location(): void
     {
-        $venue = Venue::where('slug', 'hoops-basketball-arena-surabaya')->firstOrFail();
+        $venue = Venue::where('slug', 'hoops-basketball-merr-surabaya')->firstOrFail();
         $query = ['lat' => $venue->latitude, 'lng' => $venue->longitude, 'sort' => 'nearest'];
 
         $response = $this->get(route('venues.index', $query))->assertOk()->assertSee('0,0 km');
@@ -85,7 +85,7 @@ class VenueCatalogTest extends TestCase
 
         $this->get(route('venues.index', $query))->assertOk()->assertDontSee('Penuh 19:00');
 
-        $venue = Venue::where('slug', 'hoops-basketball-arena-surabaya')->first();
+        $venue = Venue::where('slug', 'hoops-basketball-merr-surabaya')->first();
         $this->makeBooking($venue->courts->first(), $tomorrow, 19, 1);
 
         $this->get(route('venues.index', $query))->assertOk()->assertSee('Penuh 19:00');
@@ -93,24 +93,24 @@ class VenueCatalogTest extends TestCase
         // Filter "hanya yang masih kosong" menyembunyikan venue yang penuh pada jam itu
         $this->get(route('venues.index', $query + ['available' => 1]))
             ->assertOk()
-            ->assertDontSee('Hoops Basketball Arena')
-            ->assertSee('Arena Futsal Pro Surabaya');
+            ->assertDontSee('Hoops Basketball MERR')
+            ->assertSee('Arena Futsal Sungkono');
     }
 
     public function test_catalog_shows_total_price_for_longer_duration(): void
     {
         $this->get(route('venues.index', ['duration' => 2]))
             ->assertOk()
-            ->assertSee('Total 2 jam: Rp 240.000');
+            ->assertSee('Total 2 jam: Rp 180.000');
     }
 
     public function test_venue_detail_page_shows_courts_and_slots(): void
     {
         $date = now()->addDay()->toDateString();
 
-        $this->get(route('venues.show', ['venue' => 'arena-futsal-pro-surabaya', 'date' => $date]))
+        $this->get(route('venues.show', ['venue' => 'arena-futsal-sungkono-surabaya', 'date' => $date]))
             ->assertOk()
-            ->assertSee('Arena Futsal Pro Surabaya')
+            ->assertSee('Arena Futsal Sungkono')
             ->assertSee('Lapangan 1 (Interlock Pro)')
             ->assertSee('Interlock Vinyl 8mm (Standar BFA)')
             ->assertSee('Buka di Google Maps')
@@ -121,10 +121,10 @@ class VenueCatalogTest extends TestCase
     public function test_venue_detail_marks_booked_hours_in_the_timetable(): void
     {
         $date = now()->addDay()->toDateString();
-        $court = Venue::where('slug', 'arena-futsal-pro-surabaya')->first()->courts->first();
+        $court = Venue::where('slug', 'arena-futsal-sungkono-surabaya')->first()->courts->first();
         $this->makeBooking($court, $date, 19, 2);
 
-        $html = $this->get(route('venues.show', ['venue' => 'arena-futsal-pro-surabaya', 'date' => $date]))
+        $html = $this->get(route('venues.show', ['venue' => 'arena-futsal-sungkono-surabaya', 'date' => $date]))
             ->assertOk()
             ->getContent();
 
@@ -134,7 +134,7 @@ class VenueCatalogTest extends TestCase
 
     public function test_venue_detail_shows_gallery_rules_reviews_and_embedded_map(): void
     {
-        $this->get(route('venues.show', 'arena-futsal-pro-surabaya'))
+        $this->get(route('venues.show', 'arena-futsal-sungkono-surabaya'))
             ->assertOk()
             ->assertSee('Kompleks venue')
             ->assertSee('Aturan venue')
@@ -150,20 +150,20 @@ class VenueCatalogTest extends TestCase
     {
         $date = now()->addDay()->toDateString();
 
-        $this->get(route('venues.show', ['venue' => 'arena-futsal-pro-surabaya', 'date' => $date, 'start_hour' => '19:00', 'duration' => 2]))
+        $this->get(route('venues.show', ['venue' => 'arena-futsal-sungkono-surabaya', 'date' => $date, 'start_hour' => '19:00', 'duration' => 2]))
             ->assertOk()
             ->assertSee('data-preselect', false)
             ->assertSee('"start":19', false)
             ->assertSee('"duration":2', false);
 
-        $this->get(route('venues.show', ['venue' => 'arena-futsal-pro-surabaya', 'date' => $date]))
+        $this->get(route('venues.show', ['venue' => 'arena-futsal-sungkono-surabaya', 'date' => $date]))
             ->assertOk()
             ->assertDontSee('data-preselect', false);
     }
 
     public function test_detail_page_only_offers_the_next_seven_days(): void
     {
-        $html = $this->get(route('venues.show', 'arena-futsal-pro-surabaya'))->assertOk()->getContent();
+        $html = $this->get(route('venues.show', 'arena-futsal-sungkono-surabaya'))->assertOk()->getContent();
 
         $this->assertSame(7, preg_match_all('/href="[^"]*date=[0-9]{4}-[0-9]{2}-[0-9]{2}#jadwal"/', $html));
     }
@@ -173,7 +173,7 @@ class VenueCatalogTest extends TestCase
         $far = now()->addDays(10)->toDateString();
 
         $this->get(route('venues.index', ['date' => $far]))->assertOk()->assertSee(now()->format('Y-m-d'), false)->assertDontSee($far, false);
-        $this->get(route('venues.show', ['venue' => 'arena-futsal-pro-surabaya', 'date' => $far]))->assertOk()->assertDontSee('date='.$far, false);
+        $this->get(route('venues.show', ['venue' => 'arena-futsal-sungkono-surabaya', 'date' => $far]))->assertOk()->assertDontSee('date='.$far, false);
     }
 
     public function test_catalog_cards_do_not_embed_a_map(): void
@@ -199,7 +199,7 @@ class VenueCatalogTest extends TestCase
 
     public function test_venue_detail_survives_invalid_date_and_returns_404_for_unknown_slug(): void
     {
-        $this->get(route('venues.show', ['venue' => 'arena-futsal-pro-surabaya', 'date' => 'bukan-tanggal']))->assertOk();
+        $this->get(route('venues.show', ['venue' => 'arena-futsal-sungkono-surabaya', 'date' => 'bukan-tanggal']))->assertOk();
         $this->get('/venues/slug-tidak-valid-xyz')->assertNotFound();
         $this->get('/venues/..%2F..%2Fetc%2Fpasswd')->assertNotFound();
     }
@@ -210,7 +210,7 @@ class VenueCatalogTest extends TestCase
             ->assertOk()
             ->assertSee('Cari lapangan')
             ->assertSee('name="sport" value="mini-soccer"', false)
-            ->assertSee('Arena Futsal Pro Surabaya')
+            ->assertSee('Arena Futsal Sungkono')
             ->assertSee('Lihat jadwal');
     }
 

@@ -131,7 +131,7 @@ class UserDashboardTest extends TestCase
     public function test_user_profile_booking_history_links_use_valid_signed_urls(): void
     {
         $this->seed(VenueSeeder::class);
-        $court = Venue::where('slug', 'arena-futsal-pro-surabaya')->firstOrFail()->courts()->firstOrFail();
+        $court = Venue::where('slug', 'arena-futsal-sungkono-surabaya')->firstOrFail()->courts()->firstOrFail();
 
         $user = User::factory()->create([
             'name' => 'Andi Pratama',
@@ -167,7 +167,7 @@ class UserDashboardTest extends TestCase
     public function test_checkout_prefills_user_phone_and_show_skips_passive_poll_without_payment(): void
     {
         $this->seed(VenueSeeder::class);
-        $court = Venue::where('slug', 'arena-futsal-pro-surabaya')->firstOrFail()->courts()->firstOrFail();
+        $court = Venue::where('slug', 'arena-futsal-sungkono-surabaya')->firstOrFail()->courts()->firstOrFail();
 
         $user = User::factory()->create([
             'name' => 'Siti Aminah',

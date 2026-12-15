@@ -177,7 +177,7 @@ class VenueController extends Controller
             'rules' => $rulesArray,
             'image' => $imagePath,
             'is_active' => (bool) $validated['is_active'],
-            'rating' => 4.8,
+            'rating' => 0,
             'reviews_count' => 0,
         ]);
 

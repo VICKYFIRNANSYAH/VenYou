@@ -37,7 +37,7 @@
             </div>
             <div class="flex shrink-0 items-center gap-3">
                 <span class="badge badge-brand !px-3 !py-1.5 !text-sm">{{ $venue->sport_label }}</span>
-                <span class="badge badge-success !px-3 !py-1.5 !text-sm">&#9733; {{ number_format($venue->rating, 1) }}</span>
+                <span class="badge badge-success !px-3 !py-1.5 !text-sm">@if ($reviewCount > 0)&#9733; {{ number_format($venue->rating, 1) }}@else Venue baru @endif</span>
                 <a href="#ulasan" class="text-xs text-muted hover:text-brand">{{ $reviewCount }} ulasan</a>
             </div>
         </header>
@@ -223,7 +223,7 @@
         <section id="ulasan" class="scroll-mt-24 space-y-4 reveal-on-scroll">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <h2 class="font-display text-2xl font-extrabold tracking-tight text-ink">Ulasan pemain</h2>
-                <p class="flex items-center gap-2 text-sm text-muted">
+                <p @class(['flex items-center gap-2 text-sm text-muted', 'hidden' => $reviewCount === 0])>
                     <span class="font-display text-2xl font-bold text-ink">{{ number_format($venue->rating, 1) }}</span>
                     <span class="text-status-checked" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
                     <span>dari {{ $reviewCount }} ulasan</span>

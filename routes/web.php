@@ -32,6 +32,7 @@ Route::get('/', function () {
                 ->withMin(['courts as price_start' => fn ($q) => $q->where('is_active', true)], 'price_per_hour')
                 ->orderByDesc('rating')
                 ->orderByDesc('reviews_count')
+                ->orderBy('id')
                 ->first();
         })->filter()->values();
 

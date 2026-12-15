@@ -175,37 +175,7 @@
             @php
                 use App\Support\Format;
 
-                $displayVenues = ($topVenues ?? collect())->isNotEmpty()
-                    ? $topVenues
-                    : collect([
-                        (object) [
-                            'name' => 'Arena Futsal Pro Surabaya',
-                            'sport_label' => 'Futsal',
-                            'sport' => 'futsal',
-                            'rating' => 4.9,
-                            'price_start' => 120000,
-                            'image_url' => asset('images/venue-futsal-card.webp'),
-                            'slug' => 'arena-futsal-pro-surabaya',
-                        ],
-                        (object) [
-                            'name' => 'Smash Badminton Center',
-                            'sport_label' => 'Badminton',
-                            'sport' => 'badminton',
-                            'rating' => 4.9,
-                            'price_start' => 70000,
-                            'image_url' => asset('images/venue-badminton-card.webp'),
-                            'slug' => 'smash-badminton-center-surabaya',
-                        ],
-                        (object) [
-                            'name' => 'Hoops Basketball Arena',
-                            'sport_label' => 'Basket',
-                            'sport' => 'basket',
-                            'rating' => 4.9,
-                            'price_start' => 150000,
-                            'image_url' => asset('images/venue-basket-card.webp'),
-                            'slug' => 'hoops-basketball-arena-surabaya',
-                        ],
-                    ]);
+                $displayVenues = $topVenues ?? collect();
             @endphp
 
             <div class="grid h-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -235,7 +205,11 @@
                                 {{ $sportName }}
                             </span>
                             <span class="rounded bg-surface px-2 py-0.5 text-[10px] font-bold text-ink shadow-xs">
-                                <span class="text-status-checked">&#9733;</span> {{ number_format((float) $venue->rating, 1) }}
+                                @if ((float) $venue->rating > 0)
+                                    <span class="text-status-checked">&#9733;</span> {{ number_format((float) $venue->rating, 1) }}
+                                @else
+                                    Baru
+                                @endif
                             </span>
                         </div>
 
