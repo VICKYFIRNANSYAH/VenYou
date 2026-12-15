@@ -59,6 +59,19 @@ class ChatbotTest extends TestCase
             ->assertSee('<span id="chatbot-status-text">On</span>', false);
     }
 
+    public function test_chatbot_launcher_only_appears_on_home(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/')->assertOk()->assertSee('id="venyou-chatbot"', false);
+
+        $venue = Venue::query()->where('is_active', true)->firstOrFail();
+
+        foreach ([route('venues.index'), route('venues.show', $venue), '/faq'] as $url) {
+            $this->get($url)->assertOk()->assertDontSee('id="venyou-chatbot"', false);
+        }
+    }
+
     public function test_openai_compatible_tool_calling_recommends_nearest_venue_and_prepares_booking(): void
     {
         config([

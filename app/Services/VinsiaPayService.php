@@ -46,7 +46,9 @@ class VinsiaPayService
         $gateway = strtolower((string) config('vinsiapay.environment'));
         $expected = app()->environment('production') ? 'production' : 'sandbox';
 
-        if ($gateway === $expected) {
+        $simulasi = $gateway === 'sandbox' && config('vinsiapay.simulation');
+
+        if ($gateway === $expected || $simulasi) {
             return null;
         }
 

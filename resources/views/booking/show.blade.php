@@ -45,6 +45,7 @@
                                     <span>Sudah Bayar? Periksa Status</span>
                                 </button>
                                 <p id="pay-error" class="mt-2 hidden text-xs text-danger"></p>
+                                @include('booking._simulasi')
                             </div>
                         </div>
                     @elseif ($status === 'confirmed' || $status === 'checked' || $status === 'completed')
@@ -73,6 +74,7 @@
                                     <x-icon name="check-circle" class="h-3.5 w-3.5" /> Pembayaran Lunas
                                 </span>
                                 <h3 class="text-sm font-bold text-ink">E-Tiket Masuk Venue</h3>
+                                @include('booking._simulasi')
                                 <p class="text-xs text-muted leading-relaxed">
                                     Petugas venue akan memindai QR Code ini untuk verifikasi kehadiran dan akses langsung ke lapangan.
                                 </p>
