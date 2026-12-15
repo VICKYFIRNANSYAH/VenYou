@@ -5,7 +5,7 @@ Asisten percakapan untuk mencari venue, mengecek jadwal, dan menyiapkan pemesana
 ## Akses
 | | |
 |---|---|
-| Tampilan | Tombol mengambang di halaman publik, hanya untuk pengguna login |
+| Tampilan | Tombol mengambang di beranda, hanya untuk pengguna login |
 | Endpoint | `GET /chatbot/history`, `POST /chatbot/message`, `POST /chatbot/nearest`, `POST /chatbot/book`, `DELETE /chatbot/history` |
 | Batas | Pesan dan lokasi terdekat 30 permintaan/menit, pemesanan 10/menit |
 

@@ -21,9 +21,10 @@
 
         @include('partials.footer')
 
-        @auth
+        {{-- Asisten hanya di beranda supaya tidak menutupi tombol di halaman pemesanan --}}
+        @if (auth()->check() && request()->is('/'))
             @include('partials.chatbot')
-        @endauth
+        @endif
 
         @stack('scripts')
     </body>
