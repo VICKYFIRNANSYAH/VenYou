@@ -84,5 +84,8 @@
         </td>
     </tr>
 </table>
+@if (app()->environment('production') && config('vinsiapay.environment') === 'sandbox')
+<p style="text-align:center;font-size:12px;color:#777">Simulasi: tidak ada uang yang ditagih dan pesanan tidak diteruskan ke venue.</p>
+@endif
 </body>
 </html>
