@@ -10,6 +10,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/id-ID/1.1.0/). En
 - Dokumentasi: `docs/MAIL.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, dan tangkapan layar README mode terang.
 
 ### Diubah
+- Tombol Asisten VenYou hanya tampil di beranda supaya tidak menutupi tombol Hapus dan Lanjut di detail venue.
 - Pembayaran dengan `fraud_status` `deny` dianggap gagal dan `challenge` tidak dilunasi; pengiriman webhook ganda dicatat di log.
 
 ## 2026-12 — Galeri, Laravel 13, dan Domain Baru
