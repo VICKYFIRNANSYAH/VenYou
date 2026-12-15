@@ -102,8 +102,98 @@ function initChatbot() {
 
     updateStatusBadge(isConfigured);
 
+    // --- Tombol bisa digeser (tahan lalu seret), posisi diingat di perangkat ---
+    const POS_KEY = 'venyou-chatbot-pos';
+    const clampPos = (x, y) => {
+        const r = root.getBoundingClientRect();
+        return [
+            Math.min(Math.max(8, x), window.innerWidth - r.width - 8),
+            Math.min(Math.max(8, y), window.innerHeight - r.height - 8),
+        ];
+    };
+    const setPos = (x, y) => {
+        [x, y] = clampPos(x, y);
+        root.style.left = `${x}px`;
+        root.style.top = `${y}px`;
+        root.style.right = 'auto';
+        root.style.bottom = 'auto';
+    };
+    // Panel dibuka ke sisi yang masih punya ruang (atas/bawah, kiri/kanan).
+    const placePanel = () => {
+        const r = root.getBoundingClientRect();
+        const w = panel.offsetWidth;
+        const h = panel.offsetHeight;
+        const below = r.top < h + 20 && window.innerHeight - r.bottom > r.top;
+        const alignLeft = r.right < w + 8;
+        panel.style.top = below ? '100%' : 'auto';
+        panel.style.bottom = below ? 'auto' : '100%';
+        panel.style.marginTop = below ? '0.75rem' : '0';
+        panel.style.marginBottom = below ? '0' : '0.75rem';
+        panel.style.left = alignLeft ? '0' : 'auto';
+        panel.style.right = alignLeft ? 'auto' : '0';
+        panel.style.transformOrigin = `${below ? 'top' : 'bottom'} ${alignLeft ? 'left' : 'right'}`;
+    };
+    try {
+        const saved = JSON.parse(localStorage.getItem(POS_KEY) || 'null');
+        if (saved) setPos(saved.x, saved.y);
+    } catch (e) { /* abaikan */ }
+    window.addEventListener('resize', () => {
+        if (root.style.left) {
+            const r = root.getBoundingClientRect();
+            setPos(r.left, r.top);
+        }
+        if (panel.hasAttribute('data-open')) placePanel();
+    });
+
+    let drag = null;
+    let justDragged = false;
+    launcher.style.touchAction = 'none';
+    launcher.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        const r = root.getBoundingClientRect();
+        drag = { sx: e.clientX, sy: e.clientY, ox: r.left, oy: r.top, moved: false, id: e.pointerId };
+    });
+    launcher.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const dx = e.clientX - drag.sx;
+        const dy = e.clientY - drag.sy;
+        if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+        if (!drag.moved) {
+            drag.moved = true;
+            launcher.setPointerCapture(drag.id);
+            root.style.transition = 'none';
+        }
+        setPos(drag.ox + dx, drag.oy + dy);
+        if (panel.hasAttribute('data-open')) placePanel();
+    });
+    const endDrag = () => {
+        if (!drag) return;
+        if (drag.moved) {
+            justDragged = true;
+            setTimeout(() => { justDragged = false; }, 0);
+            const r = root.getBoundingClientRect();
+            try { localStorage.setItem(POS_KEY, JSON.stringify({ x: r.left, y: r.top })); } catch (e) { /* abaikan */ }
+        }
+        drag = null;
+    };
+    launcher.addEventListener('pointerup', endDrag);
+    launcher.addEventListener('pointercancel', endDrag);
+    // Dari keyboard: panah menggeser tombol.
+    launcher.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 40 : 12;
+        const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+        if (!d || !e.altKey) return;
+        e.preventDefault();
+        const r = root.getBoundingClientRect();
+        setPos(r.left + d[0], r.top + d[1]);
+        const r2 = root.getBoundingClientRect();
+        try { localStorage.setItem(POS_KEY, JSON.stringify({ x: r2.left, y: r2.top })); } catch (er) { /* abaikan */ }
+        if (panel.hasAttribute('data-open')) placePanel();
+    });
+
     const togglePanel = async (open) => {
         const shouldOpen = open ?? !panel.hasAttribute('data-open');
+        if (shouldOpen) placePanel();
         panel.toggleAttribute('data-open', shouldOpen);
         launcher.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
 
@@ -537,7 +627,10 @@ function initChatbot() {
         }
     };
 
-    launcher.addEventListener('click', () => togglePanel());
+    launcher.addEventListener('click', () => {
+        if (justDragged) return;
+        togglePanel();
+    });
     closeBtn.addEventListener('click', () => togglePanel(false));
     root.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && panel.hasAttribute('data-open')) {
