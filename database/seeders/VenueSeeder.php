@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Court;
 use App\Models\Venue;
 use App\Models\VenueReview;
+use App\Services\ReviewService;
 use Illuminate\Database\Seeder;
 
 /**
@@ -25,6 +26,7 @@ class VenueSeeder extends Seeder
 
             $this->seedPhotos($venue);
             $this->seedDemoReviews($venue);
+            app(ReviewService::class)->refreshVenueStats($venue);
 
             foreach ($courts as $court) {
                 Court::updateOrCreate(
@@ -94,84 +96,84 @@ class VenueSeeder extends Seeder
     {
         return [
             [
-                'slug' => 'arena-futsal-pro-surabaya', 'name' => 'Arena Futsal Pro Surabaya', 'sport' => 'futsal',
-                'city' => 'Surabaya', 'area' => 'Surabaya Barat',
-                'address' => 'Jl. Mayjen Sungkono No. 88, Dukuh Pakis, Kota Surabaya, Jawa Timur',
-                'latitude' => -7.2912450, 'longitude' => 112.7115800,
-                'description' => 'Venue futsal standar nasional dengan lantai interlock berperedam getaran dan pencahayaan LED turnamen. Lokasi strategis di pusat kota dengan fasilitas lengkap dan ruang ganti ber-AC.',
+                'slug' => 'arena-futsal-sungkono-surabaya', 'name' => 'Arena Futsal Sungkono', 'sport' => 'futsal',
+                'city' => 'Surabaya', 'area' => 'Dukuh Pakis',
+                'address' => 'Jl. Mayjen Sungkono, Dukuh Pakis, Surabaya 60256',
+                'latitude' => -7.2912638, 'longitude' => 112.7160395,
+                'description' => 'Futsal indoor di kawasan Mayjen Sungkono dengan dua lapangan: interlock dan rumput sintetis. Cocok untuk latihan rutin maupun sparring sepulang kerja.',
                 'image' => 'images/venue-futsal.jpg', 'open_hour' => 7, 'close_hour' => 23,
-                'rating' => 4.9, 'reviews_count' => 148,
+                'rating' => 0, 'reviews_count' => 0,
                 'facilities' => ['Parkir Luas', 'Loker Pribadi', 'Kantin', 'Toilet Bersih', 'WiFi Cepat', 'Musholla'],
                 'courts' => [
-                    ['name' => 'Lapangan 1 (Interlock Pro)', 'surface' => 'Interlock Vinyl 8mm (Standar BFA)', 'size' => '25 x 15 Meter', 'price_per_hour' => 120000],
-                    ['name' => 'Lapangan 2 (Rumput Sintetis)', 'surface' => 'Rumput Sintetis Monofilament 5cm', 'size' => '26 x 16 Meter', 'price_per_hour' => 140000],
+                    ['name' => 'Lapangan 1 (Interlock Pro)', 'surface' => 'Interlock Vinyl 8mm (Standar BFA)', 'size' => '25 x 15 Meter', 'price_per_hour' => 90000],
+                    ['name' => 'Lapangan 2 (Rumput Sintetis)', 'surface' => 'Rumput Sintetis Monofilament 5cm', 'size' => '26 x 16 Meter', 'price_per_hour' => 100000],
                 ],
             ],
             [
-                'slug' => 'gor-badminton-jaya-sidoarjo', 'name' => 'GOR Badminton Jaya Utama', 'sport' => 'badminton',
-                'city' => 'Sidoarjo', 'area' => 'Waru',
-                'address' => 'Jl. Brigjend Katamso No. 42, Waru, Kabupaten Sidoarjo, Jawa Timur',
-                'latitude' => -7.3568100, 'longitude' => 112.7429500,
-                'description' => 'GOR Badminton dengan 6 lapangan karpet Taraflex kelas dunia. Bebas hembusan angin, pencahayaan vertikal tanpa silau, dan tribun penonton nyaman untuk latihan maupun sparring.',
+                'slug' => 'gor-badminton-gayungan-surabaya', 'name' => 'GOR Badminton Gayungan', 'sport' => 'badminton',
+                'city' => 'Surabaya', 'area' => 'Gayungan',
+                'address' => 'Jl. Gayung Kebonsari, Gayungan, Surabaya 60233',
+                'latitude' => -7.3288397, 'longitude' => 112.7203402,
+                'description' => 'Dua lapangan bulu tangkis beralas karpet di dalam gedung, tidak terganggu angin, untuk latihan komunitas maupun main santai.',
                 'image' => 'images/venue-badminton.jpg', 'open_hour' => 6, 'close_hour' => 23,
-                'rating' => 4.8, 'reviews_count' => 96,
+                'rating' => 0, 'reviews_count' => 0,
                 'facilities' => ['Karpet Standar BWF', 'Parkir Motor/Mobil', 'Kantin Minuman', 'Tribun Penonton', 'Musholla'],
                 'courts' => [
-                    ['name' => 'Court A (Taraflex Pro)', 'surface' => 'Karpet Taraflex BWF Approved', 'size' => '13,4 x 6,1 Meter', 'price_per_hour' => 65000],
-                    ['name' => 'Court B (Taraflex Pro)', 'surface' => 'Karpet Taraflex BWF Approved', 'size' => '13,4 x 6,1 Meter', 'price_per_hour' => 65000],
+                    ['name' => 'Court A (Taraflex Pro)', 'surface' => 'Karpet Taraflex BWF Approved', 'size' => '13,4 x 6,1 Meter', 'price_per_hour' => 35000],
+                    ['name' => 'Court B (Taraflex Pro)', 'surface' => 'Karpet Taraflex BWF Approved', 'size' => '13,4 x 6,1 Meter', 'price_per_hour' => 40000],
                 ],
             ],
             [
-                'slug' => 'hoops-basketball-arena-surabaya', 'name' => 'Hoops Basketball Arena', 'sport' => 'basket',
-                'city' => 'Surabaya', 'area' => 'Surabaya Timur',
-                'address' => 'Jl. Dr. Ir. H. Soekarno (MERR) No. 112, Rungkut, Kota Surabaya, Jawa Timur',
+                'slug' => 'hoops-basketball-merr-surabaya', 'name' => 'Hoops Basketball MERR', 'sport' => 'basket',
+                'city' => 'Surabaya', 'area' => 'Rungkut',
+                'address' => 'Jl. Dr. Ir. H. Soekarno (MERR), Rungkut, Surabaya',
                 'latitude' => -7.3210400, 'longitude' => 112.7812600,
-                'description' => 'Arena bola basket indoor berstandar FIBA pertama di kawasan MERR dengan lantai maple wood impor, ring pegas hidrolik, dan pendingin ruangan full AC demi kenyamanan pertandingan.',
+                'description' => 'Satu lapangan basket penuh berlantai kayu di dalam ruangan, mudah dijangkau dari jalur MERR.',
                 'image' => 'images/venue-basket.jpg', 'open_hour' => 8, 'close_hour' => 22,
-                'rating' => 4.9, 'reviews_count' => 112,
+                'rating' => 0, 'reviews_count' => 0,
                 'facilities' => ['Full AC Indoor', 'Papan Ring Hidrolik FIBA', 'Scoreboard Digital', 'Loker & Shower Air Panas', 'Parkir Mobil Luas'],
                 'courts' => [
-                    ['name' => 'Full Court Utama (Maple Wood)', 'surface' => 'Kayu Maple FIBA Grade 1', 'size' => '28 x 15 Meter', 'price_per_hour' => 150000],
+                    ['name' => 'Full Court Utama (Maple Wood)', 'surface' => 'Kayu Maple FIBA Grade 1', 'size' => '28 x 15 Meter', 'price_per_hour' => 100000],
                 ],
             ],
             [
-                'slug' => 'kenjeran-mini-soccer-park', 'name' => 'Kenjeran Mini Soccer Park', 'sport' => 'mini-soccer',
-                'city' => 'Surabaya', 'area' => 'Surabaya Utara',
-                'address' => 'Jl. Pantai Kenjeran Indah No. 5, Kenjeran, Kota Surabaya, Jawa Timur',
-                'latitude' => -7.2465200, 'longitude' => 112.7963400,
-                'description' => 'Lapangan mini soccer 7 vs 7 dengan rumput sintetis kualitas terbaik, drainase anti becek, dan lampu stadion terang benderang untuk sensasi main malam hari yang berkesan.',
+                'slug' => 'kenjeran-mini-soccer-surabaya', 'name' => 'Kenjeran Mini Soccer', 'sport' => 'mini-soccer',
+                'city' => 'Surabaya', 'area' => 'Bulak',
+                'address' => 'Jl. Kenjeran, Sukolilo Baru, Bulak, Surabaya 60113',
+                'latitude' => -7.2521957, 'longitude' => 112.7932916,
+                'description' => 'Lapangan mini soccer 7 lawan 7 dengan rumput sintetis dan lampu untuk main malam, dekat kawasan pantai Kenjeran.',
                 'image' => 'images/venue-minisoccer.jpg', 'open_hour' => 6, 'close_hour' => 24,
-                'rating' => 4.7, 'reviews_count' => 84,
+                'rating' => 0, 'reviews_count' => 0,
                 'facilities' => ['Rumput Standar FIFA', 'Lampu Sorot Malam', 'Kafe & Resto Outdoor', 'Ruang Ganti Tim', 'Parkir Bus & Mobil'],
                 'courts' => [
-                    ['name' => 'Pitch A (Stadion Kenjeran)', 'surface' => 'Rumput Sintetis FIFA Quality Pro', 'size' => '50 x 30 Meter', 'price_per_hour' => 250000],
+                    ['name' => 'Pitch A', 'surface' => 'Rumput Sintetis FIFA Quality Pro', 'size' => '50 x 30 Meter', 'price_per_hour' => 100000],
                 ],
             ],
             [
-                'slug' => 'viva-sport-hall-malang', 'name' => 'Viva Sport Hall Malang', 'sport' => 'futsal',
-                'city' => 'Malang', 'area' => 'Lowokwaru',
-                'address' => 'Jl. Soekarno Hatta No. 25, Lowokwaru, Kota Malang, Jawa Timur',
-                'latitude' => -7.9438500, 'longitude' => 112.6152900,
-                'description' => 'Pusat futsal favorit komunitas dan mahasiswa di kawasan Suhat Malang. Tarif terjangkau, lantai interlock mulus, dan kantin lengkap.',
+                'slug' => 'rungkut-futsal-hall-surabaya', 'name' => 'Rungkut Futsal Hall', 'sport' => 'futsal',
+                'city' => 'Surabaya', 'area' => 'Rungkut',
+                'address' => 'Jl. Rungkut Madya, Rungkut Kidul, Surabaya 60295',
+                'latitude' => -7.3317440, 'longitude' => 112.7846875,
+                'description' => 'Lapangan futsal interlock dengan tarif ramah mahasiswa di kawasan Rungkut Madya.',
                 'image' => 'images/venue-futsal.jpg', 'open_hour' => 8, 'close_hour' => 23,
-                'rating' => 4.8, 'reviews_count' => 67,
+                'rating' => 0, 'reviews_count' => 0,
                 'facilities' => ['Parkir Luas', 'Kantin Mahasiswa', 'Loker', 'Shower'],
                 'courts' => [
-                    ['name' => 'Lapangan Suhat 1', 'surface' => 'Vinyl Interlock', 'size' => '25 x 15 Meter', 'price_per_hour' => 95000],
+                    ['name' => 'Lapangan 1', 'surface' => 'Vinyl Interlock', 'size' => '25 x 15 Meter', 'price_per_hour' => 75000],
                 ],
             ],
             [
-                'slug' => 'smash-badminton-center-surabaya', 'name' => 'Smash Badminton Center', 'sport' => 'badminton',
-                'city' => 'Surabaya', 'area' => 'Surabaya Selatan',
-                'address' => 'Jl. Raya Jemursari No. 55, Wonocolo, Kota Surabaya, Jawa Timur',
-                'latitude' => -7.3227900, 'longitude' => 112.7484200,
-                'description' => 'Pusat latihan bulu tangkis modern dengan 8 lapangan karpet hijau standar PBSI. Dilengkapi pro shop untuk senar raket dan bola kok.',
+                'slug' => 'smash-badminton-jemursari-surabaya', 'name' => 'Smash Badminton Jemursari', 'sport' => 'badminton',
+                'city' => 'Surabaya', 'area' => 'Tenggilis Mejoyo',
+                'address' => 'Jl. Jemursari, Kendangsari, Tenggilis Mejoyo, Surabaya 60237',
+                'latitude' => -7.3195075, 'longitude' => 112.7482410,
+                'description' => 'Dua lapangan bulu tangkis beralas karpet dengan penerangan merata, di jalur Jemursari yang mudah dicapai.',
                 'image' => 'images/venue-badminton.jpg', 'open_hour' => 7, 'close_hour' => 23,
-                'rating' => 4.9, 'reviews_count' => 135,
+                'rating' => 0, 'reviews_count' => 0,
                 'facilities' => ['Karpet BWF', 'Parkir Mobil Luas', 'Toko Shuttlecock & Raket', 'Kantin', 'WiFi'],
                 'courts' => [
-                    ['name' => 'Court 1 (VIP Taraflex)', 'surface' => 'Karpet Taraflex Green Pro', 'size' => '13,4 x 6,1 Meter', 'price_per_hour' => 70000],
-                    ['name' => 'Court 2 (VIP Taraflex)', 'surface' => 'Karpet Taraflex Green Pro', 'size' => '13,4 x 6,1 Meter', 'price_per_hour' => 70000],
+                    ['name' => 'Court 1 (VIP Taraflex)', 'surface' => 'Karpet Taraflex Green Pro', 'size' => '13,4 x 6,1 Meter', 'price_per_hour' => 45000],
+                    ['name' => 'Court 2 (VIP Taraflex)', 'surface' => 'Karpet Taraflex Green Pro', 'size' => '13,4 x 6,1 Meter', 'price_per_hour' => 50000],
                 ],
             ],
         ];

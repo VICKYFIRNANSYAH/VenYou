@@ -175,37 +175,7 @@
             @php
                 use App\Support\Format;
 
-                $displayVenues = ($topVenues ?? collect())->isNotEmpty()
-                    ? $topVenues
-                    : collect([
-                        (object) [
-                            'name' => 'Arena Futsal Pro Surabaya',
-                            'sport_label' => 'Futsal',
-                            'sport' => 'futsal',
-                            'rating' => 4.9,
-                            'price_start' => 120000,
-                            'image_url' => asset('images/venue-futsal-card.webp'),
-                            'slug' => 'arena-futsal-pro-surabaya',
-                        ],
-                        (object) [
-                            'name' => 'Smash Badminton Center',
-                            'sport_label' => 'Badminton',
-                            'sport' => 'badminton',
-                            'rating' => 4.9,
-                            'price_start' => 70000,
-                            'image_url' => asset('images/venue-badminton-card.webp'),
-                            'slug' => 'smash-badminton-center-surabaya',
-                        ],
-                        (object) [
-                            'name' => 'Hoops Basketball Arena',
-                            'sport_label' => 'Basket',
-                            'sport' => 'basket',
-                            'rating' => 4.9,
-                            'price_start' => 150000,
-                            'image_url' => asset('images/venue-basket-card.webp'),
-                            'slug' => 'hoops-basketball-arena-surabaya',
-                        ],
-                    ]);
+                $displayVenues = $topVenues ?? collect();
             @endphp
 
             <div class="grid h-full gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -216,7 +186,7 @@
                             : (Route::has('venues.index') ? route('venues.index') : '#');
                         $venueImage = $venue->thumb_url ?? $venue->image_url ?? asset($venue->image ?? 'images/venue-futsal-card.webp');
                         $sportName = $venue->sport_label ?? ucfirst($venue->sport ?? 'Olahraga');
-                        $priceLabel = isset($venue->price_start) ? Format::rupiahCompact($venue->price_start) : 'Rp 100rb';
+                        $priceLabel = $venue->price_start ? Format::rupiahCompact($venue->price_start) : null;
                     @endphp
                     <a href="{{ $targetUrl }}"
                        class="group relative min-h-60 overflow-hidden rounded-2xl shadow-soft flex flex-col justify-between p-4 text-white bg-slate-800 transition duration-base ease-smooth hover:border-brand/40 hover:shadow-float reveal-on-scroll"
@@ -235,7 +205,13 @@
                                 {{ $sportName }}
                             </span>
                             <span class="rounded bg-surface px-2 py-0.5 text-[10px] font-bold text-ink shadow-xs">
-                                <span class="text-status-checked">&#9733;</span> {{ number_format((float) $venue->rating, 1) }}
+                                @if (! $venue->isBookable())
+                                    Info
+                                @elseif ((float) $venue->rating > 0)
+                                    <span class="text-status-checked">&#9733;</span> {{ number_format((float) $venue->rating, 1) }}
+                                @else
+                                    Baru
+                                @endif
                             </span>
                         </div>
 
@@ -243,7 +219,7 @@
                             <h3 class="font-bold text-sm leading-snug group-hover:underline">
                                 {{ $venue->name }}
                             </h3>
-                            <p class="mt-0.5 text-xs text-white/85">Mulai {{ $priceLabel }}/jam</p>
+                            <p class="mt-0.5 text-xs text-white/85">{{ $venue->isBookable() && $priceLabel ? 'Mulai '.$priceLabel.'/jam' : 'Belum mitra · info lokasi' }}</p>
                         </div>
                     </a>
                 @endforeach

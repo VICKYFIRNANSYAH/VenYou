@@ -46,7 +46,7 @@ class BookingPaymentCheckinEndToEndTest extends TestCase
         ]);
 
         $this->seed(VenueSeeder::class);
-        $this->venue = Venue::where('slug', 'arena-futsal-pro-surabaya')->firstOrFail();
+        $this->venue = Venue::where('slug', 'arena-futsal-sungkono-surabaya')->firstOrFail();
         $this->court = $this->venue->courts->first();
 
         $this->admin = User::factory()->create([

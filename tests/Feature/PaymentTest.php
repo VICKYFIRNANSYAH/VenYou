@@ -37,7 +37,7 @@ class PaymentTest extends TestCase
         ]);
 
         $this->seed(VenueSeeder::class);
-        $court = Venue::where('slug', 'arena-futsal-pro-surabaya')->first()->courts->first();
+        $court = Venue::where('slug', 'arena-futsal-sungkono-surabaya')->first()->courts->first();
 
         $this->booking = app(BookingService::class)->createBooking(
             $court,
@@ -65,11 +65,11 @@ class PaymentTest extends TestCase
             return $request->url() === 'https://pay.vinsia.web.id/snap/v1/transactions'
                 // Gateway menuntut Basic Auth (Server Key sebagai username, password kosong) — bukan Bearer.
                 && $request->hasHeader('Authorization', 'Basic '.base64_encode('SB-SERVER-KEY:'))
-                && $request['transaction_details']['gross_amount'] === 240000
+                && $request['transaction_details']['gross_amount'] === 180000
                 && $request['customer_details']['email'] === 'andi@example.test';
         });
 
-        $this->assertDatabaseHas('payments', ['booking_id' => $this->booking->id, 'snap_token' => 'SNAP-TOKEN-1', 'status' => 'pending', 'amount' => 240000]);
+        $this->assertDatabaseHas('payments', ['booking_id' => $this->booking->id, 'snap_token' => 'SNAP-TOKEN-1', 'status' => 'pending', 'amount' => 180000]);
     }
 
     public function test_bearer_authorization_is_never_sent(): void
@@ -141,7 +141,7 @@ class PaymentTest extends TestCase
             'transaction_id' => 'VPAY-TX-1',
             'transaction_status' => $status,
             'status_code' => '200',
-            'gross_amount' => '240000.00',
+            'gross_amount' => '180000.00',
             'payment_type' => 'bca_va',
         ];
     }
@@ -152,7 +152,7 @@ class PaymentTest extends TestCase
             'booking_id' => $this->booking->id,
             'order_id' => 'VY-ORDER-1',
             'snap_token' => 'T',
-            'amount' => 240000,
+            'amount' => 180000,
             'status' => Payment::STATUS_PENDING,
         ]);
     }
@@ -238,7 +238,7 @@ class PaymentTest extends TestCase
     {
         $this->pendingPayment();
         $payload = $this->webhookPayload();
-        $payload['signature_key'] = hash('sha512', 'VY-ORDER-1'.'200'.'240000.00'.'SB-SERVER-KEY');
+        $payload['signature_key'] = hash('sha512', 'VY-ORDER-1'.'200'.'180000.00'.'SB-SERVER-KEY');
 
         $this->postJson('/payment/webhook', $payload)->assertForbidden();
 

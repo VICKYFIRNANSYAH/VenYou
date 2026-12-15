@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $venue->name.' - Jadwal & Booking - '.config('app.name', 'VenYou'))
+@section('title', $venue->name.($venue->isBookable() ? ' - Jadwal & Booking - ' : ' - Info Lokasi - ').config('app.name', 'VenYou'))
 
 @section('content')
     @php
@@ -37,8 +37,8 @@
             </div>
             <div class="flex shrink-0 items-center gap-3">
                 <span class="badge badge-brand !px-3 !py-1.5 !text-sm">{{ $venue->sport_label }}</span>
-                <span class="badge badge-success !px-3 !py-1.5 !text-sm">&#9733; {{ number_format($venue->rating, 1) }}</span>
-                <a href="#ulasan" class="text-xs text-muted hover:text-brand">{{ $reviewCount }} ulasan</a>
+                <span class="badge badge-success !px-3 !py-1.5 !text-sm">@if (! $venue->isBookable())Belum mitra @elseif ($reviewCount > 0)&#9733; {{ number_format($venue->rating, 1) }}@else Venue baru @endif</span>
+                @if ($venue->isBookable())<a href="#ulasan" class="text-xs text-muted hover:text-brand">{{ $reviewCount }} ulasan</a>@endif
             </div>
         </header>
 
@@ -48,7 +48,7 @@
                 <div class="relative aspect-[16/9] overflow-hidden rounded-card border border-line bg-line shadow-soft">
                     <img src="{{ $gallery[0]['url'] }}" alt="{{ $gallery[0]['caption'] }}" data-gallery-main class="absolute inset-0 h-full w-full object-cover">
                     <div class="absolute inset-0 bg-linear-to-t from-brand-950/45 via-transparent to-transparent"></div>
-                    <p data-gallery-caption class="absolute bottom-4 left-4 rounded-lg bg-black/50 px-3 py-1.5 text-xs text-white backdrop-blur-md">{{ $gallery[0]['caption'] }}</p>
+                    <p data-gallery-caption class="absolute bottom-4 left-4 rounded-lg bg-black/50 px-3 py-1.5 text-xs text-white backdrop-blur-md">{{ $venue->isBookable() ? $gallery[0]['caption'] : 'Foto ilustrasi, bukan foto venue ini' }}</p>
                 </div>
 
                 @if (count($gallery) > 1)
@@ -66,6 +66,11 @@
 
             <aside class="lg:sticky lg:top-24 lg:col-span-4">
                 <div class="card space-y-5 p-5">
+                    @if (! $venue->isBookable())
+                        <p class="font-display text-xl font-bold text-ink">Belum mitra VenYou</p>
+                        <p class="text-sm text-muted">Halaman ini hanya informasi lokasi. Pemesanan dan pembayaran lewat VenYou belum tersedia untuk venue ini.</p>
+                        <a href="{{ $venue->gmaps_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary w-full">Buka di Google Maps <x-icon name="external" class="h-4 w-4" /></a>
+                    @else
                     <div>
                         <p class="text-xs text-muted">Tarif mulai dari</p>
                         <p class="font-display text-3xl font-bold tracking-tight text-brand tabular">
@@ -85,10 +90,12 @@
                         <p class="flex items-start gap-2"><x-icon name="shield" class="mt-0.5 h-4 w-4 shrink-0 text-brand" /> Slot ditahan {{ config('venyou.booking_hold_minutes', 30) }} menit setelah pesanan dibuat.</p>
                         <p class="flex items-start gap-2"><x-icon name="check-circle" class="mt-0.5 h-4 w-4 shrink-0 text-brand" /> Jadwal diperbarui langsung, tidak ada booking ganda.</p>
                     </div>
+                    @endif
                 </div>
             </aside>
         </div>
 
+        @if ($venue->isBookable())
         {{-- Jadwal: tabel semua lapangan --}}
         <section id="jadwal" class="scroll-mt-24 space-y-4 reveal-on-scroll">
             <div>
@@ -162,13 +169,17 @@
             </div>
         </section>
 
+        @endif
+
         {{-- Lokasi + peta --}}
         <section class="card overflow-hidden reveal-on-scroll" aria-labelledby="lokasi">
             <div class="grid md:grid-cols-5">
                 <div class="space-y-4 p-6 md:col-span-2">
                     <h2 id="lokasi" class="font-display text-xl font-extrabold tracking-tight text-ink">Lokasi</h2>
                     <p class="flex items-start gap-2 text-sm text-muted"><x-icon name="pin" class="mt-0.5 h-4 w-4 shrink-0 text-brand" /> {{ $venue->address }}</p>
+@if ($venue->isBookable())
                     <p class="flex items-center gap-2 text-sm text-muted"><x-icon name="clock" class="h-4 w-4 shrink-0 text-brand" /> Buka setiap hari {{ $venue->open_hours_label }}</p>
+@endif
                     @if ($venue->latitude && $venue->longitude)
                         <p class="flex items-center gap-2 text-xs text-muted"><x-icon name="compass" class="h-4 w-4 shrink-0 text-brand" /> Titik Koordinat: {{ number_format($venue->latitude, 6) }}, {{ number_format($venue->longitude, 6) }}</p>
                     @endif
@@ -183,6 +194,12 @@
             </div>
         </section>
 
+        @if (! $venue->isBookable())
+            <section class="card p-6">
+                <h2 class="font-display text-xl font-extrabold tracking-tight text-ink">Tentang venue</h2>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{{ $venue->description }}</p>
+            </section>
+        @else
         {{-- Tentang, fasilitas, aturan --}}
         <div class="grid gap-6 md:grid-cols-2 reveal-on-scroll">
             <section class="card space-y-5 p-6">
@@ -223,7 +240,7 @@
         <section id="ulasan" class="scroll-mt-24 space-y-4 reveal-on-scroll">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <h2 class="font-display text-2xl font-extrabold tracking-tight text-ink">Ulasan pemain</h2>
-                <p class="flex items-center gap-2 text-sm text-muted">
+                <p @class(['flex items-center gap-2 text-sm text-muted', 'hidden' => $reviewCount === 0])>
                     <span class="font-display text-2xl font-bold text-ink">{{ number_format($venue->rating, 1) }}</span>
                     <span class="text-status-checked" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
                     <span>dari {{ $reviewCount }} ulasan</span>
@@ -248,6 +265,7 @@
                 <div class="card"><x-admin.empty-state icon="inbox" title="Belum ada ulasan" text="Ulasan dari pemain yang sudah bermain di venue ini akan tampil di sini." /></div>
             @endforelse
         </section>
+        @endif
     </div>
 
     {{-- Ringkasan pilihan jam (muncul saat jam dipilih; dikendalikan resources/js/modules/timetable.js) --}}
