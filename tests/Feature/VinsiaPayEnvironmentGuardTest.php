@@ -77,4 +77,15 @@ class VinsiaPayEnvironmentGuardTest extends TestCase
         $this->useEnvironment('staging', 'sandbox');
         $this->assertTrue(app(VinsiaPayService::class)->verifyWebhook($request));
     }
+
+    public function test_simulasi_hanya_mengizinkan_sandbox_di_production(): void
+    {
+        $this->app['env'] = 'production';
+        config(['vinsiapay.environment' => 'sandbox', 'vinsiapay.simulation' => true]);
+        $this->assertNull(app(VinsiaPayService::class)->environmentMismatch());
+
+        $this->app['env'] = 'staging';
+        config(['vinsiapay.environment' => 'production']);
+        $this->assertNotNull(app(VinsiaPayService::class)->environmentMismatch());
+    }
 }
