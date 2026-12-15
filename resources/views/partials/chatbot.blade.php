@@ -170,6 +170,7 @@
         aria-expanded="false"
         aria-controls="chatbot-panel"
         aria-label="Asisten VenYou"
+        title="Tahan dan geser untuk memindahkan"
         class="group flex h-13 cursor-pointer items-center rounded-full bg-brand px-3.5 text-sm font-semibold text-brand-ink shadow-float transition-all duration-300 ease-out hover:bg-brand-hover hover:shadow-pop focus:outline-none focus-visible:ring-4 focus-visible:ring-brand/30 active:scale-95 motion-reduce:transition-none"
     >
         {{-- Ikon pesan berputar menjadi silang saat panel terbuka --}}
