@@ -18,7 +18,7 @@ class Venue extends Model
 
     protected $fillable = [
         'slug', 'name', 'sport', 'city', 'area', 'address', 'latitude', 'longitude', 'description', 'image',
-        'open_hour', 'close_hour', 'rating', 'reviews_count', 'facilities', 'rules', 'is_active',
+        'open_hour', 'close_hour', 'rating', 'reviews_count', 'facilities', 'rules', 'is_active', 'is_partner',
     ];
 
     protected function casts(): array
@@ -27,10 +27,17 @@ class Venue extends Model
             'facilities' => 'array',
             'rules' => 'array',
             'is_active' => 'boolean',
+            'is_partner' => 'boolean',
             'rating' => 'float',
             'latitude' => 'float',
             'longitude' => 'float',
         ];
+    }
+
+    /** Belum mitra hanya bila ditandai begitu; venue lama dan baru dianggap mitra. */
+    public function isBookable(): bool
+    {
+        return $this->is_partner !== false;
     }
 
     public function photos(): HasMany

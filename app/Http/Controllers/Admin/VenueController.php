@@ -51,6 +51,7 @@ class VenueController extends Controller
                     'occupancy' => $v->is_active ? 75 : 0,
                     'status' => $v->is_active ? 'active' : 'maintenance',
                     'is_active' => $v->is_active,
+                    'is_partner' => $v->isBookable(),
                     'image' => $v->image,
                     'image_url' => $v->image_url,
                     'thumb_url' => $v->thumb_url,
@@ -211,6 +212,7 @@ class VenueController extends Controller
             'rules' => ['nullable'],
             'image' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
             'is_active' => ['required', 'boolean'],
+            'is_partner' => ['sometimes', 'boolean'],
         ], [
             'image.max' => 'Ukuran file foto maksimal adalah 5MB.',
             'image.image' => 'File harus berupa gambar.',
@@ -255,6 +257,7 @@ class VenueController extends Controller
             'rules' => $rulesArray,
             'image' => $imagePath,
             'is_active' => (bool) $validated['is_active'],
+            'is_partner' => $request->boolean('is_partner', $venue->isBookable()),
         ]);
 
         return back()->with('success', "Pengaturan venue {$venue->name} berhasil diperbarui.");

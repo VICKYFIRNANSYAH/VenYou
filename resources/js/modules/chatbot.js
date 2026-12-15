@@ -178,6 +178,7 @@ function initChatbot() {
             actions.appendChild(link);
 
             const bookBtn = el('button', 'btn btn-primary !py-1 !px-2.5 !text-[11px]', 'Cek & Pesan');
+            bookBtn.hidden = v.bisa_dipesan === false;
             bookBtn.type = 'button';
             bookBtn.addEventListener('click', () => {
                 sendPrompt(`Saya ingin booking di ${v.name} (slug: ${v.slug}), tolong tampilkan jadwal yang tersedia.`);

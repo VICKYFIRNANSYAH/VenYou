@@ -106,6 +106,7 @@ class BookingController extends Controller
 
         return $court->is_active
             && $court->venue->is_active
+            && $court->venue->isBookable()
             && $this->bookings->slotState($court->venue, $date, $start, $duration, $occupied) === BookingService::STATE_AVAILABLE;
     }
 }
